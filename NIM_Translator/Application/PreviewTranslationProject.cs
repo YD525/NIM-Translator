@@ -320,7 +320,7 @@ namespace NIM.ApplicationLayer
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            NIM_Engine.Vacuum();
+            NIM_Engine.LocalDB?.Vacuum();
         }
 
         /// <summary>Loads the engine translation history for the active project and target language.</summary>

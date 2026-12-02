@@ -91,7 +91,7 @@ namespace NIM
                 await Task.Run(() =>
                 {
                     NIMApp.PrepareFileDirectory();
-                    NIM_Engine.Init(applicationPath, step => SetLogMessage(GetStartupMessageId(step)));
+                    NIM_Engine.Init(applicationPath, step => SetLogMessage(step.ToString()));
                 });
                 SetLogMessage("Startup_Launching");
                 _diagnostics.Record(PreviewDiagnosticSeverity.Information, "startup.initialization.succeeded");
@@ -119,26 +119,11 @@ namespace NIM
             }
         }
 
-        private static string GetStartupMessageId(int step)
-        {
-            switch (step)
-            {
-                case 1: return "Startup_Loading_MasterDatabase";
-                case 2: return "Startup_Loading_AdvancedDictionary";
-                case 3: return "Startup_Loading_Cache";
-                case 5: return "Startup_Loading_Conversion";
-                case 6: return "Startup_Loading_FileKeys";
-                case 7: return "Startup_Loading_Settings";
-                case 8: return "Startup_Loading_Proxy";
-                case 9: return "Startup_Loading_Vocabulary";
-                case 10: return "Startup_Loading_Providers";
-                default: return "Startup_Initializing";
-            }
-        }
+      
 
-        private void SetLogMessage(string messageId)
+        private void SetLogMessage(string message)
         {
-            Dispatcher.Invoke(new Action(() => Log.Content = PreviewMessageCatalog.Get(messageId)));
+            Dispatcher.Invoke(new Action(() => Log.Content = message));
         }
 
         private async void Retry_Click(object sender, RoutedEventArgs e)

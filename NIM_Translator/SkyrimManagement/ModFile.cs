@@ -531,7 +531,7 @@ namespace NIM.SkyrimManagement
         {
             if (P_Translator != null)
             {
-                var BatchCore = P_Translator.GetBatchCore();
+                var BatchCore = P_Translator.GetAggregationTranslator();
                 if (BatchCore != null)
                 {
                     BatchCore.Close();
@@ -606,9 +606,9 @@ namespace NIM.SkyrimManagement
                     {
                         InitTrd.Start();
 
-                        var GetBatchCore = P_Translator.GetBatchCore();
+                        var GetBatchCore = P_Translator.GetAggregationTranslator();
 
-                        while (GetBatchCore.ProcStage < 2)
+                        while ((int)GetBatchCore.Stage < 2)
                         {
                             Thread.Sleep(100);
 
@@ -661,7 +661,7 @@ namespace NIM.SkyrimManagement
                 {
                     if (P_Translator != null)
                     {
-                        P_Translator.GetBatchCore()?.Close();
+                        P_Translator.GetAggregationTranslator()?.Close();
                     }
 
                     return true;
@@ -672,7 +672,7 @@ namespace NIM.SkyrimManagement
             {
                 if (P_Translator != null)
                 {
-                    P_Translator.GetBatchCore()?.Close();
+                    P_Translator.GetAggregationTranslator()?.Close();
                 }
 
                 return true;
@@ -901,7 +901,7 @@ namespace NIM.SkyrimManagement
 
             new Thread(() =>
             {
-                var GetBatchCore = P_Translator.GetBatchCore();
+                var GetBatchCore = P_Translator.GetAggregationTranslator();
 
                 if (TranslationStatus == StateControl.Run && !IsKeep)
                 {
@@ -1010,7 +1010,7 @@ namespace NIM.SkyrimManagement
                                     break;
                                 }
 
-                                if (!GetBatchCore.IsWorking && GetBatchCore.ProcStage != 10)
+                                if (GetBatchCore.State != TranslationRunState.Running && (GetBatchCore.State == TranslationRunState.Completed || GetBatchCore.State == TranslationRunState.Cancelling))
                                 {
                                     if ((DateTime.Now - StartTime).TotalSeconds > 30)
                                         break;
@@ -1065,7 +1065,7 @@ namespace NIM.SkyrimManagement
 
                         //DeFine.WorkWin.TransViewList.QuickRefresh();
 
-                        var BatchCore = P_Translator.GetBatchCore();
+                        var BatchCore = P_Translator.GetAggregationTranslator();
 
                         if (BatchCore != null)
                         {
@@ -1138,7 +1138,7 @@ namespace NIM.SkyrimManagement
 
             FristInit = false;
 
-            var GetBatchCore = P_Translator.GetBatchCore();
+            var GetBatchCore = P_Translator.GetAggregationTranslator();
             if (GetBatchCore != null)
             {
                 GetBatchCore.Close();
