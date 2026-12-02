@@ -114,7 +114,7 @@ namespace NIM.ApplicationLayer
                     !provider.ApiKeys.Contains(providerCredential))
                 {
                     provider.ApiKeys.Add(providerCredential);
-                    NIM_Engine.ReSetKeyData();
+                    NIM_Engine.ReSetApiKeyData();
                 }
             }
 

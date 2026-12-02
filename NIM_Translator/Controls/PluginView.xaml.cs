@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -9,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using NIM.ApplicationLayer;
 using NIM.FileManagement;
 using NIMEngine;
@@ -23,6 +25,25 @@ namespace NIM.Controls
         public string Description { get; set; }
         public string Version { get; set; }
         public string Hash { get; set; }
+        public string OpenSourceUrl { get; set; }
+
+        private string _Tags = "";
+        public string Tags
+        {
+            get { return _Tags; }
+            set
+            {
+                _Tags = value ?? "";
+                TagList = _Tags.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                               .Select(x => x.Trim())
+                               .Where(x => x.Length > 0)
+                               .Distinct(StringComparer.OrdinalIgnoreCase)
+                               .ToList();
+            }
+        }
+
+        public List<string> TagList { get; private set; } = new List<string>();
+        public bool HasTags { get { return TagList.Count > 0; } }
 
         private bool _IsEnabled;
         public bool IsEnabled
@@ -33,6 +54,16 @@ namespace NIM.Controls
                 if (_IsEnabled == value) return;
                 _IsEnabled = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEnabled)));
+            }
+        }
+
+        public bool HasSource { get { return PluginView.IsWebUrl(OpenSourceUrl); } }
+        public string SourceText
+        {
+            get
+            {
+                if (HasSource) return OpenSourceUrl.Trim();
+                return string.IsNullOrWhiteSpace(OpenSourceUrl) ? "Not provided" : "Invalid: " + OpenSourceUrl.Trim();
             }
         }
 
@@ -48,6 +79,11 @@ namespace NIM.Controls
             }
         }
 
+        public bool HasTag(string Tag)
+        {
+            return TagList.Any(x => string.Equals(x, Tag, StringComparison.OrdinalIgnoreCase));
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
     }
 
@@ -55,8 +91,8 @@ namespace NIM.Controls
     {
         /// <summary>
         /// Bind to PluginHub.Instance.GetPlugins.
-        /// string[0..5] = FilePath, Name, Author, Description, Version, SHA256.
-        /// Optional string[6] = "1"/"true" if currently enabled (otherwise treated as disabled).
+        /// New layout (9): FilePath, Name, Author, Description, Tags, OpenSourceUrl, Version, SHA256, Enabled.
+        /// Legacy layout (6/7): FilePath, Name, Author, Description, Version, SHA256, [Enabled].
         /// </summary>
         public Func<List<string[]>> PluginProvider { get; set; }
 
@@ -69,6 +105,9 @@ namespace NIM.Controls
         private readonly ObservableCollection<PluginItem> _Items = new ObservableCollection<PluginItem>();
         private ICollectionView _View;
         private string _Filter = "all";
+        private string _TagFilter = null; // null = all tags
+
+        private static readonly Brush CountBrush = MakeFrozen(0x6A, 0x6A, 0x6A);
 
         public PluginView()
         {
@@ -87,7 +126,7 @@ namespace NIM.Controls
         public void Refresh()
         {
             _Items.Clear();
-            if (PluginProvider == null) { UpdateCount(); return; }
+            if (PluginProvider == null) { RebuildTagChips(); ApplyFilter(); return; }
 
             List<string[]> Data;
             try { Data = PluginProvider() ?? new List<string[]>(); }
@@ -95,9 +134,24 @@ namespace NIM.Controls
 
             foreach (var P in Data.Where(x => x != null && x.Length >= 6))
             {
-                bool On = false;
-                if (P.Length >= 7 && !string.IsNullOrEmpty(P[6]))
-                    On = P[6] == "1" || P[6].Equals("true", StringComparison.OrdinalIgnoreCase);
+                string Tags = "", Url = "", Ver, Hash, En = null;
+
+                if (P.Length >= 9)
+                {
+                    Tags = P[4];
+                    Url = P[5];
+                    Ver = P[6];
+                    Hash = P[7];
+                    En = P[8];
+                }
+                else
+                {
+                    Ver = P[4];
+                    Hash = P[5];
+                    if (P.Length >= 7) En = P[6];
+                }
+
+                bool On = !string.IsNullOrEmpty(En) && (En == "1" || En.Equals("true", StringComparison.OrdinalIgnoreCase));
 
                 _Items.Add(new PluginItem
                 {
@@ -105,14 +159,16 @@ namespace NIM.Controls
                     Name = string.IsNullOrWhiteSpace(P[1]) ? Path.GetFileNameWithoutExtension(P[0] ?? "") : P[1],
                     Author = P[2],
                     Description = string.IsNullOrWhiteSpace(P[3]) ? "No description." : P[3],
-                    Version = P[4],
-                    Hash = P[5],
+                    Tags = Tags,
+                    OpenSourceUrl = Url,
+                    Version = Ver,
+                    Hash = Hash,
                     IsEnabled = On
                 });
             }
 
-            _View.Refresh();
-            UpdateCount();
+            RebuildTagChips();
+            ApplyFilter();
         }
 
         private bool FilterItem(object O)
@@ -123,10 +179,13 @@ namespace NIM.Controls
             if (_Filter == "on" && !I.IsEnabled) return false;
             if (_Filter == "off" && I.IsEnabled) return false;
 
+            if (_TagFilter != null && !I.HasTag(_TagFilter)) return false;
+
             string Q = SearchBox == null ? "" : SearchBox.Text.Trim();
             if (Q.Length == 0) return true;
 
             return Contains(I.Name, Q) || Contains(I.Author, Q) || Contains(I.Description, Q)
+                || Contains(I.Tags, Q) || Contains(I.OpenSourceUrl, Q)
                 || Contains(I.Hash, Q) || Contains(I.FileName, Q);
         }
 
@@ -149,6 +208,85 @@ namespace NIM.Controls
             if (_View == null) return;
             _View.Refresh();
             UpdateCount();
+        }
+
+        // ===== tag chips =====
+
+        private void RebuildTagChips()
+        {
+            if (TagChipPanel == null) return;
+
+            foreach (var Old in TagChipPanel.Children.OfType<RadioButton>())
+                Old.Checked -= TagChip_Checked;
+            TagChipPanel.Children.Clear();
+
+            var Groups = _Items.SelectMany(x => x.TagList)
+                               .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)
+                               .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                               .ToList();
+
+            // selected tag vanished after refresh -> fall back to all
+            if (_TagFilter != null && !Groups.Any(g => string.Equals(g.Key, _TagFilter, StringComparison.OrdinalIgnoreCase)))
+                _TagFilter = null;
+
+            TagChipPanel.Children.Add(MakeTagChip(null, "All tags", _Items.Count));
+            foreach (var G in Groups)
+                TagChipPanel.Children.Add(MakeTagChip(G.First(), G.First(), G.Count()));
+
+            TagRow.Visibility = Groups.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private RadioButton MakeTagChip(string Tag, string Text, int Count)
+        {
+            var Content = new StackPanel { Orientation = Orientation.Horizontal };
+            Content.Children.Add(new TextBlock { Text = Text });
+            Content.Children.Add(new TextBlock { Text = Count.ToString(), Foreground = CountBrush, Margin = new Thickness(6, 0, 0, 0) });
+
+            var R = new RadioButton
+            {
+                GroupName = "TagFilter",
+                Tag = Tag,
+                Style = (Style)FindResource("Chip"),
+                Content = Content,
+                IsChecked = string.Equals(Tag, _TagFilter, StringComparison.OrdinalIgnoreCase)
+            };
+
+            // hook after IsChecked so building does not trigger filtering
+            R.Checked += TagChip_Checked;
+            return R;
+        }
+
+        private void TagChip_Checked(object sender, RoutedEventArgs e)
+        {
+            var R = sender as RadioButton;
+            _TagFilter = R == null ? null : R.Tag as string;
+            ApplyFilter();
+        }
+
+        private void SelectTag(string Tag)
+        {
+            // clicking the already-selected tag clears the tag filter
+            if (Tag != null && string.Equals(Tag, _TagFilter, StringComparison.OrdinalIgnoreCase))
+                Tag = null;
+
+            foreach (var R in TagChipPanel.Children.OfType<RadioButton>())
+            {
+                if (string.Equals(R.Tag as string, Tag, StringComparison.OrdinalIgnoreCase))
+                {
+                    R.IsChecked = true;
+                    return;
+                }
+            }
+        }
+
+        private void CardTag_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            var F = sender as FrameworkElement;
+            var Tag = F == null ? null : F.DataContext as string;
+            if (string.IsNullOrEmpty(Tag)) return;
+
+            SelectTag(Tag);
+            e.Handled = true;
         }
 
         // ===== toolbar =====
@@ -186,7 +324,7 @@ namespace NIM.Controls
 
         private void SetMany(bool On)
         {
-            // only touches what is currently visible (respects search / filter)
+            // only touches what is currently visible (respects search / status / tag filter)
             foreach (var I in _View.Cast<PluginItem>().ToList())
                 Apply(I, On);
             ApplyFilter();
@@ -208,7 +346,7 @@ namespace NIM.Controls
                 {
                     if (!MessageBoxExtend.Show(NIMApp.WorkWin, "Prompt", "Do you want to enable this third-party plugin? Before enabling, please check whether the plugin's open-source code is safe. NIM is not responsible for this plugin. According to the plugin rules, all plugins designed for NIM must be open source. If you cannot obtain the source code, enabling it is not recommended.", PreviewDialogSeverity.Information, true))
                     {
-                        T.IsChecked = false;
+                        T.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
                         return;
                     }
                 }
@@ -238,15 +376,49 @@ namespace NIM.Controls
             return Ok;
         }
 
+        private void Source_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            var F = sender as FrameworkElement;
+            var I = F == null ? null : F.DataContext as PluginItem;
+            if (I == null || !I.HasSource) return;
+
+            string Url = I.OpenSourceUrl.Trim();
+
+            if (MessageBoxExtend.Show(NIMApp.WorkWin, "Prompt", "Do you want to open the plugin's source code page in your browser?\n " + Url + "\n?", PreviewDialogSeverity.Information, true))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true });
+                }
+                catch { }
+            }
+        }
+
         private void File_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            var T = sender as FrameworkElement;
-            var I = T == null ? null : T.DataContext as PluginItem;
+            var F = sender as FrameworkElement;
+            var I = F == null ? null : F.DataContext as PluginItem;
+            if (I == null || string.IsNullOrEmpty(I.FilePath)) return;
 
             if (MessageBoxExtend.Show(NIMApp.WorkWin, "Prompt", "Do you want to call explorer.exe and open the plugin directory\n " + I.FilePath + "\n?", PreviewDialogSeverity.Information, true))
             {
                 ExplorerHelper.SelectFile(I.FilePath);
             }
+        }
+
+        internal static bool IsWebUrl(string Url)
+        {
+            if (string.IsNullOrWhiteSpace(Url)) return false;
+            Uri U;
+            if (!Uri.TryCreate(Url.Trim(), UriKind.Absolute, out U)) return false;
+            return U.Scheme == Uri.UriSchemeHttp || U.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static Brush MakeFrozen(byte R, byte G, byte B)
+        {
+            var Br = new SolidColorBrush(Color.FromRgb(R, G, B));
+            Br.Freeze();
+            return Br;
         }
     }
 }

@@ -1572,14 +1572,6 @@ namespace NIM
         private void SMaxThread_TextChanged(object sender, TextChangedEventArgs e)
         {
             NIMApp.EngineSetting.MaxThreadCount = P_Convert.ObjToInt(SMaxThread.Text);
-
-            if (ActiveTab?.Mod?.P_Translator != null)
-            {
-                if (ActiveTab.Mod.P_Translator.GetBatchCore() != null)
-                {
-                    ActiveTab.Mod.P_Translator.GetBatchCore().AutoThreadLimit = NIMApp.EngineSetting.MaxThreadCount;
-                }
-            }
         }
 
         private void LoadTranslationPresetControls()

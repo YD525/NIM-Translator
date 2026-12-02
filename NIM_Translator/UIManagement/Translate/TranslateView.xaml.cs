@@ -1082,9 +1082,9 @@ namespace NIM.UIManagement
             {
                 if (Mod.P_Translator != null)
                 {
-                    var GetBatchCore = Mod.P_Translator.GetBatchCore();
+                    var GetBatchCore = Mod.P_Translator.GetAggregationTranslator();
                     if (GetBatchCore != null)
-                        if (GetBatchCore.IsWorking && !GetBatchCore.IsStopped)
+                        if (GetBatchCore.State == TranslationRunState.Running)
                         {
                             ScanAnimator.UpdateAnimationTarget();
                         }
@@ -1995,12 +1995,12 @@ namespace NIM.UIManagement
 
                                             if (CloudDBCache.ClearCloudCache(Mod.P_Translator.GetFileUniqueKey()))
                                             {
-                                                var GetBatchCore = Mod.P_Translator.GetBatchCore();
+                                                var GetBatchCore = Mod.P_Translator.GetAggregationTranslator();
                                                 if (GetBatchCore != null)
                                                 {
                                                     GetBatchCore.TranslatedCount = 0;
                                                 }
-                                                NIM_Engine.Vacuum();
+                                                NIM_Engine.LocalDB?.Vacuum();
                                                 CallFuncCount++;
                                             }
                                         }
@@ -2008,7 +2008,7 @@ namespace NIM.UIManagement
                                         {
                                             LocalDBCache.ClearLocalCache(Mod.P_Translator.GetFileUniqueKey());
                                             {
-                                                NIM_Engine.Vacuum();
+                                                NIM_Engine.LocalDB?.Vacuum();
                                                 CallFuncCount++;
                                             }
 
@@ -2116,10 +2116,10 @@ namespace NIM.UIManagement
                 int ModifyCount = 0;
 
                 bool FromCore = false;
-                var GetBatchCore = Mod?.P_Translator?.GetBatchCore();
+                var GetBatchCore = Mod?.P_Translator?.GetAggregationTranslator();
                 if (GetBatchCore != null)
                 {
-                    if (GetBatchCore.Container != null && GetBatchCore.IsWorking && !SingleTrans)
+                    if (GetBatchCore.Container != null && GetBatchCore.State == TranslationRunState.Running && !SingleTrans)
                     {
                         ModifyCount = (GetBatchCore.BaseTranslatedCount + GetBatchCore.TranslatedCount);
 
@@ -2141,12 +2141,12 @@ namespace NIM.UIManagement
                 this.Dispatcher.Invoke(new Action(() =>
                 {
                     if (Mod != null)
-                        if (Mod.P_Translator.GetBatchCore() != null)
+                        if (Mod.P_Translator.GetAggregationTranslator() != null)
                         {
-                            var BatchCore = Mod.P_Translator.GetBatchCore();
+                            var BatchCore = Mod.P_Translator.GetAggregationTranslator();
                             if (ScanAnimator != null)
                             {
-                                if (ModifyCount > 0 && BatchCore.IsWorking && !BatchCore.IsStopped)
+                                if (ModifyCount > 0 && BatchCore.State == TranslationRunState.Running)
                                 {
                                     if (!BarInit)
                                     {
@@ -2165,7 +2165,7 @@ namespace NIM.UIManagement
                                 }
                             }
 
-                            if ((BatchCore.IsWorking && !BatchCore.IsStopped) || SingleTrans)
+                            if ((BatchCore.State == TranslationRunState.Running) || SingleTrans)
                             {
                                 int Current = BatchCore.GetWorkingThreadCount();
 
@@ -2179,7 +2179,7 @@ namespace NIM.UIManagement
                                 }
                             }
                             else
-                            if (BatchCore.IsWorking && BatchCore.IsStopped)
+                            if (BatchCore.State == TranslationRunState.Paused)
                             {
                                 ThreadInFo.Content = string.Format("Thread(Current:0,Max:{0})", NIMApp.EngineSetting.MaxThreadCount);
                             }

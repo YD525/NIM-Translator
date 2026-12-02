@@ -227,7 +227,7 @@ namespace NIM.UIManagement
 
             if (Mod.P_Translator != null)
             {
-                var BatchCore = Mod.P_Translator.GetBatchCore();
+                var BatchCore = Mod.P_Translator.GetAggregationTranslator();
                 if (BatchCore != null)
                 {
                     if (BatchCore.Container != null)
