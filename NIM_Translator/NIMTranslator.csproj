@@ -156,7 +156,6 @@
     <Compile Include="ModParser\PexReader.cs" />
     <Compile Include="ModParser\ReaderBase.cs" />
     <Compile Include="ModParser\XmlReader.cs" />
-    <Compile Include="UIManagement\BlockListView.cs" />
     <Compile Include="UIManagement\Main\CGView.xaml.cs">
       <DependentUpon>CGView.xaml</DependentUpon>
     </Compile>

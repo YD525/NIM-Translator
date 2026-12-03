@@ -156,6 +156,7 @@ namespace NIM.SkyrimManagement
 
     public class ModStringSearcher
     {
+        public static ModStringSearcher Instance = new ModStringSearcher();
         public Dictionary<SkyrimEntry, List<string>> SearchStr(List<SkyrimEntry> Entries, string Str)
         {
             Dictionary<SkyrimEntry, List<string>> NModRetrievalInfo = new Dictionary<SkyrimEntry, List<string>>();
