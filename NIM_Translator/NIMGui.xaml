@@ -486,13 +486,18 @@ Chinese character processed by —
                                                 </TextBlock>
 
                                                 <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/Neko41" Text="Neko41" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Helped create the German dictionaries for NIM Translator.
+                                                </TextBlock>
+
+                                                <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
 <Run Tag="https://www.nexusmods.com/profile/pghderek" Text="pghderek" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
 For reporting the translation misalignment issue, which helped me discover a weakness in the ID validation logic And Fix Bug.
                                                 </TextBlock>
 
                                                 <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
-            <Run Tag="https://www.nexusmods.com/profile/Neko41" Text="Neko41" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
-            Helped create the German dictionaries for NIM Translator.
+<Run Tag="https://www.nexusmods.com/profile/123123ge" Text="123123ge" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+Suggested an automatic entry feature for the Advanced Dictionary.
                                                 </TextBlock>
 
                                                 <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
