@@ -274,8 +274,8 @@
       <DependentUpon>PluginView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\RealtimeLineChart.cs" />
-    <Compile Include="Window1.xaml.cs">
-      <DependentUpon>Window1.xaml</DependentUpon>
+    <Compile Include="UIManagement\Main\ModWizardView.xaml.cs">
+      <DependentUpon>ModWizardView.xaml</DependentUpon>
     </Compile>
     <Page Include="ChooseLayout.xaml">
       <SubType>Designer</SubType>
@@ -436,7 +436,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Window1.xaml">
+    <Page Include="UIManagement\Main\ModWizardView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
