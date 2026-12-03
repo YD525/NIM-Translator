@@ -29,6 +29,7 @@ using NIMEngine.Engine.ADO;
 using NIM.ApplicationLayer;
 using NIM.ModParser;
 using System.Linq;
+using NIMEngine.Game;
 
 namespace NIM.UIManagement
 {
@@ -53,7 +54,7 @@ namespace NIM.UIManagement
         }
 
         public NIMGui _Parent = null;
-        public void SetFile(NIMGui Parent, string Path)
+        public void SetFile(NIMGui Parent, string Path, P_ModContent Content = null)
         {
             if (Mod == null)
             {

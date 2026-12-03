@@ -97,6 +97,8 @@ namespace NIM.Controls
         /// </summary>
         private bool OnScan(string TargetPath, List<WizardEntry> Entries, CancellationToken Token)
         {
+            ModStringSearcher.Instance = new ModStringSearcher();
+
             if (Directory.Exists(TargetPath))
             {
                 foreach (var GetDir in Directory.GetDirectories(TargetPath))
@@ -421,7 +423,45 @@ namespace NIM.Controls
         /// </summary>
         private bool OnLoad(WizardEntry Mod, bool UseDirectory, List<string> Paths)
         {
-            ModStringSearcher.Instance = new ModStringSearcher();
+            try 
+            {
+                if (UseDirectory && !Mod.IsPluginReader)
+                {
+                    foreach (var Get in Mod.Files)
+                    {
+                        NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
+                        {
+                            NIMApp.WorkWin.LoadFile(Get.FullPath);
+                        }));
+                    }
+                }
+                else
+                if (UseDirectory && Mod.IsPluginReader)
+                {
+                    NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
+                    {
+                        NIMApp.WorkWin.LoadFile(Mod.FullPath, Mod.PluginReader_Content);
+                    }));
+                }
+                else
+                if (!UseDirectory && !Mod.IsPluginReader)
+                {
+                    NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
+                    {
+                        NIMApp.WorkWin.LoadFile(Mod.FullPath);
+                    }));
+                }
+                else
+                if (!UseDirectory && Mod.IsPluginReader)
+                {
+                    NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
+                    {
+                        NIMApp.WorkWin.LoadFile(Mod.FullPath, Mod.PluginReader_Content);
+                    }));
+                }
+
+                return true;
+            } catch { }       
 
             return false;
         }
