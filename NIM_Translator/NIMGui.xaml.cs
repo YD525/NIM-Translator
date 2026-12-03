@@ -27,6 +27,7 @@ using NIM.UIManagement.Preview;
 using NIM.ModParser;
 using NIMEngine.Platform.Nodes;
 using NIM.UIManagement.Main;
+using NIMEngine.Game;
 
 namespace NIM
 {
@@ -55,7 +56,7 @@ namespace NIM
         {
             try
             {
-                //new Window1().Show();
+                new Window1().Show();
 
                 NIMApp.Init(this);
 
@@ -611,7 +612,7 @@ namespace NIM
             //ModFileDialog.Instance.Show();
         }
 
-        public void LoadFile(string Path)
+        public void LoadFile(string Path, P_ModContent Content = null)
         {
             AddTab(Path, true);
             UpdateTabShowState();
@@ -837,7 +838,7 @@ namespace NIM
                 return;
             }
         }
-        public void AddTab(string Path, bool Select = true)
+        public void AddTab(string Path, bool Select, P_ModContent Content = null)
         {
             UI(() =>
             {
@@ -853,7 +854,7 @@ namespace NIM
                 }
 
                 var View = new TranslateView();
-                View.SetFile(this, Path);
+                View.SetFile(this,Path,Content);
                 View.Visibility = Visibility.Collapsed;
 
                 var CTXNew = new FileTabContext
@@ -1274,33 +1275,7 @@ namespace NIM
             else
             if (Name.Equals("Tutorial"))
             {
-                // A user once asked me: "Isn't this a translation tool? Why can't it translate its own interface?"
-
-                // Technically, this is entirely possible. NIM's underlying engine is designed to be general-purpose, so there is no technical obstacle to translating its own interface.
-
-                // My concern, however, was never whether it could be implemented. It was about authorization. If the translation relies on a cloud service, do I have the right to use a user's API key without their explicit permission?
-
-                // At the time, the interface had limited functionality, so I simply translated the entire UI into every supported language manually.
-
-                // Now, for the built-in tutorial, self-translation is certainly possible. However, I would need to display a prompt and obtain the user's consent first.
-
-                // But then another problem arises: what if the user cannot understand the prompt in the first place? I have no right to use their API key to translate an authorization prompt without their prior consent, do I? (That would be quite a paradox!)
-
-                // And with so many supported languages, I certainly can't write a separate version of the prompt for every single language.
-
-                // So, now you understand, right? It's not that I don't want to implement this feature. It's that I haven't found a reasonable way to handle the authorization and language barrier.
-
-                //A scene that emerged within the mind of YD525.↓
-                // User A: What's going on? Why did my API key consume tokens as soon as I opened the software?
-                // YD525: I used your configured API key to translate the UI interface.
-                // User A: Without my knowledge?!
-                // YD525: I already showed you a prompt asking for your consent. You clicked "Agree".
-                // User A: But I couldn't understand what the prompt said!
-                // YD525: Well, all you had to do was tell me you couldn't understand it. 😂
-
-                // That's why I insist on keeping the tutorial and soft UI in English. Users will have to translate it themselves if necessary.
-
-                // The primary purpose of this software is to translate mods. API keys are intended to be used exclusively for mod translation. Even if translating the tutorial and Soft UI would ultimately benefit the user, doing so without their explicit authorization would still be unauthorized use.
+                
             }
         }
         public void ShowFrame(string Name)
