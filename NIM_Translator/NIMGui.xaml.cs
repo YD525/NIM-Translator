@@ -55,7 +55,7 @@ namespace NIM
         {
             try
             {
-                new Window1().Show();
+                //new Window1().Show();
 
                 NIMApp.Init(this);
 

@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using NIMEngine.Language;
 using NIM.ApplicationLayer;
 using NIMEngine;
 using NIMEngine.Platform;
