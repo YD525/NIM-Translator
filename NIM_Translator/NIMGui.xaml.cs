@@ -424,6 +424,7 @@ namespace NIM
                             PEXReaderVer.Content = PexInterop.Version;
                             ESPReaderVer.Content = EspReader.Version;
                             DSDConvertVer.Content = DSDConverter.Version;
+                            PluginFrameworkVer.Content = NIM_Engine.GetPluginFrameworkVersion();
 
                             MultiWindowController.HideAll();
                         }

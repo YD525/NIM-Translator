@@ -420,6 +420,17 @@ IsHitTestVisible="False"/>
                                                     </Label>
                                                 </StackPanel>
 
+                                                <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                                    <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                                    </Ellipse>
+                                                    <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                        Plugin Framework
+                                                    </Label>
+                                                    <Label Foreground="White" Name="PluginFrameworkVer">
+
+                                                    </Label>
+                                                </StackPanel>
+
                                             </StackPanel>
                                         </StackPanel>
                                     </Grid>
