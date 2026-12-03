@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using NIMEngine.Game;
+using NIMEngine.Memory;
 
 namespace NIM.ModParser
 {
@@ -18,6 +19,12 @@ namespace NIM.ModParser
             }
         }
 
+        private P_Dict<string, P_String> _LinkRef = null;
+        public void Create(P_Dict<string, P_String> Link)
+        {
+            this._LinkRef = Link;
+        }
+
         public P_ModContent Get()
         {
             if (Readers.ContainsKey(this.Key))
@@ -27,15 +34,36 @@ namespace NIM.ModParser
 
             return null;
         }
-        public int Save(P_ModContent Content)
+        public int Save()
         {
-            NIMEngine.Game.P_ModReader.SaveStarting = new P_ModReader.ModFileSaveStarting((ref string Path) => {
-                
-            });
+            if (Readers.ContainsKey(this.Key))
+            {
+                int Modify = 0;
 
-            var EffectedCount = NIMEngine.Game.P_ModReader.Save(this.Key, Content);
-            
-            return EffectedCount;
+                foreach(var GetKey in Readers[Key].Lines.Keys)
+                {
+                    var Link = _LinkRef[GetKey];
+
+                    if (Link != null)
+                    {
+                        Readers[Key].Lines[GetKey].Data = Link.String;
+                        Modify++;
+                    }
+                }
+
+                if (Modify != 0)
+                {
+                    NIMEngine.Game.P_ModReader.SaveStarting = new P_ModReader.ModFileSaveStarting((ref string Path) => {
+
+                    });
+
+                    var EffectedCount = NIMEngine.Game.P_ModReader.Save(this.Key, Readers[this.Key]);
+
+                    return EffectedCount;
+                }
+            }
+
+            return -1;
         }
 
         public void Close()
