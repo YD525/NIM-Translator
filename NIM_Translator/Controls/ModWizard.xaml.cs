@@ -10,6 +10,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Newtonsoft.Json.Linq;
+using NIM.ApplicationLayer;
 using NIM.SkyrimManagement;
 using NIMEngine.Game;
 
@@ -172,7 +174,7 @@ namespace NIM.Controls
                             FullPath = GetDir,
                             IsMod = true,
                             Tag = "Skyrim Entry",
-                            UseDirectory = true,
+                            UseDirectory = false,
                             IsPluginReader = false,
                             Files = AvailableFiles,
                         });
@@ -302,7 +304,13 @@ namespace NIM.Controls
                     }
                 }
             }
-            return Directory.Exists(TargetPath);
+
+            if (Entries.Count > 0)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -318,12 +326,14 @@ namespace NIM.Controls
             {
                 foreach (var GetMod in Mods)
                 {
-                    if (!GetMod.IsPluginReader) //only the reader built into the system
+                    if (GetMod.IsSelectable)
                     {
-                        if (GetMod.UseDirectory == false)
+                        if (!GetMod.IsPluginReader) //only the reader built into the system
                         {
-                            var Result = ModStringSearcher.Instance.SearchStr(
-                            new List<SkyrimEntry>() {
+                            if (File.Exists(GetMod.FullPath))
+                            {
+                                var Result = ModStringSearcher.Instance.SearchStr(
+                                new List<SkyrimEntry>() {
                                 new SkyrimEntry()
                                 {
                                     Name = GetMod.Name,
@@ -337,49 +347,51 @@ namespace NIM.Controls
                                        AvailableFiles = new List<string>(){ GetMod.FullPath }
                                     }
                                 }
-                            }
-                            , Keyword);
+                                }
+                                , Keyword);
 
-                            if (Result != null)
-                            {
-                                if (Result.Count > 0)
+                                if (Result != null)
                                 {
-                                    List<string> Values = new List<string>();
-
-                                    foreach (var GetItem in Result)
+                                    foreach (var Get in Result)
                                     {
-                                        Values.Add(GetItem.Key.Path + ">" + Keyword);
+                                        if (Get.Key.Name.Equals(GetMod.Name))
+                                        {
+                                            if (FindItems.ContainsKey(GetMod))
+                                            {
+                                                FindItems[GetMod].AddRange(Get.Value);
+                                            }
+                                            else
+                                            {
+                                                FindItems.Add(GetMod, new List<string>(Get.Value));
+                                            }
+                                        }
                                     }
-
-                                    FindItems.Add(GetMod, Values);
                                 }
                             }
-                        }
-                        else
-                        if (GetMod.UseDirectory == true)
-                        {
-                            foreach (var GetFile in GetMod.Files)
+                            else
                             {
                                 var Result = ModStringSearcher.Instance.SearchStr(ModStringSearcher.Instance.ScanMods(GetMod.FullPath), Keyword);
 
                                 if (Result != null)
                                 {
-                                    if (Result.Count > 0)
+                                    foreach (var Get in Result)
                                     {
-                                        List<string> Values = new List<string>();
-
-                                        foreach (var GetItem in Result)
+                                        if (Get.Key.Name.Equals(GetMod.Name))
                                         {
-                                            Values.Add(GetItem.Key.Path + ">" + Keyword);
+                                            if (FindItems.ContainsKey(GetMod))
+                                            {
+                                                FindItems[GetMod].AddRange(Get.Value);
+                                            }
+                                            else
+                                            {
+                                                FindItems.Add(GetMod, new List<string>(Get.Value));
+                                            }
                                         }
-
-                                        FindItems.Add(GetMod, Values);
                                     }
                                 }
                             }
                         }
                     }
-
                 }
             }
             else
@@ -413,6 +425,27 @@ namespace NIM.Controls
                 }
             }
 
+            string RichText = "";
+
+            foreach (var GetItem in FindItems)
+            {
+                foreach (var GetFile in GetItem.Value)
+                {
+                    RichText += GetFile + "\n";
+                }
+            }
+
+            RichText = RichText.TrimEnd('\n');
+
+
+            if (!string.IsNullOrEmpty(RichText))
+            {
+                this.Dispatcher.Invoke(new Action(() => {
+                    MessageBoxExtend.Show(Window.GetWindow(this), "Find", RichText, PreviewDialogSeverity.Information);
+                }));
+               
+            }
+
             return FindItems;
         }
 
@@ -425,10 +458,11 @@ namespace NIM.Controls
         {
             try 
             {
-                if (UseDirectory && !Mod.IsPluginReader)
+                if (!Mod.IsPluginReader)
                 {
                     foreach (var Get in Mod.Files)
                     {
+                        if(Get.IsChecked)
                         NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
                         {
                             NIMApp.WorkWin.LoadFile(Get.FullPath);
@@ -436,23 +470,7 @@ namespace NIM.Controls
                     }
                 }
                 else
-                if (UseDirectory && Mod.IsPluginReader)
-                {
-                    NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
-                    {
-                        NIMApp.WorkWin.LoadFile(Mod.FullPath, Mod.PluginReader_Content);
-                    }));
-                }
-                else
-                if (!UseDirectory && !Mod.IsPluginReader)
-                {
-                    NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
-                    {
-                        NIMApp.WorkWin.LoadFile(Mod.FullPath);
-                    }));
-                }
-                else
-                if (!UseDirectory && Mod.IsPluginReader)
+                if (Mod.IsPluginReader)
                 {
                     NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
                     {
