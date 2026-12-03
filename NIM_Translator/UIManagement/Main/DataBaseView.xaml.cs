@@ -682,8 +682,8 @@ namespace NIM
 
         private static readonly Dictionary<string, Func<string>> BracketDefaults = new Dictionary<string, Func<string>>
         {
-            ["From"] = () => NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From.ToString(),
-            ["To"] = () => NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To.ToString(),
+            ["From"] = () => NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From.Code,
+            ["To"] = () => NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To.Code,
         };
 
         private string[] ResolveColumns(string TableOrAlias)
