@@ -606,7 +606,9 @@ namespace NIM
 
         public void LoadFile()
         {
-            new ModWizardView().Show();
+            var Win = new ModWizardView();
+            Win.Owner = this;
+            Win.Show();
         }
 
         public void LoadFile(string Path,string PluginKey = null, P_ModContent Content = null)
