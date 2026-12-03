@@ -70,7 +70,8 @@ namespace NIM.UIManagement
                     FromPlugin = true;
                 }
 
-                Mod = new ModFile(Path,FromPlugin);
+                Mod = new ModFile(Path,
+                    FromPlugin,PluginKey,Content);
 
                 if (Mod.Type == GameFileType.ESP)
                 {
@@ -715,6 +716,21 @@ namespace NIM.UIManagement
                             this.Dispatcher.Invoke(new Action(() =>
                             {
                                 TransListView.AddRowR(LineRenderer.CreateLine("XML", GetItem.Value.EDID, GetItem.Key, GetItem.Value.Source, "", 999));
+                            }));
+                        }
+
+                        DataLoading = false;
+                    }
+                    else
+                    if (Mod.Type == GameFileType.Custom)
+                    {
+                        var Content = Mod.ModReader.Get();
+
+                        foreach (var GetLine in Content.Lines)
+                        {
+                            this.Dispatcher.Invoke(new Action(() =>
+                            {
+                                TransListView.AddRowR(LineRenderer.CreateLine("Custom", GetLine.Key, GetLine.Key, GetLine.Value.Data, string.Empty, 999));
                             }));
                         }
 

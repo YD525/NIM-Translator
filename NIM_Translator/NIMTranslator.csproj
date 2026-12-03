@@ -148,6 +148,7 @@
     </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
     <Compile Include="FileManagement\ZipHelper.cs" />
+    <Compile Include="ModParser\ModReader.cs" />
     <Compile Include="SkyrimManagement\BackupManager.cs" />
     <Compile Include="ModParser\EspReader.cs" />
     <Compile Include="ModParser\FileEncodeParser.cs" />

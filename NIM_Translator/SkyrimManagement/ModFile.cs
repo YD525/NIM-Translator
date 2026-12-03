@@ -18,6 +18,7 @@ using NIMEngine.Unit;
 using NIM.ApplicationLayer;
 using NIMEngine;
 using NIM.ModParser;
+using NIMEngine.Game;
 
 namespace NIM.SkyrimManagement
 {
@@ -46,6 +47,8 @@ namespace NIM.SkyrimManagement
 
         public XmlReader XmlReader = null;
 
+        public Plugin_ModReader ModReader = null;
+
         public Dictionary<string, ManagedDialContext> DialNodeCache = new Dictionary<string, ManagedDialContext>();
 
         public OriginalDictionaryReader OriginalDictionaryReader = new OriginalDictionaryReader();
@@ -59,7 +62,7 @@ namespace NIM.SkyrimManagement
 
 
 
-        public ModFile(string Path,bool FromPlugin)
+        public ModFile(string Path,bool FromPlugin,string PluginKey = null,P_ModContent Content = null)
         {
             this.CanRestored = false;
 
@@ -76,6 +79,7 @@ namespace NIM.SkyrimManagement
                 if (FromPlugin)
                 {
                     this.Type = GameFileType.Custom;
+                    ModReader = new Plugin_ModReader(PluginKey, Content);
                 }
                 else
                 if (Path.ToLower().EndsWith(".xml"))
