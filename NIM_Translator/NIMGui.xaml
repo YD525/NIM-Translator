@@ -573,7 +573,7 @@ Chinese character processed by —
 
                                     <StackPanel Margin="0,45,0,0" Width="260">
                                         <!--I’ll leave it for now; I didn’t have time to get to it.-->
-                                        <TextBlock Text="Recent Files" Foreground="#505050" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                        <TextBlock Visibility="Collapsed"  Text="Recent Files" Foreground="#505050" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
                                         <ItemsControl x:Name="RecentFilesList">
                                             <ItemsControl.ItemTemplate>
