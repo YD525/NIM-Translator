@@ -2,11 +2,9 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Input;
-using Newtonsoft.Json.Linq;
 using NIM.UIManagement;
 using NIMEngine;
 using NIMEngine.ADO;
-using NIMEngine.Language;
 using NIMEngine.Memory;
 using NIMEngine.Platform;
 
