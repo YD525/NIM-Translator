@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -10,8 +9,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Newtonsoft.Json.Linq;
-using NIM.ApplicationLayer;
 using NIM.SkyrimManagement;
 using NIMEngine.Game;
 
@@ -193,7 +190,8 @@ namespace NIM.Controls
                                 Tag = "Mod Entry",
                                 UseDirectory = true,
                                 IsPluginReader = true,
-                                PluginReader_Content = Content
+                                PluginReader_Content = Content,
+                                PluginKey = Result.Key
                             });
                         }
                     }
@@ -425,26 +423,26 @@ namespace NIM.Controls
                 }
             }
 
-            string RichText = "";
+            //string RichText = "";
 
-            foreach (var GetItem in FindItems)
-            {
-                foreach (var GetFile in GetItem.Value)
-                {
-                    RichText += GetFile + "\n";
-                }
-            }
+            //foreach (var GetItem in FindItems)
+            //{
+            //    foreach (var GetFile in GetItem.Value)
+            //    {
+            //        RichText += GetFile + "\n";
+            //    }
+            //}
 
-            RichText = RichText.TrimEnd('\n');
+            //RichText = RichText.TrimEnd('\n');
 
 
-            if (!string.IsNullOrEmpty(RichText))
-            {
-                this.Dispatcher.Invoke(new Action(() => {
-                    MessageBoxExtend.Show(Window.GetWindow(this), "Find", RichText, PreviewDialogSeverity.Information);
-                }));
+            //if (!string.IsNullOrEmpty(RichText))
+            //{
+            //    this.Dispatcher.Invoke(new Action(() => {
+            //        MessageBoxExtend.Show(Window.GetWindow(this), "Find", RichText, PreviewDialogSeverity.Information);
+            //    }));
                
-            }
+            //}
 
             return FindItems;
         }
@@ -474,7 +472,7 @@ namespace NIM.Controls
                 {
                     NIMApp.WorkWin.Dispatcher.Invoke(new Action(() =>
                     {
-                        NIMApp.WorkWin.LoadFile(Mod.FullPath, Mod.PluginReader_Content);
+                        NIMApp.WorkWin.LoadFile(Mod.FullPath,Mod.PluginKey,Mod.PluginReader_Content);
                     }));
                 }
 
