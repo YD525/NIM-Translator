@@ -565,13 +565,14 @@ Chinese character processed by —
                                     </Viewbox>
 
                                     <TextBlock Text="No Mod Files Loaded" Foreground="#E0E0E0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock Text="Drag &amp; drop multiple files or click below to select" Foreground="#707070" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                                    <TextBlock Text="click below to select" Foreground="#707070" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,30"/>
 
                                     <Border Width="180" Height="42" CornerRadius="6" BorderThickness="1" Style="{StaticResource ModButtonStyle}" Tag="NIMTabAdd" PreviewMouseDown="SelectFile">
                                         <TextBlock Text="Select Mod File" Foreground="#D0D0D0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                     </Border>
 
                                     <StackPanel Margin="0,45,0,0" Width="260">
+                                        <!--I’ll leave it for now; I didn’t have time to get to it.-->
                                         <TextBlock Text="Recent Files" Foreground="#505050" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
                                         <ItemsControl x:Name="RecentFilesList">
