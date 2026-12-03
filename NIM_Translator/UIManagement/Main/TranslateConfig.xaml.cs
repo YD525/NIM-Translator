@@ -18,9 +18,21 @@ using NIMEngine.P_Delegate;
 using NIMEngine.Common;
 using NIM.ApplicationLayer;
 using NIM.ModParser;
+using System.Windows.Controls.Primitives;
 
 namespace NIM
 {
+    public class OldDictExportItem
+    {
+        public int From { get; set; }
+        public int To { get; set; }
+        public int ExactMatch { get; set; }
+        public int IgnoreCase { get; set; }
+        public string ModName { get; set; }
+        public string Type { get; set; }
+        public string Source { get; set; }
+        public string Result { get; set; }
+    }
     public class DictExportItem
     {
         public string From { get; set; }
@@ -505,7 +517,7 @@ namespace NIM
                 GetType = string.Empty;
             }
 
-            if (AdvancedDictionary.AddItem(new AdvancedDictionaryItem(TargetModName.Text, GetType, SourceStr.Text, TargetStr.Text, FromLang, ToLang, GetExactMatch, GetIgnoreCase, string.Empty)))
+            if (AdvancedDictionary.AddItem(new AdvancedDictionaryItem(TargetModName.Text, GetType, SourceStr.Text, TargetStr.Text, FromLang.Code, ToLang.Code, GetExactMatch, GetIgnoreCase, string.Empty)))
             {
                 SFrom.SelectedValue = FromStr;
                 STo.SelectedValue = ToStr;
@@ -636,14 +648,19 @@ namespace NIM
             return NStringBuilder.ToString();
         }
 
-        private static DictExportItem DeserializeFromJson(string Json)
+        private static object DeserializeFromJson(string Json)
         {
-            using (var SR = new StringReader(Json))
-            using (var Reader = new Newtonsoft.Json.JsonTextReader(SR))
+            Newtonsoft.Json.Linq.JObject JObject =
+                Newtonsoft.Json.Linq.JObject.Parse(Json);
+
+            Newtonsoft.Json.Linq.JToken FromToken = JObject["From"];
+
+            if (FromToken != null && FromToken.Type == Newtonsoft.Json.Linq.JTokenType.Integer)
             {
-                var Serializer = new Newtonsoft.Json.JsonSerializer();
-                return Serializer.Deserialize<DictExportItem>(Reader);
+                return JObject.ToObject<OldDictExportItem>();
             }
+
+            return JObject.ToObject<DictExportItem>();
         }
 
         public int ImportCount = 0;
@@ -837,21 +854,48 @@ namespace NIM
 
                                 try
                                 {
-                                    DictExportItem Item = DeserializeFromJson(Line);
+                                    var Any = DeserializeFromJson(Line);
 
-                                    if (AdvancedDictionary.AddItem(new AdvancedDictionaryItem(
-                                        Item.ModName,
-                                        Item.Type,
-                                        Item.Source,
-                                        Item.Result,
-                                        Item.From,
-                                        Item.To,
-                                        Item.ExactMatch,
-                                        Item.IgnoreCase,
-                                        string.Empty)))
+                                    if (Any is DictExportItem)
                                     {
-                                        ImportCount++;
+                                        var DictItem = (DictExportItem)Any;
+
+                                        if (AdvancedDictionary.AddItem(new AdvancedDictionaryItem(
+                                         DictItem.ModName,
+                                         DictItem.Type,
+                                         DictItem.Source,
+                                         DictItem.Result,
+                                         DictItem.From,
+                                         DictItem.To,
+                                         DictItem.ExactMatch,
+                                         DictItem.IgnoreCase,
+                                        string.Empty)))
+                                        {
+                                            ImportCount++;
+                                        }
                                     }
+                                    else
+                                    if (Any is OldDictExportItem)
+                                    {
+                                        var OldDictItem = (OldDictExportItem)Any;
+                                        if (AdvancedDictionary.AddItem(new AdvancedDictionaryItem(
+                                            OldDictItem.ModName,
+                                            OldDictItem.Type,
+                                            OldDictItem.Source,
+                                            OldDictItem.Result,
+                                            LanguageHub.GetLanguageCodeByLegacyCode(OldDictItem.From),
+                                            LanguageHub.GetLanguageCodeByLegacyCode(OldDictItem.To),
+                                            OldDictItem.ExactMatch,
+                                            OldDictItem.IgnoreCase,
+                                            string.Empty)))
+                                        {
+                                            ImportCount++;
+                                        }
+                                    }
+                                   
+
+
+                                    
                                 }
                                 catch 
                                 { 
