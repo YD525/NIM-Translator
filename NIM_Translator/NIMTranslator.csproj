@@ -162,9 +162,6 @@
     <Compile Include="UIManagement\Main\DemoContextView.xaml.cs">
       <DependentUpon>DemoContextView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Main\ModFileDialog.xaml.cs">
-      <DependentUpon>ModFileDialog.xaml</DependentUpon>
-    </Compile>
     <Compile Include="UIManagement\Translate\CodeView.xaml.cs">
       <DependentUpon>CodeView.xaml</DependentUpon>
     </Compile>
@@ -289,10 +286,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UIManagement\Main\DemoContextView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="UIManagement\Main\ModFileDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

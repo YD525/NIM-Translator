@@ -607,8 +607,8 @@ namespace NIM
 
         public void LoadFile()
         {
-            ModFileDialog.Instance.Owner = this;
-            ModFileDialog.Instance.Show();
+            //ModFileDialog.Instance.Owner = this;
+            //ModFileDialog.Instance.Show();
         }
 
         public void LoadFile(string Path)

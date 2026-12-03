@@ -328,7 +328,7 @@ namespace NIM.Controls
                                     Path = GetMod.FullPath,
                                     Type = SkyrimEntryType.Mod,
                                     Mod = new SkyrimMod()
-                                    { 
+                                    {
                                        ModName = GetMod.Name,
                                        ModPath = GetMod.FullPath,
                                        ModID = 0,
@@ -380,7 +380,37 @@ namespace NIM.Controls
 
                 }
             }
-            
+            else
+            {
+                foreach (var GetMod in Mods)
+                {
+                    List<string> Finds = new List<string>();
+                    if (GetMod.FullPath.Contains(Keyword))
+                    {
+                        Finds.Add(GetMod.FullPath);
+                    }
+
+                    if (GetMod.Files != null)
+                    {
+                        if (GetMod.Files.Count > 0)
+                        {
+                            foreach (var GetFile in GetMod.Files)
+                            {
+                                if (GetFile.FullPath.EndsWith(Keyword))
+                                {
+                                    Finds.Add(GetFile.FullPath);
+                                }
+                            }
+                        }
+                    }
+
+                    if (Finds.Count > 0)
+                    {
+                        FindItems.Add(GetMod, Finds);
+                    }
+                }
+            }
+
             return FindItems;
         }
 
