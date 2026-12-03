@@ -486,6 +486,11 @@ Chinese character processed by —
                                                 </TextBlock>
 
                                                 <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+<Run Tag="https://www.nexusmods.com/profile/pghderek" Text="pghderek" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+For reporting the translation misalignment issue, which helped me discover a weakness in the ID validation logic And Fix Bug.
+                                                </TextBlock>
+
+                                                <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
             <Run Tag="https://www.nexusmods.com/profile/Neko41" Text="Neko41" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
             Helped create the German dictionaries for NIM Translator.
                                                 </TextBlock>
@@ -714,7 +719,7 @@ SelectionChanged="NIMTabs_SelectionChanged" VerticalAlignment="Stretch" Margin="
                                         </Grid>
                                     </Border>
 
-                                    <Border Tag="Tutorial" Style="{StaticResource SettingNavItem}" Padding="14,0" PreviewMouseDown="SelectSettingNav">
+                                    <!--<Border Tag="Tutorial" Style="{StaticResource SettingNavItem}" Padding="14,0" PreviewMouseDown="SelectSettingNav">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="*"/>
@@ -723,7 +728,7 @@ SelectionChanged="NIMTabs_SelectionChanged" VerticalAlignment="Stretch" Margin="
                                             <TextBlock Grid.Row="0" Text="Tutorial" Style="{StaticResource SettingNavText}"/>
                                             <Border Grid.Row="1" Background="{StaticResource SettingAccentBrush}" Visibility="Collapsed"/>
                                         </Grid>
-                                    </Border>
+                                    </Border>-->
                                 </StackPanel>
                                 <Border Height="1" Background="#FF3A3A3A" VerticalAlignment="Bottom"/>
                             </Grid>
