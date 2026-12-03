@@ -80,6 +80,7 @@ namespace NIM.SkyrimManagement
                 {
                     this.Type = GameFileType.Custom;
                     ModReader = new Plugin_ModReader(PluginKey, Content);
+                    ModReader.Create(P_Translator.GetLink());
                 }
                 else
                 if (Path.ToLower().EndsWith(".xml"))
@@ -355,6 +356,14 @@ namespace NIM.SkyrimManagement
 
                 switch (this.Type)
                 {
+                    case GameFileType.Custom:
+                        {
+                            if (ModReader.Save() != -1)
+                            {
+                               
+                            }
+                        }
+                        break;
                     case GameFileType.JSON:
                         {
                             if (!RamCacheReader.Save(this, this.Path))
@@ -444,6 +453,11 @@ namespace NIM.SkyrimManagement
 
             switch (this.Type)
             {
+                case GameFileType.Custom:
+                    {
+                        ModReader.Close();
+                    }
+                    break;
                 case GameFileType.XML:
                     {
                         XmlReader.Close();
