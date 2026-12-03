@@ -2,10 +2,13 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Input;
+using Newtonsoft.Json.Linq;
 using NIM.UIManagement;
+using NIMEngine;
 using NIMEngine.ADO;
 using NIMEngine.Language;
 using NIMEngine.Memory;
+using NIMEngine.Platform;
 
 namespace NIM
 {
@@ -32,9 +35,9 @@ namespace NIM
             string GetOriginal = _Owner.FromStr.Text;
             ConvertTrd = new Thread(() =>
             {
-                string Result = ChineseVariantMap.SimplifiedToTraditionalByReq(GetOriginal);
+                string Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { GetOriginal, ProxyCenter.CurrentProxy });
 
-                if (Result.Length > 0)
+                if (!string.IsNullOrEmpty(Result))
                 {
                     _Owner.Dispatcher.Invoke(new Action(() => {
                         _Owner.ToStr.Text = Result;
@@ -88,9 +91,12 @@ namespace NIM
                     {
                         Current++;
 
-                        var Result = ChineseVariantMap.SimplifiedToTraditionalByReq(Source);
+                        var Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { Source, ProxyCenter.CurrentProxy });
 
-                        _Owner.TransListView.RealLines[i].Translated = Result;
+                        if (!string.IsNullOrEmpty(Result))
+                        {
+                            _Owner.TransListView.RealLines[i].Translated = Result;
+                        }
 
                         var Key = _Owner.TransListView.RealLines[i].Key;
 

@@ -8,6 +8,8 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using NIMEngine.Language;
 using NIM.ApplicationLayer;
+using NIMEngine;
+using NIMEngine.Platform;
 
 namespace NIM.UIManagement.Preview
 {
@@ -253,7 +255,7 @@ namespace NIM.UIManagement.Preview
         private static string ConvertToTraditional(string value, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            string converted = ChineseVariantMap.SimplifiedToTraditionalByReq(value ?? string.Empty);
+            string converted = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { value ?? string.Empty,ProxyCenter.CurrentProxy } );
             cancellationToken.ThrowIfCancellationRequested();
             return converted;
         }
