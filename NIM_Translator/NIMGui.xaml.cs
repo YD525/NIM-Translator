@@ -609,9 +609,9 @@ namespace NIM
             new ModWizardView().Show();
         }
 
-        public void LoadFile(string Path, P_ModContent Content = null)
+        public void LoadFile(string Path,string PluginKey = null, P_ModContent Content = null)
         {
-            AddTab(Path, true);
+            AddTab(Path, true,PluginKey,Content);
             UpdateTabShowState();
         }
         private void SelectFile(object sender, MouseButtonEventArgs e)
@@ -835,7 +835,7 @@ namespace NIM
                 return;
             }
         }
-        public void AddTab(string Path, bool Select, P_ModContent Content = null)
+        public void AddTab(string Path, bool Select,string PluginKey = null ,P_ModContent Content = null)
         {
             UI(() =>
             {
