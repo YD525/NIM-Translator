@@ -6,9 +6,9 @@ namespace NIM
     /// <summary>
     /// Interaction logic for Window1.xaml
     /// </summary>
-    public partial class Window1 : Window
+    public partial class ModWizardView : Window
     {
-        public Window1()
+        public ModWizardView()
         {
             InitializeComponent();
         }

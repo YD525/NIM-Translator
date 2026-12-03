@@ -56,8 +56,6 @@ namespace NIM
         {
             try
             {
-                new Window1().Show();
-
                 NIMApp.Init(this);
 
                 TranslatorInterface.Init();
@@ -608,8 +606,7 @@ namespace NIM
 
         public void LoadFile()
         {
-            //ModFileDialog.Instance.Owner = this;
-            //ModFileDialog.Instance.Show();
+            new ModWizardView().Show();
         }
 
         public void LoadFile(string Path, P_ModContent Content = null)
