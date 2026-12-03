@@ -18,7 +18,6 @@ using NIMEngine.P_Delegate;
 using NIMEngine.Common;
 using NIM.ApplicationLayer;
 using NIM.ModParser;
-using System.Windows.Controls.Primitives;
 
 namespace NIM
 {
