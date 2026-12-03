@@ -302,9 +302,12 @@ namespace NIM
         {
             if (AutoDetect.IsChecked == true)
             {
+                bool State = new EnglishHelper().IsProbablyMatch(TargetStr.Text);
                 var DetectLang = P_Language.Detect(TargetStr.Text,LanguageDetectMode.Line);
+
                 if (DetectLang == "SimplifiedChinese" || DetectLang == "TraditionalChinese")
                 {
+                    if (NIMApp.WorkWin.ActiveTab!=null)
                     if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To != null)
                     {
                         if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To == "SimplifiedChinese" || NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To == "TraditionalChinese")
@@ -313,6 +316,8 @@ namespace NIM
                         }
                     }
                 }
+
+                if (DetectLang!=null)
                 To.SelectedValue = DetectLang.ToString();
             }
         }
