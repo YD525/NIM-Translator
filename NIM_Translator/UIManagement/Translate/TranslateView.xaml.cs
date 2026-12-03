@@ -54,7 +54,7 @@ namespace NIM.UIManagement
         }
 
         public NIMGui _Parent = null;
-        public void SetFile(NIMGui Parent, string Path, P_ModContent Content = null)
+        public void SetFile(NIMGui Parent, string Path, string PluginKey = null, P_ModContent Content = null)
         {
             if (Mod == null)
             {
@@ -64,7 +64,13 @@ namespace NIM.UIManagement
 
                 this.Path = Path;
 
-                Mod = new ModFile(Path);
+                bool FromPlugin = false;
+                if (!string.IsNullOrEmpty(PluginKey))
+                {
+                    FromPlugin = true;
+                }
+
+                Mod = new ModFile(Path,FromPlugin);
 
                 if (Mod.Type == GameFileType.ESP)
                 {

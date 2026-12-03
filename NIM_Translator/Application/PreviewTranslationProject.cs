@@ -72,7 +72,7 @@ namespace NIM.ApplicationLayer
             ModFile modFile = null;
             try
             {
-                modFile = new ModFile(path);
+                modFile = new ModFile(path,false);
                 if (modFile.Type == GameFileType.Null)
                 {
                     throw new InvalidDataException("The selected project format is unsupported.");
