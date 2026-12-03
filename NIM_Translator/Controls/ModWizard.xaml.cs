@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -100,6 +101,80 @@ namespace NIM.Controls
             {
                 foreach (var GetDir in Directory.GetDirectories(TargetPath))
                 {
+                    if (ModStringSearcher.Instance.IsMod(GetDir, out string ModName, out List<string> Files, out long ModID))
+                    {
+                        List<WizardFile> AvailableFiles = new List<WizardFile>();
+
+                        foreach (var GetFile in Files)
+                        {
+                            var DisplayName = Path.GetFileName(GetFile);
+                            var TypeTag = "unknow";
+
+                            bool CanRead = false;
+
+                            if (DisplayName.ToLower().EndsWith(".esp") || DisplayName.ToLower().EndsWith(".esm") || DisplayName.ToLower().EndsWith(".esl"))
+                            {
+                                TypeTag = "ESP";
+                                CanRead = true;
+                            }
+                            else
+                            if (DisplayName.ToLower().EndsWith(".pex"))
+                            {
+                                TypeTag = "PEX";
+                                CanRead = true;
+                            }
+                            else
+                            if (DisplayName.ToLower().EndsWith(".txt"))
+                            {
+                                string ParentPath = Path.GetDirectoryName(GetFile);
+                                string ParentName = Path.GetFileName(ParentPath);
+
+                                string GrandParentPath = Path.GetDirectoryName(ParentPath);
+                                string GrandParentName = Path.GetFileName(GrandParentPath);
+
+                                if (GrandParentName.ToLower() == "Interface".ToLower() && ParentName.ToLower() == "Translations".ToLower())
+                                {
+                                    TypeTag = "MCM";
+                                    CanRead = true;
+                                }
+                            }
+                            else
+                            if (DisplayName.ToLower().EndsWith(".dll"))
+                            {
+                                string ParentPath = Path.GetDirectoryName(GetFile);
+                                string ParentName = Path.GetFileName(ParentPath);
+
+                                string GrandParentPath = Path.GetDirectoryName(ParentPath);
+                                string GrandParentName = Path.GetFileName(GrandParentPath);
+
+                                if (GrandParentName.ToLower() == "SKSE".ToLower() && ParentName.ToLower() == "Plugins".ToLower())
+                                {
+                                    TypeTag = "DLL";
+                                    CanRead = false;
+                                }
+                            }
+
+                            AvailableFiles.Add(new WizardFile()
+                            {
+                                FullPath = GetFile,
+                                DisplayName = DisplayName,
+                                TypeTag = TypeTag,
+                                ReaderName = string.Empty,
+                                CanRead = CanRead
+                            });
+                        }
+
+                        Entries.Add(new WizardEntry()
+                        {
+                            Name = ModName,
+                            FullPath = GetDir,
+                            IsMod = true,
+                            Tag = "Skyrim Entry",
+                            UseDirectory = true,
+                            IsPluginReader = false,
+                            Files = AvailableFiles,
+                        });
+                    }
                     if (P_ModReader.HaveReader)
                     {
                         P_ModContent Content = new P_ModContent();
@@ -116,87 +191,113 @@ namespace NIM.Controls
                                 IsPluginReader = true,
                                 PluginReader_Content = Content
                             });
-
-                            continue;
                         }
+                    }
+                }
+            }
 
-                        if (ModStringSearcher.Instance.IsMod(GetDir,out string ModName,out List<string> Files,out long ModID))
+            if (File.Exists(TargetPath))
+            {
+                var DisplayName = Path.GetFileName(TargetPath);
+
+                if (P_ModReader.HaveReader)
+                {
+                    P_ModContent Content = new P_ModContent();
+                    var Result = P_ModReader.Read(TargetPath, ref Content);
+                    if (Result.IsSuccess)
+                    {
+                        Entries.Add(new WizardEntry()
                         {
-                            List<WizardFile> AvailableFiles = new List<WizardFile>();
-
-                            foreach (var GetFile in Files)
+                            Name = Path.GetFileName(TargetPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+                            FullPath = TargetPath,
+                            IsMod = true,
+                            Tag = "Mod Entry",
+                            UseDirectory = false,
+                            IsPluginReader = true,
+                            PluginReader_Content = Content,
+                            Files = new List<WizardFile>() {
+                            new WizardFile()
                             {
-                                var DisplayName = Path.GetFileName(GetFile);
-                                var TypeTag = "unknow";
-
-                                bool CanRead = false;
-
-                                if (DisplayName.ToLower().EndsWith(".esp") || DisplayName.ToLower().EndsWith(".esm") || DisplayName.ToLower().EndsWith(".esl"))
-                                {
-                                    TypeTag = "ESP";
-                                    CanRead = true;
-                                }
-                                else
-                                if (DisplayName.ToLower().EndsWith(".pex"))
-                                {
-                                    TypeTag = "PEX";
-                                    CanRead = true;
-                                }
-                                else
-                                if (DisplayName.ToLower().EndsWith(".txt"))
-                                {
-                                    string ParentPath = Path.GetDirectoryName(GetFile);
-                                    string ParentName = Path.GetFileName(ParentPath);
-
-                                    string GrandParentPath = Path.GetDirectoryName(ParentPath);
-                                    string GrandParentName = Path.GetFileName(GrandParentPath);
-
-                                    if (GrandParentName.ToLower() == "Interface".ToLower() && ParentName.ToLower() == "Translations".ToLower())
-                                    {
-                                        TypeTag = "MCM";
-                                        CanRead = true;
-                                    }
-                                }
-                                else
-                                if (DisplayName.ToLower().EndsWith(".dll"))
-                                {
-                                    string ParentPath = Path.GetDirectoryName(GetFile);
-                                    string ParentName = Path.GetFileName(ParentPath);
-
-                                    string GrandParentPath = Path.GetDirectoryName(ParentPath);
-                                    string GrandParentName = Path.GetFileName(GrandParentPath);
-                              
-                                    if (GrandParentName.ToLower() == "SKSE".ToLower() && ParentName.ToLower() == "Plugins".ToLower())
-                                    {
-                                        TypeTag = "DLL";
-                                        CanRead = false;
-                                    }
-                                }
-
-                                AvailableFiles.Add(new WizardFile()
-                                {
-                                    FullPath = GetFile,
-                                    DisplayName = DisplayName,
-                                    TypeTag = TypeTag,
-                                    ReaderName = string.Empty,
-                                    CanRead = CanRead
-                                });
+                                FullPath = TargetPath,
+                                DisplayName = DisplayName,
+                                TypeTag = "Custom",
+                                ReaderName = string.Empty,
+                                CanRead = true
                             }
+                            }
+                        });
+                    }
+                }
 
-                            Entries.Add(new WizardEntry()
-                            {
-                                Name = ModName,
-                                FullPath = GetDir,
-                                IsMod = true,
-                                Tag = "Skyrim Entry",
-                                UseDirectory = true,
-                                Files = AvailableFiles,
-                            });
+                {
+                    var TypeTag = "unknow";
+
+                    bool CanRead = false;
+
+                    if (DisplayName.ToLower().EndsWith(".esp") || DisplayName.ToLower().EndsWith(".esm") || DisplayName.ToLower().EndsWith(".esl"))
+                    {
+                        TypeTag = "ESP";
+                        CanRead = true;
+                    }
+                    else
+                    if (DisplayName.ToLower().EndsWith(".pex"))
+                    {
+                        TypeTag = "PEX";
+                        CanRead = true;
+                    }
+                    else
+                    if (DisplayName.ToLower().EndsWith(".txt"))
+                    {
+                        string ParentPath = Path.GetDirectoryName(TargetPath);
+                        string ParentName = Path.GetFileName(ParentPath);
+
+                        string GrandParentPath = Path.GetDirectoryName(ParentPath);
+                        string GrandParentName = Path.GetFileName(GrandParentPath);
+
+                        if (GrandParentName.ToLower() == "Interface".ToLower() && ParentName.ToLower() == "Translations".ToLower())
+                        {
+                            TypeTag = "MCM";
+                            CanRead = true;
+                        }
+                    }
+                    else
+                    if (DisplayName.ToLower().EndsWith(".dll"))
+                    {
+                        string ParentPath = Path.GetDirectoryName(TargetPath);
+                        string ParentName = Path.GetFileName(ParentPath);
+
+                        string GrandParentPath = Path.GetDirectoryName(ParentPath);
+                        string GrandParentName = Path.GetFileName(GrandParentPath);
+
+                        if (GrandParentName.ToLower() == "SKSE".ToLower() && ParentName.ToLower() == "Plugins".ToLower())
+                        {
+                            TypeTag = "DLL";
+                            CanRead = false;
                         }
                     }
 
-
-
+                    if (TypeTag != "unknow")
+                    {
+                        Entries.Add(new WizardEntry()
+                        {
+                            Name = DisplayName,
+                            FullPath = TargetPath,
+                            IsMod = true,
+                            Tag = TypeTag,
+                            UseDirectory = true,
+                            IsPluginReader = false,
+                            Files = new List<WizardFile>() { 
+                            new WizardFile()
+                            {
+                                FullPath = TargetPath,
+                                DisplayName = DisplayName,
+                                TypeTag = TypeTag,
+                                ReaderName = string.Empty,
+                                CanRead = CanRead
+                            }
+                            }
+                        });
+                    }
                 }
             }
             return Directory.Exists(TargetPath);
@@ -209,6 +310,10 @@ namespace NIM.Controls
         /// </summary>
         private Dictionary<WizardEntry, List<string>> OnSearch(string Keyword, bool SearchRecords, List<WizardEntry> Mods, CancellationToken Token)
         {
+            foreach (var GetMod in Mods)
+            {
+                ModStringSearcher.Instance.ScanMods
+            }
             return new Dictionary<WizardEntry, List<string>>();
         }
 
