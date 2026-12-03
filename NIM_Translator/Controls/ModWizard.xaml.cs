@@ -284,7 +284,7 @@ namespace NIM.Controls
                             FullPath = TargetPath,
                             IsMod = true,
                             Tag = TypeTag,
-                            UseDirectory = true,
+                            UseDirectory = false,
                             IsPluginReader = false,
                             Files = new List<WizardFile>() { 
                             new WizardFile()
@@ -310,11 +310,78 @@ namespace NIM.Controls
         /// </summary>
         private Dictionary<WizardEntry, List<string>> OnSearch(string Keyword, bool SearchRecords, List<WizardEntry> Mods, CancellationToken Token)
         {
-            foreach (var GetMod in Mods)
+            var FindItems = new Dictionary<WizardEntry, List<string>>();
+
+            if (SearchRecords)
             {
-                ModStringSearcher.Instance.ScanMods
+                foreach (var GetMod in Mods)
+                {
+                    if (!GetMod.IsPluginReader) //only the reader built into the system
+                    {
+                        if (GetMod.UseDirectory == false)
+                        {
+                            var Result = ModStringSearcher.Instance.SearchStr(
+                            new List<SkyrimEntry>() {
+                                new SkyrimEntry()
+                                {
+                                    Name = GetMod.Name,
+                                    Path = GetMod.FullPath,
+                                    Type = SkyrimEntryType.Mod,
+                                    Mod = new SkyrimMod()
+                                    { 
+                                       ModName = GetMod.Name,
+                                       ModPath = GetMod.FullPath,
+                                       ModID = 0,
+                                       AvailableFiles = new List<string>(){ GetMod.FullPath }
+                                    }
+                                }
+                            }
+                            , Keyword);
+
+                            if (Result != null)
+                            {
+                                if (Result.Count > 0)
+                                {
+                                    List<string> Values = new List<string>();
+
+                                    foreach (var GetItem in Result)
+                                    {
+                                        Values.Add(GetItem.Key.Path + ">" + Keyword);
+                                    }
+
+                                    FindItems.Add(GetMod, Values);
+                                }
+                            }
+                        }
+                        else
+                        if (GetMod.UseDirectory == true)
+                        {
+                            foreach (var GetFile in GetMod.Files)
+                            {
+                                var Result = ModStringSearcher.Instance.SearchStr(ModStringSearcher.Instance.ScanMods(GetMod.FullPath), Keyword);
+
+                                if (Result != null)
+                                {
+                                    if (Result.Count > 0)
+                                    {
+                                        List<string> Values = new List<string>();
+
+                                        foreach (var GetItem in Result)
+                                        {
+                                            Values.Add(GetItem.Key.Path + ">" + Keyword);
+                                        }
+
+                                        FindItems.Add(GetMod, Values);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
             }
-            return new Dictionary<WizardEntry, List<string>>();
+            
+            return FindItems;
         }
 
         /// <summary>
@@ -324,6 +391,8 @@ namespace NIM.Controls
         /// </summary>
         private bool OnLoad(WizardEntry Mod, bool UseDirectory, List<string> Paths)
         {
+            ModStringSearcher.Instance = new ModStringSearcher();
+
             return false;
         }
 
