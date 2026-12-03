@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         xmlns:YD="clr-namespace:NIM.Controls"
         Title="Load Mod" Height="560" Width="880" MinHeight="480" MinWidth="760"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterOwner"
         Background="#FF111111">
     <Grid>
         <YD:ModWizard x:Name="Wizard"/>
