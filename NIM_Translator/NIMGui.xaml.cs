@@ -835,7 +835,7 @@ namespace NIM
                 return;
             }
         }
-        public void AddTab(string Path, bool Select,string PluginKey = null ,P_ModContent Content = null)
+        public void AddTab(string Path, bool Select,string PluginKey = null,P_ModContent Content = null)
         {
             UI(() =>
             {
@@ -851,7 +851,7 @@ namespace NIM
                 }
 
                 var View = new TranslateView();
-                View.SetFile(this,Path,Content);
+                View.SetFile(this,Path,PluginKey,Content);
                 View.Visibility = Visibility.Collapsed;
 
                 var CTXNew = new FileTabContext

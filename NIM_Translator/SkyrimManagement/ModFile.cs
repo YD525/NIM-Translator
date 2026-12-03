@@ -23,7 +23,7 @@ namespace NIM.SkyrimManagement
 {
     public enum GameFileType
     {
-        Null = 0, ESP = 1, PEX = 2, MCM = 3, XML = 5, JSON = 6
+        Null = 0, ESP = 1, PEX = 2, MCM = 3, XML = 5, JSON = 6 , Custom = 7
     }
     public enum GameFileState
     {
@@ -59,7 +59,7 @@ namespace NIM.SkyrimManagement
 
 
 
-        public ModFile(string Path)
+        public ModFile(string Path,bool FromPlugin)
         {
             this.CanRestored = false;
 
@@ -73,6 +73,11 @@ namespace NIM.SkyrimManagement
 
                 OriginalDictionaryReader.ReadDictionary(this.FileName);
 
+                if (FromPlugin)
+                {
+                    this.Type = GameFileType.Custom;
+                }
+                else
                 if (Path.ToLower().EndsWith(".xml"))
                 {
                     this.Type = GameFileType.XML;
