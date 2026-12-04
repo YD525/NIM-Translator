@@ -25,7 +25,6 @@ using NIMEngine.Language;
 using System.Windows.Threading;
 using NIM.UIManagement.Preview;
 using NIM.ModParser;
-using NIMEngine.Platform.Nodes;
 using NIM.UIManagement.Main;
 using NIMEngine.Game;
 

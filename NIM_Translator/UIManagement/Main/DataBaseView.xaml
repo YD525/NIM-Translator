@@ -239,10 +239,10 @@
         <Style TargetType="ScrollBar" BasedOn="{StaticResource for_scrollbar}"/>
 
         <!-- Gold-themed button, matches LexGui's SettingActionButton look -->
-        <Style x:Key="GoldButton" TargetType="Button">
+        <Style x:Key="WaterButton" TargetType="Button">
             <Setter Property="Background" Value="#FF282828"/>
-            <Setter Property="Foreground" Value="#FFFAE306"/>
-            <Setter Property="BorderBrush" Value="#FFFAE306"/>
+            <Setter Property="Foreground" Value="#FF4FC3F7"/>
+            <Setter Property="BorderBrush" Value="#FF4FC3F7"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -254,7 +254,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FF3A3620"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#FF303B40"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -262,9 +262,9 @@
             </Setter>
         </Style>
 
-        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource GoldButton}">
-            <Setter Property="Foreground" Value="#FFD05353"/>
-            <Setter Property="BorderBrush" Value="#FFD05353"/>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource WaterButton}">
+            <Setter Property="Foreground" Value="#FFAAAAAA"/>
+            <Setter Property="BorderBrush" Value="#FFAAAAAA"/>
         </Style>
 
     </Window.Resources>
@@ -304,7 +304,7 @@
                 </Border>
 
                 <Button Content="▶  Query" Margin="5,0" x:Name="QueryBtn" Width="90" Height="28"
-                        Style="{StaticResource GoldButton}" Click="QueryDataBase" Grid.Column="5"/>
+                        Style="{StaticResource WaterButton}" Click="QueryDataBase" Grid.Column="5"/>
                 <Button Content="Delete" Margin="5,0" x:Name="DeleteBtn" Width="90" Height="28"
                         Style="{StaticResource DangerButton}" Click="DeleteSelect" Grid.Column="6"/>
                 <TextBlock x:Name="StatusMsg" Margin="5,0" Foreground="#FF707070" FontSize="11"
@@ -336,13 +336,13 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 0 5 0" Grid.Row="1">
 
                         <Button Content="Clear" Width="90" Height="28" Margin="10 0 0 0"
-                                Style="{StaticResource GoldButton}" Click="Clear"/>
+                                Style="{StaticResource WaterButton}" Click="Clear"/>
 
                         <Button Content="Cancel" Width="90" Height="28" Margin="10 0 0 0"
-                                Style="{StaticResource GoldButton}" Click="Cancel"/>
+                                Style="{StaticResource WaterButton}" Click="Cancel"/>
 
                         <Button Content="Apply" Width="90" Height="28" Margin="10 0 0 0"
-                                Style="{StaticResource GoldButton}" Click="Apply"/>
+                                Style="{StaticResource WaterButton}" Click="Apply"/>
 
                     </StackPanel>
 
@@ -383,7 +383,7 @@
             <DataGrid.ColumnHeaderStyle>
                 <Style TargetType="DataGridColumnHeader">
                     <Setter Property="Background"      Value="#FF282828"/>
-                    <Setter Property="Foreground"      Value="#FFFAE306"/>
+                    <Setter Property="Foreground"      Value="#FF4FC3F7"/>
                     <Setter Property="FontWeight"      Value="SemiBold"/>
                     <Setter Property="FontSize"        Value="12"/>
                     <Setter Property="Padding"         Value="10,0"/>
@@ -403,7 +403,7 @@
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                                         <Path x:Name="SortArrow" Visibility="Collapsed" HorizontalAlignment="Right"
                               VerticalAlignment="Center" Margin="0,0,8,0" Width="8" Height="6"
-                              Fill="#FFFAE306" Stretch="Fill" Data="M0,0 L1,0 0.5,1 Z"/>
+                              Fill="#FF4FC3F7" Stretch="Fill" Data="M0,0 L1,0 0.5,1 Z"/>
                                     </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -441,8 +441,8 @@
                                 </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="RowBorder" Property="Background" Value="#332D2A0D"/>
-                                        <Setter TargetName="Bar"       Property="Fill"       Value="#FFFAE306"/>
+                                        <Setter TargetName="RowBorder" Property="Background" Value="#33303B40"/>
+                                        <Setter TargetName="Bar"       Property="Fill"       Value="#FF4FC3F7"/>
                                     </Trigger>
 
                                 </ControlTemplate.Triggers>
@@ -467,7 +467,7 @@
                         </Trigger>
                         <Trigger Property="IsEditing" Value="True">
                             <Setter Property="Background"      Value="#FF333333"/>
-                            <Setter Property="BorderBrush"     Value="#FFFAE306"/>
+                            <Setter Property="BorderBrush"     Value="#FF4FC3F7"/>
                             <Setter Property="BorderThickness" Value="0,0,0,2"/>
                         </Trigger>
                     </Style.Triggers>
@@ -481,11 +481,11 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
                 <TextBlock FontSize="11" Foreground="#FF555555">
                     <Run Text="Rows: "/>
-                    <Run x:Name="RowCountRun" Text="0" Foreground="#FFFAE306"/>
+                    <Run x:Name="RowCountRun" Text="0" Foreground="#FF4FC3F7"/>
                     <Run Text="   Cols: "/>
-                    <Run x:Name="ColCountRun" Text="0" Foreground="#FFFAE306"/>
+                    <Run x:Name="ColCountRun" Text="0" Foreground="#FF4FC3F7"/>
                     <Run Text="   Table: "/>
-                    <Run x:Name="TableNameRun" Text="—" Foreground="#FFFAE306"/>
+                    <Run x:Name="TableNameRun" Text="—" Foreground="#FF4FC3F7"/>
                 </TextBlock>
             </StackPanel>
         </Border>
