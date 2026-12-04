@@ -495,6 +495,8 @@ namespace NIM
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            CloseCompletion();
+
             _TableName = string.Empty;
             CurrentRowid = 0;
             _RowIds.Clear();
@@ -608,12 +610,14 @@ namespace NIM
 
         private static readonly Dictionary<string, string[]> TableColumns = new Dictionary<string, string[]>
         {
-            ["AdvancedDictionary"] = new[] { "Rowid", "TargetFileName", "Type", "Source", "Result", "ExactMatch", "IgnoreCase" }
+            ["AdvancedDictionary"] = new[] { "Rowid", "TargetFileName", "Type", "Source", "Result", "ExactMatch", "IgnoreCase" },
+            ["CloudTranslation"] = new[] {  "Rowid","FileUniqueKey", "Key", "To", "Source", "Result", "Model" },
+            ["LocalTranslation"] = new[] { "Rowid", "FileUniqueKey", "Key", "To", "Source", "Result", "Index" }
         };
 
         private static readonly string[] TableNames =
         {
-            "AdvancedDictionary", "CloudTranslation", "LocalTranslation"
+            "AdvancedDictionary", "CloudTranslation", "LocalTranslation", "UniqueKeys" , "RecordsHistory" ,"FontColors"
         };
 
         private ImageSource GetBracketIcon() => CreateCircleIcon(Colors.Orange);
@@ -707,26 +711,47 @@ namespace NIM
 
         private void ShowKeywordCompletion()
         {
-            Completion = new CompletionWindow(SqlIDE.TextArea);
-
             int Offset = SqlIDE.TextArea.Caret.Offset;
             var Doc = SqlIDE.Document;
+
             int Start = Offset;
             while (Start > 0 && (char.IsLetterOrDigit(Doc.GetCharAt(Start - 1)) || Doc.GetCharAt(Start - 1) == '_'))
                 Start--;
+
+            string Input = Doc.GetText(Start, Offset - Start);
+
+            var Keywords = SqlKeywords.Where(Kw =>
+                Kw.StartsWith(Input, StringComparison.OrdinalIgnoreCase));
+
+            var Tables = TableNames.Where(Tbl =>
+                Tbl.StartsWith(Input, StringComparison.OrdinalIgnoreCase));
+
+            if (!Keywords.Any() && !Tables.Any())
+                return;
+
+            CloseCompletion();
+
+            Completion = new CompletionWindow(SqlIDE.TextArea);
             Completion.StartOffset = Start;
 
             StyleCompletionWindow(Completion);
-            AttachCompletionBehavior(Completion); 
+            AttachCompletionBehavior(Completion);
 
             var Data = Completion.CompletionList.CompletionData;
-            foreach (string Kw in SqlKeywords)
+
+            foreach (string Kw in Keywords)
                 Data.Add(new MyCompletionData(Kw, $"SQL Keyword: {Kw}", GetKeywordIcon()));
-            foreach (string Tbl in TableNames)
+
+            foreach (string Tbl in Tables)
                 Data.Add(new MyCompletionData(Tbl, $"Table: {Tbl}", GetTableIcon()));
 
+            Completion.Closed += (S, E) =>
+            {
+                if (ReferenceEquals(Completion, S))
+                    Completion = null;
+            };
+
             Completion.Show();
-            Completion.Closed += (S, E) => Completion = null;
         }
         private void ShowMemberCompletion()
         {
@@ -745,6 +770,15 @@ namespace NIM
 
             Completion.Show();
             Completion.Closed += (S, E) => Completion = null;
+        }
+
+        private void CloseCompletion()
+        {
+            if (Completion != null)
+            {
+                Completion.Close();
+                Completion = null;
+            }
         }
 
         private void SqlEditor_TextEntering(object Sender, TextCompositionEventArgs E)
@@ -830,6 +864,7 @@ namespace NIM
         private void LayerGrid_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             SqlSetView.Visibility = Visibility.Collapsed;
+            CloseCompletion();
         }
 
         private void Apply(object sender, RoutedEventArgs e)
