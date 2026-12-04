@@ -25,7 +25,7 @@ namespace NIM.UIManagement
 
         static RowStyleWin()
         {
-            ModifiedStateBrush = new SolidColorBrush(Color.FromRgb(247, 241, 186));
+            ModifiedStateBrush = new SolidColorBrush(Color.FromRgb(184, 225, 242));
             ModifiedStateBrush.Freeze();
         }
 

@@ -451,7 +451,7 @@
     </Style>
 
     <Style x:Key="ColorC" TargetType="Border">
-        <Setter Property="Background"  Value="#FFF7F1BA"/>
+        <Setter Property="Background"  Value="#FFB8E1F2"/>
         <Setter Property="Cursor"  Value="Hand"/>
     </Style>
 
@@ -1622,14 +1622,14 @@
                                 </Border>
                             </Grid>
                         </Border>
-                        <Border Name="ActiveMark" Height="2" VerticalAlignment="Bottom" Margin="8 0 8 0" CornerRadius="2" Background="#FFF7F1BA" Visibility="Collapsed"/>
+                        <Border Name="ActiveMark" Height="2" VerticalAlignment="Bottom" Margin="8 0 8 0" CornerRadius="2" Background="#FFB8E1F2" Visibility="Collapsed"/>
                     </Grid>
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="TabBg" Property="Background" Value="#FF333333"/>
                             <Setter TargetName="Label" Property="Foreground" Value="White"/>
-                            <Setter TargetName="Dot" Property="Fill" Value="#FFF7F1BA"/>
+                            <Setter TargetName="Dot" Property="Fill" Value="#FFB8E1F2"/>
                             <Setter TargetName="ActiveMark" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="Root" Property="Opacity" Value="1"/>
                         </Trigger>

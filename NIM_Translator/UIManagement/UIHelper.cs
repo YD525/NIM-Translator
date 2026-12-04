@@ -3,9 +3,6 @@ using System.Windows.Media;
 using System.Windows;
 using System.Windows.Media.Animation;
 using System.Windows.Input;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using System;
 using NIM.SkyrimManagement;
 using NIM.UIManagement;
@@ -15,7 +12,6 @@ using System.IO;
 using System.Windows.Markup;
 using NIMEngine;
 using NIMEngine.Unit;
-using NIM.UIManagement.Preview;
 using NIM.ModParser;
 
 namespace NIM.UIManage

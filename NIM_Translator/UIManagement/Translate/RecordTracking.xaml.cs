@@ -47,7 +47,7 @@ namespace NIM
             GrayTextBrush = new SolidColorBrush(Color.FromRgb(191, 191, 191));
             GrayTextBrush.Freeze();
 
-            HighlightTextBrush = new SolidColorBrush(Color.FromRgb(247, 241, 186));
+            HighlightTextBrush = new SolidColorBrush(Color.FromRgb(184, 225, 242));
             HighlightTextBrush.Freeze();
         }
 

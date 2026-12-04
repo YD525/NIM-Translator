@@ -556,6 +556,7 @@ namespace NIM.Controls
 
             if (_Step == 1)
             {
+                PathBox.Text = NIMApp.SelfSetting.LastSetModFolder;
                 NextButton.Content = L("Detect");
                 NextButton.IsEnabled = ModPath.Length > 0;
             }
@@ -612,6 +613,8 @@ namespace NIM.Controls
 
         private void PathBox_TextChanged(object sender, TextChangedEventArgs e)
         {
+            NIMApp.SelfSetting.LastSetModFolder = PathBox.Text;
+
             if (NextButton == null) return;
 
             InvalidateScan();

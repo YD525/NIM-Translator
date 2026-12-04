@@ -42,7 +42,7 @@
 
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="1">
-                    <Setter Property="Background" Value="#FFF7F1BA" />
+                    <Setter Property="Background" Value="#FFB8E1F2" />
                     <Setter Property="Foreground" Value="#FF1A1A1A" />
                 </DataTrigger>
 
@@ -192,7 +192,7 @@
     </Window.Resources>
 
     <Border Background="Transparent" CornerRadius="9">
-        <Border Background="#FF282828" CornerRadius="9" BorderThickness="0" BorderBrush="#FFF7F1BA">
+        <Border Background="#FF282828" CornerRadius="9" BorderThickness="0" BorderBrush="#FFB8E1F2">
             <Grid>
                 <Grid Grid.Row="0" Height="30" VerticalAlignment="Top" Background="Transparent" PreviewMouseDown="WinHead_MouseLeftButtonDown">
                     <Grid.ColumnDefinitions>
