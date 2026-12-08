@@ -26,6 +26,7 @@ namespace NIM.UIManagement
             if (CodeWin == null)
             {
                 CodeWin = new CodeView(Mod, Win);
+
                 CodeWin.Show();
             }
             else
