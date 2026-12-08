@@ -91,7 +91,9 @@ namespace NIM.UIManage
         HeaderColor,
         SelectedBackgroundColor,
         ControlBackgroundColor,
+        ControlBorderColor,
         ForegroundColor,
+        ActiveForegroundColor,
         CaretColor,
         PlaceholderColor,
         DescriptionColor,
@@ -101,7 +103,13 @@ namespace NIM.UIManage
         AccentColor,
         OverlayColor,
         SuccessColor,
-        ErrorColor
+        ErrorColor,
+
+        EditorBackgroundColor,
+        EditorBorderColor,
+        EditorPrimaryColor,
+        EditorSelectionColor,
+        EditorForegroundColor
     }
 
     public class UIHelper
