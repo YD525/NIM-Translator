@@ -1118,7 +1118,6 @@
 
     <!--ListView Selected-->
     <Color x:Key="LineANormal">Black</Color>
-    <Color x:Key="LineASelected">#FF606060</Color>
     <Color x:Key="DefFontColor">White</Color>
 
     <Style x:Key="SplitterStyle" TargetType="{x:Type GridSplitter}">
