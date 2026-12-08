@@ -29,7 +29,7 @@
                         <Grid>
                             <DataGridColumnHeader x:Name="PART_FillerColumnHeader"
                                                   IsHitTestVisible="False"
-                                                  Background="#FF282828"
+                                                  Background="{DynamicResource BackgroundABrush}"
                                                   BorderThickness="0"
                                                   Width="0"
                                                   MinWidth="0"/>
@@ -240,9 +240,9 @@
 
         <!-- Gold-themed button, matches LexGui's SettingActionButton look -->
         <Style x:Key="WaterButton" TargetType="Button">
-            <Setter Property="Background" Value="#FF282828"/>
-            <Setter Property="Foreground" Value="#FF4FC3F7"/>
-            <Setter Property="BorderBrush" Value="#FF4FC3F7"/>
+            <Setter Property="Background" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -254,7 +254,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FF303B40"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectedBackgroundBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -263,8 +263,8 @@
         </Style>
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource WaterButton}">
-            <Setter Property="Foreground" Value="#FFAAAAAA"/>
-            <Setter Property="BorderBrush" Value="#FFAAAAAA"/>
+            <Setter Property="Foreground" Value="{DynamicResource DescriptionBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DescriptionBrush}"/>
         </Style>
 
     </Window.Resources>
@@ -277,7 +277,7 @@
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="#FF282828" BorderBrush="#FF3A3A3A" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="#FF3A3A3A" BorderThickness="0,0,0,1">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="12"/>
@@ -290,15 +290,15 @@
                     <ColumnDefinition Width="auto"/>
                     <ColumnDefinition Width="12"/>
                 </Grid.ColumnDefinitions>
-                <Label Content="Table:" Foreground="#FF888888" VerticalAlignment="Center" Margin="5,0" Grid.Column="1"/>
-                <TextBlock x:Name="TableNameBlock" Foreground="White" Margin="5,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="—" Grid.Column="2"/>
-                <Label Content="SQL:" Foreground="#FF888888" VerticalAlignment="Center" Margin="5,0" Grid.Column="3"/>
+                <Label Content="Table:" Foreground="{DynamicResource DescriptionBrush}" VerticalAlignment="Center" Margin="5,0" Grid.Column="1"/>
+                <TextBlock x:Name="TableNameBlock" Foreground="{DynamicResource ForegroundBrush}" Margin="5,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="—" Grid.Column="2"/>
+                <Label Content="SQL:" Foreground="{DynamicResource DescriptionBrush}" VerticalAlignment="Center" Margin="5,0" Grid.Column="3"/>
 
                 <TextBox Name="SqlOrder" TextWrapping="Wrap" AcceptsReturn="True"  Visibility="Collapsed">
                 </TextBox>
 
                 <Border BorderThickness="1" CornerRadius="5" Grid.Column="4" BorderBrush="#FF4D4D4D" Background="Transparent" Margin="0 10 0 10" Cursor="Hand" PreviewMouseDown="ShowSqlOrder">
-                    <Label Foreground="#FFBFBFBF" Cursor="Hand" Name="SqlOrderCopy">
+                    <Label Foreground="{DynamicResource PlaceholderBrush}" Cursor="Hand" Name="SqlOrderCopy">
                         (Click to Edit SQL Command)
                     </Label>
                 </Border>
@@ -350,7 +350,7 @@
 
             </Grid>
 
-            <Grid Grid.Row="2" Cursor="Hand" Background="Black" Opacity="0.6" MouseLeftButtonDown="LayerGrid_MouseLeftButtonDown">
+            <Grid Grid.Row="2" Cursor="Hand" Background="{DynamicResource OverlayBrush}" MouseLeftButtonDown="LayerGrid_MouseLeftButtonDown">
             </Grid>
 
         </Grid>
@@ -365,13 +365,13 @@
                   SelectionMode="Single"
                   SelectionUnit="FullRow"
                   GridLinesVisibility="All"
-                  Background="#FF282828"
-                  RowBackground="#FF282828"
-                  AlternatingRowBackground="#FF2E2E2E"
-                  Foreground="#FFD4D4D4"
-                  BorderBrush="#FF3A3A3A" BorderThickness="0"
-                  HorizontalGridLinesBrush="#FF2A2A2A"
-                  VerticalGridLinesBrush="#FF2A2A2A"
+                  Background="{DynamicResource ControlBackgroundBrush}"
+                  RowBackground="{DynamicResource ControlBackgroundBrush}"
+                  AlternatingRowBackground="{DynamicResource BackgroundABrush}"
+                  Foreground="{DynamicResource ForegroundBrush}"
+                  BorderBrush="{DynamicResource ControlBackgroundBrush}" BorderThickness="0"
+                  HorizontalGridLinesBrush="{DynamicResource ControlBackgroundBrush}"
+                  VerticalGridLinesBrush="{DynamicResource ControlBackgroundBrush}"
                   ColumnHeaderHeight="34"
                   RowHeight="35"
                   FontSize="12"
@@ -382,12 +382,12 @@
 
             <DataGrid.ColumnHeaderStyle>
                 <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background"      Value="#FF282828"/>
-                    <Setter Property="Foreground"      Value="#FF4FC3F7"/>
+                    <Setter Property="Background"      Value="{DynamicResource HeaderBrush}"/>
+                    <Setter Property="Foreground"      Value="{DynamicResource ForegroundBrush}"/>
                     <Setter Property="FontWeight"      Value="SemiBold"/>
                     <Setter Property="FontSize"        Value="12"/>
                     <Setter Property="Padding"         Value="10,0"/>
-                    <Setter Property="BorderBrush"     Value="#FF3A3A3A"/>
+                    <Setter Property="BorderBrush"     Value="{DynamicResource BackgroundBrush}"/>
                     <Setter Property="BorderThickness" Value="0,0,1,1"/>
                     <Setter Property="HorizontalContentAlignment" Value="Left"/>
                     <Setter Property="Cursor"          Value="Arrow"/>
@@ -403,7 +403,7 @@
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                                         <Path x:Name="SortArrow" Visibility="Collapsed" HorizontalAlignment="Right"
                               VerticalAlignment="Center" Margin="0,0,8,0" Width="8" Height="6"
-                              Fill="#FF4FC3F7" Stretch="Fill" Data="M0,0 L1,0 0.5,1 Z"/>
+                              Fill="{DynamicResource PrimaryBrush}" Stretch="Fill" Data="M0,0 L1,0 0.5,1 Z"/>
                                     </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -442,7 +442,7 @@
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="RowBorder" Property="Background" Value="#33303B40"/>
-                                        <Setter TargetName="Bar"       Property="Fill"       Value="#FF4FC3F7"/>
+                                        <Setter TargetName="Bar"       Property="Fill"       Value="{DynamicResource PrimaryBrush}"/>
                                     </Trigger>
 
                                 </ControlTemplate.Triggers>
@@ -461,13 +461,13 @@
                     <Style.Triggers>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Background"      Value="Transparent"/>
-                            <Setter Property="Foreground"      Value="#FFD4D4D4"/>
+                            <Setter Property="Foreground"      Value="{DynamicResource ForegroundBrush}"/>
                             <Setter Property="BorderBrush"     Value="Transparent"/>
                             <Setter Property="BorderThickness" Value="0"/>
                         </Trigger>
                         <Trigger Property="IsEditing" Value="True">
-                            <Setter Property="Background"      Value="#FF333333"/>
-                            <Setter Property="BorderBrush"     Value="#FF4FC3F7"/>
+                            <Setter Property="Background"      Value="{DynamicResource BackgroundABrush}"/>
+                            <Setter Property="BorderBrush"     Value="{DynamicResource PrimaryBrush}"/>
                             <Setter Property="BorderThickness" Value="0,0,0,2"/>
                         </Trigger>
                     </Style.Triggers>
@@ -477,15 +477,15 @@
         </DataGrid>
 
         <!-- Status Bar -->
-        <Border Grid.Row="2" Background="#FF181818" BorderBrush="#FF2A2A2A" BorderThickness="0,1,0,0">
+        <Border Grid.Row="2" Background="{DynamicResource BackgroundABrush}" BorderBrush="{DynamicResource BackgroundBrush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
-                <TextBlock FontSize="11" Foreground="#FF555555">
+                <TextBlock FontSize="11" Foreground="{DynamicResource DescriptionBrush}">
                     <Run Text="Rows: "/>
-                    <Run x:Name="RowCountRun" Text="0" Foreground="#FF4FC3F7"/>
+                    <Run x:Name="RowCountRun" Text="0" Foreground="{DynamicResource PrimaryBrush}"/>
                     <Run Text="   Cols: "/>
-                    <Run x:Name="ColCountRun" Text="0" Foreground="#FF4FC3F7"/>
+                    <Run x:Name="ColCountRun" Text="0" Foreground="{DynamicResource PrimaryBrush}"/>
                     <Run Text="   Table: "/>
-                    <Run x:Name="TableNameRun" Text="—" Foreground="#FF4FC3F7"/>
+                    <Run x:Name="TableNameRun" Text="—" Foreground="{DynamicResource PrimaryBrush}"/>
                 </TextBlock>
             </StackPanel>
         </Border>

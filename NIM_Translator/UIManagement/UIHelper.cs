@@ -13,6 +13,7 @@ using System.Windows.Markup;
 using NIMEngine;
 using NIMEngine.Unit;
 using NIM.ModParser;
+using System.Collections.Generic;
 
 namespace NIM.UIManage
 {
@@ -84,6 +85,58 @@ namespace NIM.UIManage
 
     public class UIHelper
     {
+        #region Brush
+
+        private static readonly Dictionary<string, SolidColorBrush> BrushCache
+        = new Dictionary<string, SolidColorBrush>();
+
+        public enum UI_Brush
+        {
+            PrimaryColor,
+            BackgroundColor,
+            BackgroundAColor,
+            HeaderColor,
+            SelectedBackgroundColor,
+            ControlBackgroundColor,
+            ForegroundColor,
+            CaretColor,
+            PlaceholderColor,
+            DescriptionColor,
+            BorderColor,
+            HighlightColor,
+            SelectionColor,
+            AccentColor,
+            OverlayColor,
+            SuccessColor,
+            ErrorColor
+        }
+
+        public static SolidColorBrush GetBrush(UI_Brush Brush)
+        {
+            return GetBrush(Brush.ToString());
+        }
+
+        public static SolidColorBrush GetBrush(string Key)
+        {
+            if (!BrushCache.TryGetValue(Key, out SolidColorBrush Brush))
+            {
+                Brush = new SolidColorBrush(
+                    (Color)Application.Current.FindResource(Key));
+
+                Brush.Freeze();
+                BrushCache[Key] = Brush;
+            }
+
+            return Brush;
+        }
+
+        public static void ClearBrushCache()
+        {
+            BrushCache.Clear();
+        }
+
+        #endregion
+
         public static void ShowButton(Border NormalButton, bool Enable)
         {
             if (Enable)
