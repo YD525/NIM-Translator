@@ -18,20 +18,46 @@
     <!-- EditorSelectionColor: Selection backgrounds in editing areas -->
     <!-- EditorForegroundColor: Eye-friendly text color for editing areas -->
 
-    <Color x:Key="PrimaryColor">#FFFFFFFF</Color>
-    <Color x:Key="BackgroundColor">#FFFFFFFF</Color>
+    <Color x:Key="PrimaryColor">#FF4FC3F7</Color>
+    <Color x:Key="BackgroundColor">#FF3A3A3A</Color>
+    <Color x:Key="BackgroundAColor">#FF181818</Color>
+    <Color x:Key="HeaderColor">#FF202020</Color>
+    <Color x:Key="SelectedBackgroundColor">#FF303B40</Color>
+    <Color x:Key="ControlBackgroundColor">#FF282828</Color>
     <Color x:Key="ForegroundColor">#FFFFFFFF</Color>
-    <Color x:Key="DescriptionColor">#FFFFFFFF</Color>
+    <Color x:Key="CaretColor">#FFFFFFFF</Color>
+    <Color x:Key="PlaceholderColor">#99FFFFFF</Color>
+    <Color x:Key="DescriptionColor">#707070</Color>
     <Color x:Key="BorderColor">#FFFFFFFF</Color>
     <Color x:Key="HighlightColor">#FFFFFFFF</Color>
     <Color x:Key="SelectionColor">#FFFFFFFF</Color>
     <Color x:Key="AccentColor">#FFFFFFFF</Color>
+    <Color x:Key="OverlayColor">#99000000</Color>
+    <Color x:Key="SuccessColor">#FF4FC3F7</Color>
+    <Color x:Key="ErrorColor">#FFE26B6B</Color>
 
     <Color x:Key="EditorBackgroundColor">#FFFFFFFF</Color>
     <Color x:Key="EditorBorderColor">#FFFFFFFF</Color>
     <Color x:Key="EditorPrimaryColor">#FFFFFFFF</Color>
     <Color x:Key="EditorSelectionColor">#FFFFFFFF</Color>
     <Color x:Key="EditorForegroundColor">#FFFFFFFF</Color>
+
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{DynamicResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{DynamicResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="BackgroundABrush" Color="{DynamicResource BackgroundAColor}"/>
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="{DynamicResource ControlBackgroundColor}"/>
+    <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="{DynamicResource SelectedBackgroundColor}"/>
+    <SolidColorBrush x:Key="HeaderBrush" Color="{DynamicResource HeaderColor}"/>
+    <SolidColorBrush x:Key="ForegroundBrush" Color="{DynamicResource ForegroundColor}"/>
+    <SolidColorBrush x:Key="CaretBrush" Color="{DynamicResource CaretColor}"/>
+    <SolidColorBrush x:Key="PlaceholderBrush" Color="{DynamicResource PlaceholderColor}"/>
+    <SolidColorBrush x:Key="DescriptionBrush" Color="{DynamicResource DescriptionColor}"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="{DynamicResource BorderColor}"/>
+    <SolidColorBrush x:Key="HighlightBrush" Color="{DynamicResource HighlightColor}"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="{DynamicResource SelectionColor}"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}"/>
+    <SolidColorBrush x:Key="OverlayBrush" Color="{DynamicResource OverlayColor}"/>
 
 
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
