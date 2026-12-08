@@ -72,6 +72,12 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource ErrorColor}"/>
 
+    <Color x:Key="NodeRowBackgroundColor">#FF242424</Color>
+    <Color x:Key="NodeRowHoverColor">#FF454545</Color>
+
+    <SolidColorBrush x:Key="NodeRowBackgroundBrush" Color="{DynamicResource NodeRowBackgroundColor}"/>
+    <SolidColorBrush x:Key="NodeRowHoverBrush" Color="{DynamicResource NodeRowHoverColor}"/>
+
     <!-- Node Type Colors -->
     <Color x:Key="NodeCloudColor">#FF4FC3F7</Color>
     <Color x:Key="NodeLocalColor">#FF187FAD</Color>
