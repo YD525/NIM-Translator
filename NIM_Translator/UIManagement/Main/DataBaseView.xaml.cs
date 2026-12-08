@@ -332,7 +332,7 @@ namespace NIM
                     DisplayFactory.SetBinding(TextBlock.TextProperty, new Binding($"[{Col.ColumnName}]"));
                     DisplayFactory.SetValue(TextBlock.PaddingProperty, new Thickness(10, 0, 10, 0));
                     DisplayFactory.SetValue(TextBlock.VerticalAlignmentProperty, VerticalAlignment.Center);
-                    DisplayFactory.SetValue(TextBlock.ForegroundProperty, UIHelper.GetBrush("ForegroundColor"));
+                    DisplayFactory.SetValue(TextBlock.ForegroundProperty, UIHelper.GetBrush(UI_Brush.ForegroundColor));
                     DisplayFactory.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
                     DisplayTemplate.VisualTree = DisplayFactory;
 
@@ -347,10 +347,10 @@ namespace NIM
                     EditFactory.SetValue(TextBox.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
                     EditFactory.SetValue(TextBox.MinHeightProperty, 80d);
                     EditFactory.SetValue(TextBox.MaxHeightProperty, 200d);
-                    EditFactory.SetValue(TextBox.BackgroundProperty, UIHelper.GetBrush("ControlBackgroundColor"));
+                    EditFactory.SetValue(TextBox.BackgroundProperty, UIHelper.GetBrush(UI_Brush.ControlBackgroundColor));
                     EditFactory.SetValue(TextBox.ForegroundProperty, new SolidColorBrush(Colors.White));
                     EditFactory.SetValue(TextBox.BorderThicknessProperty, new Thickness(0));
-                    EditFactory.SetValue(TextBox.CaretBrushProperty, UIHelper.GetBrush("CaretColor"));
+                    EditFactory.SetValue(TextBox.CaretBrushProperty, UIHelper.GetBrush(UI_Brush.CaretColor));
                     EditFactory.SetValue(TextBox.FontSizeProperty, 12d);
                     EditFactory.SetValue(TextBox.PaddingProperty, new Thickness(10, 6, 10, 6));
                     EditFactory.SetValue(TextBox.VerticalContentAlignmentProperty, VerticalAlignment.Top);
@@ -436,16 +436,16 @@ namespace NIM
             //    Fg = new SolidColorBrush(Color.FromRgb(250, 227, 6));   
             //else 
             if (Name.Contains("time") || Name.Contains("date") || Name.EndsWith("at"))
-                Fg = UIHelper.GetBrush("DescriptionColor");  // Gray — timestamp
+                Fg = UIHelper.GetBrush(UI_Brush.DescriptionColor);  // Gray — timestamp
             else
-                Fg = UIHelper.GetBrush("ForegroundColor");  // Default
+                Fg = UIHelper.GetBrush(UI_Brush.ForegroundColor);  // Default
 
             Style.Setters.Add(new Setter(TextBlock.ForegroundProperty, Fg));
             Style.Setters.Add(new Setter(TextBlock.PaddingProperty, new Thickness(10, 0, 10, 0)));
             Style.Setters.Add(new Setter(TextBlock.VerticalAlignmentProperty, VerticalAlignment.Center));
 
             var NullTrigger = new DataTrigger { Binding = new Binding("."), Value = "(null)" };
-            NullTrigger.Setters.Add(new Setter(TextBlock.ForegroundProperty,UIHelper.GetBrush("DescriptionColor")));
+            NullTrigger.Setters.Add(new Setter(TextBlock.ForegroundProperty,UIHelper.GetBrush(UI_Brush.DescriptionColor)));
             NullTrigger.Setters.Add(new Setter(TextBlock.FontStyleProperty, FontStyles.Italic));
             Style.Triggers.Add(NullTrigger);
 
@@ -456,11 +456,11 @@ namespace NIM
         private Style MakeEditBoxStyle()
         {
             var Style = new Style(typeof(TextBox));
-            Style.Setters.Add(new Setter(TextBox.BackgroundProperty,UIHelper.GetBrush("ControlBackgroundColor")));
+            Style.Setters.Add(new Setter(TextBox.BackgroundProperty,UIHelper.GetBrush(UI_Brush.ControlBackgroundColor)));
             Style.Setters.Add(new Setter(TextBox.ForegroundProperty,
                 new SolidColorBrush(Colors.White)));
             Style.Setters.Add(new Setter(TextBox.BorderThicknessProperty, new Thickness(0)));
-            Style.Setters.Add(new Setter(TextBox.CaretBrushProperty, UIHelper.GetBrush("CaretColor")));
+            Style.Setters.Add(new Setter(TextBox.CaretBrushProperty, UIHelper.GetBrush(UI_Brush.CaretColor)));
             Style.Setters.Add(new Setter(TextBox.FontSizeProperty, 12d));
             Style.Setters.Add(new Setter(TextBox.PaddingProperty, new Thickness(10, 0, 10, 0)));
             return Style;
@@ -486,7 +486,7 @@ namespace NIM
         private void SetStatus(string Msg, bool Ok)
         {
             StatusMsg.Text = Msg;
-            StatusMsg.Foreground = Ok ? UIHelper.GetBrush("SuccessColor") : UIHelper.GetBrush("ErrorColor");
+            StatusMsg.Foreground = Ok ? UIHelper.GetBrush(UI_Brush.SuccessColor) : UIHelper.GetBrush(UI_Brush.ErrorColor);
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

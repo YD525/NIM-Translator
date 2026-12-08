@@ -83,40 +83,39 @@ namespace NIM.UIManage
         }
     }
 
+    public enum UI_Brush
+    {
+        PrimaryColor,
+        BackgroundColor,
+        BackgroundAColor,
+        HeaderColor,
+        SelectedBackgroundColor,
+        ControlBackgroundColor,
+        ForegroundColor,
+        CaretColor,
+        PlaceholderColor,
+        DescriptionColor,
+        BorderColor,
+        HighlightColor,
+        SelectionColor,
+        AccentColor,
+        OverlayColor,
+        SuccessColor,
+        ErrorColor
+    }
+
     public class UIHelper
     {
         #region Brush
 
         private static readonly Dictionary<string, SolidColorBrush> BrushCache
-        = new Dictionary<string, SolidColorBrush>();
-
-        public enum UI_Brush
-        {
-            PrimaryColor,
-            BackgroundColor,
-            BackgroundAColor,
-            HeaderColor,
-            SelectedBackgroundColor,
-            ControlBackgroundColor,
-            ForegroundColor,
-            CaretColor,
-            PlaceholderColor,
-            DescriptionColor,
-            BorderColor,
-            HighlightColor,
-            SelectionColor,
-            AccentColor,
-            OverlayColor,
-            SuccessColor,
-            ErrorColor
-        }
-
+        = new Dictionary<string, SolidColorBrush>();    
         public static SolidColorBrush GetBrush(UI_Brush Brush)
         {
             return GetBrush(Brush.ToString());
         }
 
-        public static SolidColorBrush GetBrush(string Key)
+        private static SolidColorBrush GetBrush(string Key)
         {
             if (!BrushCache.TryGetValue(Key, out SolidColorBrush Brush))
             {
