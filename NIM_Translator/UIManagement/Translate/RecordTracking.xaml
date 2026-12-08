@@ -32,13 +32,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="White" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Grid.Column="1" Content="Related NPCs" Foreground="White" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Grid.Column="1" Content="Related NPCs" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="NpcChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
                               Data="M1,1 L7,7 L13,1"
-                              Stroke="White" StrokeThickness="2"
+                              Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="2"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                               RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform>
@@ -63,13 +63,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="White" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Grid.Column="1" Content="Related Text Entries" Foreground="White" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Grid.Column="1" Content="Related Text Entries" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="RelatedTextChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
                               Data="M1,1 L7,7 L13,1"
-                              Stroke="White" StrokeThickness="2"
+                              Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="2"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                               RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform>
@@ -94,13 +94,13 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="White" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Name="AutoLabName" Grid.Column="1" Content="Related Dialogue Scenes" Foreground="White" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Name="AutoLabName" Grid.Column="1" Content="Related Dialogue Scenes" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="DialogueChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
                               Data="M1,1 L7,7 L13,1"
-                              Stroke="White" StrokeThickness="2"
+                              Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="2"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                               RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform>
