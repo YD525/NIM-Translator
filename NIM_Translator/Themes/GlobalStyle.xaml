@@ -11,6 +11,13 @@
     <!-- SelectionColor: Selected items and selection backgrounds -->
     <!-- AccentColor: Special highlights, status indicators, and attention-grabbing elements -->
 
+    <!-- Editor Theme Colors -->
+    <!-- EditorBackgroundColor: Eye-friendly background for editing areas -->
+    <!-- EditorBorderColor: Borders of editing areas -->
+    <!-- EditorPrimaryColor: Subtle primary color for editing areas -->
+    <!-- EditorSelectionColor: Selection backgrounds in editing areas -->
+    <!-- EditorForegroundColor: Eye-friendly text color for editing areas -->
+
     <Color x:Key="PrimaryColor">#FFFFFFFF</Color>
     <Color x:Key="BackgroundColor">#FFFFFFFF</Color>
     <Color x:Key="ForegroundColor">#FFFFFFFF</Color>
@@ -19,7 +26,13 @@
     <Color x:Key="HighlightColor">#FFFFFFFF</Color>
     <Color x:Key="SelectionColor">#FFFFFFFF</Color>
     <Color x:Key="AccentColor">#FFFFFFFF</Color>
-    
+
+    <Color x:Key="EditorBackgroundColor">#FFFFFFFF</Color>
+    <Color x:Key="EditorBorderColor">#FFFFFFFF</Color>
+    <Color x:Key="EditorPrimaryColor">#FFFFFFFF</Color>
+    <Color x:Key="EditorSelectionColor">#FFFFFFFF</Color>
+    <Color x:Key="EditorForegroundColor">#FFFFFFFF</Color>
+
 
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
         <Grid>
