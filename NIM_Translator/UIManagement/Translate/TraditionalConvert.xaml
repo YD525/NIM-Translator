@@ -6,25 +6,25 @@
         xmlns:local="clr-namespace:NIM"
         mc:Ignorable="d"
         Title="TraditionalConvert" Height="260" Width="300" WindowStartupLocation="CenterScreen" Loaded="Window_Loaded">
-    <Grid Background="#FF232222">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         
         <StackPanel Orientation="Vertical">
-            <TextBox>
+            <TextBox Foreground="{DynamicResource DescriptionBrush}" IsReadOnly="True" Background="{x:Null}" BorderBrush="{x:Null}">
                 Processed by 繁化姬: https://zhconvert.org
             </TextBox>
 
-            <Label Foreground="White" HorizontalAlignment="Center" Margin="0 5 0 0">
+            <Label Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" Margin="0 5 0 0">
                 Simplified To Traditional
             </Label>
 
-            <Border CornerRadius="9" Cursor="Hand" Background="#FF585858" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0 50 0 0" Padding="10 5 10 5" PreviewMouseDown="ConvertCurrent_PreviewMouseDown">
-                <Label Foreground="White">
+            <Border CornerRadius="9" Cursor="Hand" Background="{DynamicResource ControlBackgroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0 50 0 0" Padding="10 5 10 5" PreviewMouseDown="ConvertCurrent_PreviewMouseDown">
+                <Label Foreground="{DynamicResource ForegroundBrush}">
                     Current to Traditional
                 </Label>
             </Border>
 
-            <Border CornerRadius="9" Cursor="Hand" Background="#FF585858" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0 15 0 0" Padding="10 5 10 5"  PreviewMouseDown="ConvertAll_PreviewMouseDown">
-                <Label Foreground="White" Name="ConvertAllBtn">
+            <Border CornerRadius="9" Cursor="Hand" Background="{DynamicResource ControlBackgroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0 15 0 0" Padding="10 5 10 5"  PreviewMouseDown="ConvertAll_PreviewMouseDown">
+                <Label Foreground="{DynamicResource ForegroundBrush}" Name="ConvertAllBtn">
                     All to Traditional
                 </Label>
             </Border>

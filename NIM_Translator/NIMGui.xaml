@@ -585,9 +585,8 @@ Suggested an automatic entry feature for the Advanced Dictionary.
                                         <Path Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M17,13H13V17H11V13H7V11H11V7H13V11H17V13Z"   Fill="#3D3D3D" Stretch="Uniform"/>
                                     </Viewbox>
 
-                                    <TextBlock Text="No Mod Files Loaded" Foreground="#E0E0E0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock Text="click below to select" Foreground="#707070" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,30"/>
-
+                                    <TextBlock Text="No Mod Files Loaded" Foreground="#E0E0E0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    
                                     <Border Width="180" Height="42" CornerRadius="6" BorderThickness="1" Style="{StaticResource ModButtonStyle}" Tag="NIMTabAdd" PreviewMouseDown="SelectFile">
                                         <TextBlock Text="Select Mod File" Foreground="#D0D0D0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                     </Border>
