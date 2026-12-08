@@ -5,135 +5,200 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
         mc:Ignorable="d"
-        Title="Human Translation" Height="450" Width="800" WindowStartupLocation="CenterOwner" Closing="Window_Closing">
+        Title="Human Translation" Height="500" Width="900" MinHeight="360" MinWidth="640"
+        WindowStartupLocation="CenterOwner" Closing="Window_Closing"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
     <Window.Resources>
-        <Style x:Key="for_scrollviewer" TargetType="{x:Type ScrollViewer}">
-            <Setter Property="BorderBrush" Value="LightGray"/>
-            <Setter Property="BorderThickness" Value="0"/>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource for_scrollbar}"/>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
+        </Style>
+
+        <Style x:Key="StepBadge" TargetType="Border">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="StepNumber" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="Title" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <Style x:Key="Editor" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource CaretBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Padding" Value="8"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ScrollViewer}">
-                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
-                            <Grid Background="{TemplateBinding Background}">
-                                <ScrollContentPresenter Cursor="{TemplateBinding Cursor}" Margin="{TemplateBinding Padding}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
-                                <ScrollBar x:Name="PART_VerticalScrollBar"
-                                   HorizontalAlignment="Right"
-                                   Maximum="{TemplateBinding ScrollableHeight}"
-                                   Orientation="Vertical"
-                                   Style="{StaticResource for_scrollbar}"
-                                   ViewportSize="{TemplateBinding ViewportHeight}"
-                                   Value="{TemplateBinding VerticalOffset}"
-                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
-                                <ScrollBar x:Name="PART_HorizontalScrollBar"
-                                   Maximum="{TemplateBinding ScrollableWidth}"
-                                   Orientation="Horizontal"
-                                   Style="{StaticResource for_scrollbar}"
-                                   VerticalAlignment="Bottom"
-                                   Value="{TemplateBinding HorizontalOffset}"
-                                   ViewportSize="{TemplateBinding ViewportWidth}"
-                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
-                            </Grid>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent"
+                                Background="{DynamicResource ControlBackgroundBrush}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="2"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <EventTrigger RoutedEvent="ScrollChanged">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"   Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:1"/>
-                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"   Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:1" BeginTime="0:0:1"/>
-                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:1"/>
-                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:1" BeginTime="0:0:1"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseEnter" SourceName="PART_VerticalScrollBar">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.7"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseLeave" SourceName="PART_VerticalScrollBar">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.7"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseEnter" SourceName="PART_HorizontalScrollBar">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.7"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                            <EventTrigger RoutedEvent="MouseLeave" SourceName="PART_HorizontalScrollBar">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.7"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style TargetType="ScrollBar" BasedOn="{StaticResource for_scrollbar}"/>
+        <Style x:Key="OutlineButton" TargetType="Button">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" Background="Transparent">
+                            <Border x:Name="Hover" CornerRadius="6" Background="{DynamicResource PrimaryBrush}" Opacity="0"/>
+                            <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource PrimaryBrush}"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="0.15"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Width" Value="110"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" CornerRadius="6" Background="{DynamicResource PrimaryBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
-    <Grid Background="#FF373737">
-        <Grid>
+
+    <Grid Background="{DynamicResource BackgroundBrush}">
+        <Grid Margin="14">
             <Grid.RowDefinitions>
-                <RowDefinition Height="35"/>
-                <RowDefinition Height="1*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Grid.Row="0">
-                <Label Foreground="White" VerticalAlignment="Center" Margin="5 0 0 0">
-                    Translation Request
-                </Label>
-            </Grid>
-
-            <Grid Grid.Column="2" Grid.Row="0">
-                <Label Foreground="White" VerticalAlignment="Center" Margin="5 0 0 0">
-                    Translation Result
-                </Label>
-            </Grid>
-
-            <Grid Margin="5" Grid.Column="0" Grid.Row="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="1*"/>
-                    <RowDefinition Height="35"/>
-                </Grid.RowDefinitions>
-                <Border CornerRadius="9" Background="Black" Grid.Column="0" Grid.Row="0">
-                    <TextBox IsReadOnly="True" CaretBrush="White" VerticalScrollBarVisibility="Auto" Margin="5" AcceptsReturn="True" TextWrapping="Wrap" Name="SendStr" Foreground="White" Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0">
-                    </TextBox>
+            <DockPanel Grid.Row="0" Grid.Column="0" Margin="2 0 2 10">
+                <Border Style="{StaticResource StepBadge}">
+                    <TextBlock Style="{StaticResource StepNumber}" Text="1"/>
                 </Border>
+                <StackPanel Margin="9 0 0 0">
+                    <TextBlock Style="{StaticResource Title}" Text="Translation Request"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Copy this and send it to your AI"/>
+                </StackPanel>
+            </DockPanel>
 
-                <Button Grid.Row="1" Click="CopySendStr" x:Name="BtnCopy" Content="Copy" Width="110" Height="28" Background="#1A1E2E" Foreground="#FF0B74D1" BorderBrush="#FF0B74D1" BorderThickness="1" FontSize="12" Cursor="Hand" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-            </Grid>
-
-            <Grid Margin="5" Grid.Column="2"  Grid.Row="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="1*"/>
-                    <RowDefinition Height="35"/>
-                </Grid.RowDefinitions>
-                <Border CornerRadius="9" Background="Black" Grid.Column="0" Grid.Row="0">
-                    <TextBox CaretBrush="White" VerticalScrollBarVisibility="Auto" Margin="5" AcceptsReturn="True" TextWrapping="Wrap" Name="RecvStr" Foreground="White" Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0">
-                    </TextBox>
+            <DockPanel Grid.Row="0" Grid.Column="2" Margin="2 0 2 10">
+                <Border Style="{StaticResource StepBadge}">
+                    <TextBlock Style="{StaticResource StepNumber}" Text="2"/>
                 </Border>
+                <StackPanel Margin="9 0 0 0">
+                    <TextBlock Style="{StaticResource Title}" Text="Translation Result"/>
+                    <TextBlock Style="{StaticResource Hint}" Text="Paste the AI reply here, then apply"/>
+                </StackPanel>
+            </DockPanel>
 
-                <Button Grid.Row="1" x:Name="BtnApply" Click="ApplyStr" Content="Apply" Width="110" Height="28" Background="#1A1E2E" Foreground="#FF0B74D1" BorderBrush="#FF0B74D1" BorderThickness="1" FontSize="12" Cursor="Hand" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+            <TextBox Grid.Row="1" Grid.Column="0" x:Name="SendStr" IsReadOnly="True" Style="{StaticResource Editor}"/>
+
+            <Grid Grid.Row="1" Grid.Column="2">
+                <TextBox x:Name="RecvStr" Style="{StaticResource Editor}"/>
+                <TextBlock Text="Paste AI output here (Ctrl+V)" Margin="14 11 14 0" IsHitTestVisible="False"
+                           VerticalAlignment="Top" Foreground="{DynamicResource ForegroundBrush}" FontSize="13">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Setter Property="Opacity" Value="0.35"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text.Length, ElementName=RecvStr}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
 
+            <DockPanel Grid.Row="2" Grid.Column="0" Margin="2 10 0 0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Hint}"
+                           Text="{Binding Text.Length, ElementName=SendStr, StringFormat={}{0} chars}"/>
+                <Button DockPanel.Dock="Right" x:Name="BtnCopy" Click="CopySendStr" Content="Copy"
+                        Style="{StaticResource PrimaryButton}"/>
+            </DockPanel>
+
+            <DockPanel Grid.Row="2" Grid.Column="2" Margin="2 10 0 0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Hint}"
+                           Text="{Binding Text.Length, ElementName=RecvStr, StringFormat={}{0} chars}"/>
+                <Button DockPanel.Dock="Right" x:Name="BtnApply" Click="ApplyStr" Content="Apply"
+                        Style="{StaticResource PrimaryButton}"/>
+                <Button DockPanel.Dock="Right" Content="Paste" Margin="0 0 8 0"
+                        Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=RecvStr}"
+                        Style="{StaticResource OutlineButton}" Click="PasteStr"/>
+            </DockPanel>
         </Grid>
-
-      
-
     </Grid>
 </Window>

@@ -93,5 +93,11 @@ namespace NIM
             if(!CanClose)
             e.Cancel = true;
         }
+
+        private void PasteStr(object sender, RoutedEventArgs e)
+        {
+            var Str = Clipboard.GetText();
+            RecvStr.Text = Str;
+        }
     }
 }
