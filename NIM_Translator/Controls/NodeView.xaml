@@ -10,6 +10,19 @@
 
     <UserControl.Resources>
 
+        <Style x:Key="NodeRowStyle" TargetType="Border">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BackgroundABrush}"/>
+            <Setter Property="Background" Value="{DynamicResource NodeRowBackgroundBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource NodeRowHoverBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- ===== Scrollbar (thin, dark) ===== -->
         <Style x:Key="NullRepeat" TargetType="RepeatButton">
             <Setter Property="Focusable" Value="False"/>
@@ -98,13 +111,10 @@
 
         <!-- ===== Node row ===== -->
         <DataTemplate x:Key="NodeTemplate">
-            <Border x:Name="Row" Height="40" Background="{DynamicResource ControlBackgroundBrush}"
-                    BorderBrush="{DynamicResource BackgroundABrush}" BorderThickness="0,0,0,1" Cursor="Hand"
-                    MouseLeftButtonUp="Row_MouseLeftButtonUp">
+            <Border Style="{StaticResource NodeRowStyle}" MouseLeftButtonUp="Row_MouseLeftButtonUp">
                 <Grid>
                     <!-- activity sweep (lit state) -->
                     <Border Background="{Binding RowBrush}" IsHitTestVisible="False"/>
-                    <Border x:Name="Hover" Background="{DynamicResource BorderBrush}" Opacity="0.06" IsHitTestVisible="False"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="4"/>
@@ -139,11 +149,6 @@
                     </Grid>
                 </Grid>
             </Border>
-            <DataTemplate.Triggers>
-                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Hover" Property="Opacity" Value="1"/>
-                </Trigger>
-            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!-- ===== Group ===== -->
@@ -160,7 +165,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding ChevronText}" FontSize="11"
-                                   Foreground="{Binding AccentBrush}" VerticalAlignment="Center"/>
+                                   Foreground="{DynamicResource DescriptionBrush}" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
 

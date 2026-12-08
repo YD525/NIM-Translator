@@ -104,6 +104,8 @@ namespace NIM.UIManage
         OverlayColor,
         SuccessColor,
         ErrorColor,
+        NodeRowBackgroundColor,
+        NodeRowHoverColor,
 
         EditorBackgroundColor,
         EditorBorderColor,

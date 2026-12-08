@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using NIM.UIManage;
 using NIMEngine;
 using NIMEngine.Platform;
 using NIMEngine.Platform.Nodes;
@@ -103,9 +104,14 @@ namespace NIM.Controls
             glow.Freeze();
             _glow = glow;
 
-            var row = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
-            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x55, Accent.R, Accent.G, Accent.B), 0.0));
-            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, Accent.R, Accent.G, Accent.B), 0.75));
+            var row = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0.5),
+                EndPoint = new Point(1, 0.5)
+            };
+            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x35, Accent.R, Accent.G, Accent.B), 0.0));
+            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x18, Accent.R, Accent.G, Accent.B), 0.65));
+            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, Accent.R, Accent.G, Accent.B), 1.0));
             row.Freeze();
             _row = row;
         }
@@ -148,7 +154,7 @@ namespace NIM.Controls
         public Brush GlowBrush { get { return _isLit ? _glow : Clear; } }
         public Brush RowBrush { get { return _isLit ? _row : Clear; } }
         public Brush BarBrush { get { return Config.Enable ? _lit : Clear; } }
-        public Brush NameBrush { get { return Config.Enable ? Brushes.White : Brushes.Gray; } }
+        public Brush NameBrush { get { return Config.Enable ? UIHelper.GetBrush(UI_Brush.ForegroundColor) : UIHelper.GetBrush(UI_Brush.DescriptionColor); } }
 
         private void RaiseAll()
         {
