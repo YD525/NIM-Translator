@@ -916,7 +916,9 @@ namespace NIM.UIManagement
 
         private void ReplaceStr(object sender, MouseButtonEventArgs e)
         {
-            new ReplaceWin(this).Show();
+           var ReplaceWin = new ReplaceWin(this);
+           ReplaceWin.Owner = NIMApp.WorkWin;
+           ReplaceWin.Show();
         }
 
 
