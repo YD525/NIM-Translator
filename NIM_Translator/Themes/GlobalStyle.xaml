@@ -1,6 +1,25 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!-- Theme Colors -->
+    <!-- PrimaryColor: Main theme color and primary emphasis -->
+    <!-- BackgroundColor: Main backgrounds and control surfaces -->
+    <!-- ForegroundColor: Primary text and foreground elements -->
+    <!-- DescriptionColor: Secondary text, descriptions, and hints -->
+    <!-- BorderColor: Borders, outlines, and separators -->
+    <!-- HighlightColor: Hover effects and visual feedback -->
+    <!-- SelectionColor: Selected items and selection backgrounds -->
+    <!-- AccentColor: Special highlights, status indicators, and attention-grabbing elements -->
+
+    <Color x:Key="PrimaryColor">#FFFFFFFF</Color>
+    <Color x:Key="BackgroundColor">#FFFFFFFF</Color>
+    <Color x:Key="ForegroundColor">#FFFFFFFF</Color>
+    <Color x:Key="DescriptionColor">#FFFFFFFF</Color>
+    <Color x:Key="BorderColor">#FFFFFFFF</Color>
+    <Color x:Key="HighlightColor">#FFFFFFFF</Color>
+    <Color x:Key="SelectionColor">#FFFFFFFF</Color>
+    <Color x:Key="AccentColor">#FFFFFFFF</Color>
+    
 
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
         <Grid>
