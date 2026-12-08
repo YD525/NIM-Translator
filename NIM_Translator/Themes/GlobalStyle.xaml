@@ -69,6 +69,19 @@
     <SolidColorBrush x:Key="EditorSelectionBrush" Color="{DynamicResource EditorSelectionColor}"/>
     <SolidColorBrush x:Key="EditorForegroundBrush" Color="{DynamicResource EditorForegroundColor}"/>
 
+    <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource ErrorColor}"/>
+
+    <!-- Node Type Colors -->
+    <Color x:Key="NodeCloudColor">#FF4FC3F7</Color>
+    <Color x:Key="NodeLocalColor">#FF187FAD</Color>
+    <Color x:Key="NodeInteractiveColor">White</Color>
+    <Color x:Key="NodeTraditionalColor">#FFFFE699</Color>
+
+    <SolidColorBrush x:Key="NodeCloudBrush" Color="{DynamicResource NodeCloudColor}"/>
+    <SolidColorBrush x:Key="NodeLocalBrush" Color="{DynamicResource NodeLocalColor}"/>
+    <SolidColorBrush x:Key="NodeInteractiveBrush" Color="{DynamicResource NodeInteractiveColor}"/>
+    <SolidColorBrush x:Key="NodeTraditionalBrush" Color="{DynamicResource NodeTraditionalColor}"/>
 
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
         <Grid>

@@ -10,8 +10,8 @@
              FontFamily="Segoe UI, Microsoft YaHei UI"
              TextOptions.TextFormattingMode="Display"
              UseLayoutRounding="True"
-             Foreground="#FFF2F2F2"
-             Background="#FF111111">
+             Foreground="{DynamicResource ForegroundBrush}"
+             Background="{DynamicResource BackgroundBrush}">
 
     <UserControl.Resources>
 
@@ -79,20 +79,20 @@
 
         <!-- ===== Theme ===== -->
         <!-- Only two background colors -->
-        <SolidColorBrush x:Key="BackBrush" Color="#FF111111"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FF262626"/>
+        <SolidColorBrush x:Key="BackBrush" Color="{DynamicResource ControlBackgroundColor}"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource ControlBackgroundColor}"/>
 
         <!-- Accent, lines and text -->
-        <SolidColorBrush x:Key="AccentBrush" Color="#FF4FC3F7"/>
-        <SolidColorBrush x:Key="OnAccentBrush" Color="#FF111111"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#FF2A2A2A"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#FF4A4A4A"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#FFF2F2F2"/>
-        <SolidColorBrush x:Key="SubTextBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="StepTextBrush" Color="#FFC8C8C8"/>
-        <SolidColorBrush x:Key="SuccessBrush" Color="#FF6FE08A"/>
-        <SolidColorBrush x:Key="FailedBrush" Color="#FFFF6B6B"/>
-        <SolidColorBrush x:Key="IdleBrush" Color="#FF6A6A6A"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource PrimaryColor}"/>
+        <SolidColorBrush x:Key="OnAccentBrush" Color="{DynamicResource BackgroundColor}"/>
+        <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource BackgroundColor}"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="{DynamicResource BorderColor}"/>
+        <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource ForegroundColor}"/>
+        <SolidColorBrush x:Key="SubTextBrush" Color="{DynamicResource DescriptionColor}"/>
+        <SolidColorBrush x:Key="StepTextBrush" Color="{DynamicResource DescriptionColor}"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}"/>
+        <SolidColorBrush x:Key="FailedBrush" Color="{DynamicResource ErrorColor}"/>
+        <SolidColorBrush x:Key="IdleBrush" Color="{DynamicResource DescriptionColor}"/>
 
         <!-- ===== Scrollbar (thin, dark) ===== -->
         <Style x:Key="NullRepeat" TargetType="RepeatButton">

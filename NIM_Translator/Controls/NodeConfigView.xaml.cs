@@ -120,6 +120,29 @@ namespace NIM.Controls
         public bool IsLocal { get; private set; }
         public bool IsTraditional { get; private set; }
 
+        private static SolidColorBrush GetNodeBrush(int type)
+        {
+            if (Application.Current == null) return null;
+
+            string Key = null;
+
+            if (type == P_Node.CloudAI) Key = "NodeCloudBrush";
+            else if (type == P_Node.LocalAI) Key = "NodeLocalBrush";
+            else if (type == P_Node.Traditional) Key = "NodeTraditionalBrush";
+            else if (type == P_Node.Interactive) Key = "NodeInteractiveBrush";
+
+            return Key != null ? Application.Current.TryFindResource(Key) as SolidColorBrush : null;
+        }
+        private static Color HighlightOf(Color color)
+        {
+            const double Amount = 0.39;
+
+            return Color.FromRgb(
+                (byte)(color.R + (255 - color.R) * Amount),
+                (byte)(color.G + (255 - color.G) * Amount),
+                (byte)(color.B + (255 - color.B) * Amount));
+        }
+
         public NodeConfigItemVM(PlatformConfig cfg, bool expanded, string documentUrl, bool? canDelete,
                                 Action<NodeConfigItemVM, NodeConfigChangeKind, string> changed)
         {
@@ -132,12 +155,15 @@ namespace NIM.Controls
             IsLocal = cfg.Type == P_Node.LocalAI;
             IsTraditional = cfg.Type == P_Node.Traditional;
 
-            Color accent = AccentOf(cfg.Type);
-            _accent = Make(accent);
+            SolidColorBrush nodeBrush = GetNodeBrush(cfg.Type);
+            Color accent = nodeBrush != null ? nodeBrush.Color : Colors.Gray;
+            _accent = nodeBrush ?? Make(accent);
+
+            Color highlight = HighlightOf(accent);
 
             var glow = new RadialGradientBrush();
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xD0, accent.R, accent.G, accent.B), 0.0));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x50, accent.R, accent.G, accent.B), 0.45));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xD0, highlight.R, highlight.G, highlight.B), 0.0));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x65, accent.R, accent.G, accent.B), 0.4));
             glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, accent.R, accent.G, accent.B), 1.0));
             glow.Freeze();
             _glow = glow;
@@ -164,14 +190,6 @@ namespace NIM.Controls
             var b = new SolidColorBrush(c);
             b.Freeze();
             return b;
-        }
-
-        public static Color AccentOf(int type)
-        {
-            if (type == P_Node.CloudAI) return Color.FromRgb(0x4F, 0xC3, 0xF7);
-            if (type == P_Node.LocalAI) return Color.FromRgb(0xFF, 0xE6, 0x00);
-            if (type == P_Node.Traditional) return Color.FromRgb(0xE0, 0xE0, 0xE0);
-            return Color.FromRgb(0xFF, 0x91, 0x00);
         }
 
         public static int GroupIndex(int type)
