@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -39,6 +40,7 @@ namespace NIM.Controls
     public abstract class NotifyBase : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
+
         protected void Raise([CallerMemberName] string name = null)
         {
             var h = PropertyChanged;
@@ -48,11 +50,7 @@ namespace NIM.Controls
 
     public class NodeItemVM : NotifyBase
     {
-        private static readonly Brush OffLight = Make(Color.FromRgb(0x3A, 0x3A, 0x3A));
-        private static readonly Brush NameOn = Make(Color.FromRgb(0xF0, 0xF0, 0xF0));
-        private static readonly Brush NameOff = Make(Color.FromRgb(0x70, 0x70, 0x70));
-        private static readonly Brush BarOff = Make(Color.FromRgb(0x3A, 0x3A, 0x3A));
-        private static readonly Brush Clear = Make(Colors.Transparent);
+        private static readonly Brush Clear = Brushes.Transparent;
 
         private readonly Brush _lit, _dim, _glow, _row;
         private readonly Action<NodeItemVM> _onEnableChanged;
@@ -62,25 +60,52 @@ namespace NIM.Controls
         public PlatformConfig Config { get; private set; }
         public GroupVM Group { get; private set; }
 
-        public NodeItemVM(PlatformConfig cfg, GroupVM group, Color accent, Action<NodeItemVM> onEnableChanged)
+        private static SolidColorBrush GetNodeBrush(int type)
+        {
+            if (Application.Current == null) return null;
+
+            string Key = null;
+
+            if (type == P_Node.CloudAI) Key = "NodeCloudBrush";
+            else if (type == P_Node.LocalAI) Key = "NodeLocalBrush";
+            else if (type == P_Node.Traditional) Key = "NodeTraditionalBrush";
+            else if (type == P_Node.Interactive) Key = "NodeInteractiveBrush";
+
+            return Key != null ? Application.Current.FindResource(Key) as SolidColorBrush : null;
+        }
+
+        private static Color HighlightOf(Color color)
+        {
+            const double Amount = 0.5;
+
+            return Color.FromRgb(
+                (byte)(color.R + (255 - color.R) * Amount),
+                (byte)(color.G + (255 - color.G) * Amount),
+                (byte)(color.B + (255 - color.B) * Amount));
+        }
+
+        public NodeItemVM(PlatformConfig cfg, GroupVM group, Action<NodeItemVM> onEnableChanged)
         {
             Config = cfg;
             Group = group;
             _onEnableChanged = onEnableChanged;
 
-            _lit = Make(accent);
-            _dim = Make(Color.FromArgb(0x70, accent.R, accent.G, accent.B));
+            Color Accent = GetNodeBrush(group.Type).Color;
+            Color Highlight = HighlightOf(Accent);
+
+            _lit = Make(Accent);
+            _dim = Make(Color.FromArgb(0x70, Accent.R, Accent.G, Accent.B));
 
             var glow = new RadialGradientBrush();
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xD0, accent.R, accent.G, accent.B), 0.0));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x50, accent.R, accent.G, accent.B), 0.45));
-            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, accent.R, accent.G, accent.B), 1.0));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0xD0, Highlight.R, Highlight.G, Highlight.B), 0.0));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x50, Accent.R, Accent.G, Accent.B), 0.45));
+            glow.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, Accent.R, Accent.G, Accent.B), 1.0));
             glow.Freeze();
             _glow = glow;
 
             var row = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
-            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x55, accent.R, accent.G, accent.B), 0.0));
-            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, accent.R, accent.G, accent.B), 0.75));
+            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x55, Accent.R, Accent.G, Accent.B), 0.0));
+            row.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, Accent.R, Accent.G, Accent.B), 0.75));
             row.Freeze();
             _row = row;
         }
@@ -99,6 +124,7 @@ namespace NIM.Controls
         {
             get { return string.IsNullOrEmpty(Config.Model) ? "" : Config.Model; }
         }
+
         public Visibility SubVisibility
         {
             get { return string.IsNullOrEmpty(Config.Model) ? Visibility.Collapsed : Visibility.Visible; }
@@ -118,11 +144,11 @@ namespace NIM.Controls
         }
 
         // ---- look ----
-        public Brush LightBrush { get { return _isLit ? _lit : (Config.Enable ? _dim : OffLight); } }
+        public Brush LightBrush { get { return _isLit ? _lit : _dim; } }
         public Brush GlowBrush { get { return _isLit ? _glow : Clear; } }
         public Brush RowBrush { get { return _isLit ? _row : Clear; } }
-        public Brush BarBrush { get { return Config.Enable ? _lit : BarOff; } }
-        public Brush NameBrush { get { return Config.Enable ? NameOn : NameOff; } }
+        public Brush BarBrush { get { return Config.Enable ? _lit : Clear; } }
+        public Brush NameBrush { get { return Config.Enable ? Brushes.White : Brushes.Gray; } }
 
         private void RaiseAll()
         {
@@ -166,16 +192,12 @@ namespace NIM.Controls
 
         public int Type { get; private set; }
         public string Title { get; private set; }
-        public Brush AccentBrush { get; private set; }
         public ObservableCollection<NodeItemVM> Nodes { get; private set; }
 
-        public GroupVM(string title, int type, Color accent)
+        public GroupVM(string title, int type)
         {
             Title = title;
             Type = type;
-            var b = new SolidColorBrush(accent);
-            b.Freeze();
-            AccentBrush = b;
             Nodes = new ObservableCollection<NodeItemVM>();
         }
 
@@ -215,7 +237,8 @@ namespace NIM.Controls
 
         private struct GroupDef
         {
-            public string Title; public int Type; public Color Accent;
+            public string Title;
+            public int Type;
         }
 
         private readonly ObservableCollection<GroupVM> _groups = new ObservableCollection<GroupVM>();
@@ -233,10 +256,10 @@ namespace NIM.Controls
         {
             return new[]
             {
-                new GroupDef { Title = "Cloud AI Nodes",    Type = P_Node.CloudAI,      Accent = Color.FromRgb(0x4F, 0xC3, 0xF7) },
-                new GroupDef { Title = "Local AI Nodes",    Type = P_Node.LocalAI,      Accent = Color.FromRgb(0xFF, 0xE6, 0x00) },
-                new GroupDef { Title = "Traditional Nodes", Type = P_Node.Traditional,  Accent = Color.FromRgb(0xE0, 0xE0, 0xE0) },
-                new GroupDef { Title = "Interactive Nodes", Type = P_Node.Interactive,  Accent = Color.FromRgb(0xFF, 0x91, 0x00) },
+                new GroupDef { Title = "Cloud AI Nodes", Type = P_Node.CloudAI },
+                new GroupDef { Title = "Local AI Nodes", Type = P_Node.LocalAI },
+                new GroupDef { Title = "Traditional Nodes", Type = P_Node.Traditional },
+                new GroupDef { Title = "Interactive Nodes", Type = P_Node.Interactive },
             };
         }
 
@@ -245,7 +268,7 @@ namespace NIM.Controls
         /// <summary>Show a platform list. Rebuilds the whole view (collapse states are kept).</summary>
         public void SetNodes(IEnumerable<PlatformConfig> configs)
         {
-            List<PlatformConfig> ActiveNodes = new  List<PlatformConfig>();
+            List<PlatformConfig> ActiveNodes = new List<PlatformConfig>();
 
             foreach (var GetNode in configs)
             {
@@ -276,6 +299,7 @@ namespace NIM.Controls
 
             if (Dispatcher.CheckAccess()) vm.Blink(ms);
             else Dispatcher.BeginInvoke(new Action(() => vm.Blink(ms)));
+
             return true;
         }
 
@@ -290,14 +314,14 @@ namespace NIM.Controls
 
             foreach (var def in Defs())
             {
-                var group = new GroupVM(def.Title, def.Type, def.Accent);
+                var group = new GroupVM(def.Title, def.Type);
 
                 bool exp;
                 if (_expanded.TryGetValue(def.Type, out exp)) group.IsExpanded = exp;
 
                 foreach (var cfg in _source.Where(c => c.Type == def.Type))
                 {
-                    var vm = new NodeItemVM(cfg, group, def.Accent, OnItemEnableChanged);
+                    var vm = new NodeItemVM(cfg, group, OnItemEnableChanged);
                     group.Nodes.Add(vm);
                     if (!string.IsNullOrEmpty(cfg.Name)) _map[cfg.Name] = vm;
                 }
