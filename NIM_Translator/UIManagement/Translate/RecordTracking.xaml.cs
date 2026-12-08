@@ -10,6 +10,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using NIM.ModParser;
 using NIM.SkyrimManagement;
+using NIM.UIManage;
 using NIM.UIManagement;
 
 namespace NIM
@@ -38,16 +39,16 @@ namespace NIM
 
         static RecordTracking()
         {
-            CardBackgroundBrush = new SolidColorBrush(Color.FromRgb(40, 40, 40));
+            CardBackgroundBrush = UIHelper.GetBrush(UI_Brush.ControlBackgroundColor);
             CardBackgroundBrush.Freeze();
 
-            NameTextBrush = new SolidColorBrush(Color.FromRgb(250, 227, 6));
+            NameTextBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
             NameTextBrush.Freeze();
 
-            GrayTextBrush = new SolidColorBrush(Color.FromRgb(191, 191, 191));
+            GrayTextBrush = UIHelper.GetBrush(UI_Brush.DescriptionColor);
             GrayTextBrush.Freeze();
 
-            HighlightTextBrush = new SolidColorBrush(Color.FromRgb(184, 225, 242));
+            HighlightTextBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
             HighlightTextBrush.Freeze();
         }
 

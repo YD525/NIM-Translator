@@ -11,7 +11,7 @@
         WindowStartupLocation="Manual" Closed="Window_Closed" ResizeMode="NoResize">
 
     <Border Background="Transparent" CornerRadius="9">
-        <Border Background="#FF202020" CornerRadius="9">
+        <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="9">
             <Grid Margin="10">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

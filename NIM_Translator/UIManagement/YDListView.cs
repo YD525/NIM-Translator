@@ -220,7 +220,7 @@ public class YDListView
             //}
         }
 
-        MainBorder.BorderBrush = new SolidColorBrush((Color)Application.Current.Resources["LineASelected"]);
+        MainBorder.BorderBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
         LastSelectBorder = MainBorder;
         LastSetColorCol = GetTranslatedGrid.ColumnDefinitions[1];
     }
