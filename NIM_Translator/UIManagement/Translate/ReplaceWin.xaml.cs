@@ -15,8 +15,8 @@ namespace NIM
         private TranslateView _Owner;
         public ReplaceWin(TranslateView Owner)
         {
-            InitializeComponent();
             this._Owner = Owner;
+            InitializeComponent();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

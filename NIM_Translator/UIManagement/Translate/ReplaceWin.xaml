@@ -5,22 +5,176 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
         mc:Ignorable="d"
-        Title="ReplaceStr" Height="80" Width="760" WindowStartupLocation="CenterOwner" Loaded="Window_Loaded" Closing="Window_Closing" Background="#FF323232">
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-        <Label Content="Find what:" VerticalAlignment="Center" Margin="0,0,5,0" Name="UIFindwhat" Foreground="White"/>
-        <TextBox Name="SourceStr" Width="80" VerticalAlignment="Center"/>
+        Title="ReplaceStr" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Loaded="Window_Loaded" Closing="Window_Closing"
+        Background="{DynamicResource BackgroundBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource CaretBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Frame" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent"
+                                Background="{DynamicResource ControlBackgroundBrush}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="6 0" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Label Content="Replace with:" VerticalAlignment="Center" Margin="10,0,5,0" Name="UIReplacewith" Foreground="White"/>
-        <TextBox Name="TargetStr" Width="80" VerticalAlignment="Center"/>
+        <Style x:Key="DropItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Mark" CornerRadius="4" Margin="4 1"
+                                    Background="{DynamicResource PrimaryBrush}" Opacity="0"/>
+                            <ContentPresenter Margin="12 6"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Mark" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Mark" Property="Opacity" Value="0.2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Label Content="Replace in:" VerticalAlignment="Center" Margin="10,0,5,0" Name="UIReplacein" Foreground="White"/>
-        <ComboBox Name="Mode" Width="130" VerticalAlignment="Center"/>
+        <Style x:Key="Drop" TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DropItem}"/>
+            <Setter Property="MaxDropDownHeight" Value="260"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Frame" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent"
+                                                Background="{DynamicResource ControlBackgroundBrush}">
+                                            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0 0 11 0"
+                                                  Data="M0,0 L4,4 L8,0" StrokeThickness="1.5"
+                                                  Stroke="{DynamicResource ForegroundBrush}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False" Margin="10 0 28 0" VerticalAlignment="Center"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+                                <Border Margin="0 4 0 0" Padding="0 4" CornerRadius="6" BorderThickness="1"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Background="{DynamicResource BackgroundBrush}"
+                                        BorderBrush="{DynamicResource ControlBackgroundBrush}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" CornerRadius="6" Background="{DynamicResource PrimaryBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <Label Content="Scope:" VerticalAlignment="Center" Margin="10,0,5,0" Name="UIScope" Foreground="White"/>
-        <ComboBox Name="Scope" Width="80" VerticalAlignment="Center"/>
+        <Style x:Key="FieldLabel" TargetType="Label">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.75"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0 0 6 0"/>
+        </Style>
+    </Window.Resources>
 
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <Button Content="Replace" Name="ReplaceButton" VerticalAlignment="Center" Margin="10,0,0,0" Click="Button_Click"/>
-    </StackPanel>
+        <Label Grid.Row="0" Grid.Column="0" x:Name="UIFindwhat" Content="Find what:" Style="{StaticResource FieldLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="SourceStr" Style="{StaticResource Input}"/>
+
+        <Label Grid.Row="0" Grid.Column="3" x:Name="UIReplacewith" Content="Replace with:" Style="{StaticResource FieldLabel}"/>
+        <TextBox Grid.Row="0" Grid.Column="4" x:Name="TargetStr" Style="{StaticResource Input}"/>
+
+        <Label Grid.Row="2" Grid.Column="0" x:Name="UIReplacein" Content="Replace in:" Style="{StaticResource FieldLabel}"/>
+        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="Mode" Style="{StaticResource Drop}"/>
+
+        <Label Grid.Row="2" Grid.Column="3" x:Name="UIScope" Content="Scope:" Style="{StaticResource FieldLabel}"/>
+        <ComboBox Grid.Row="2" Grid.Column="4" x:Name="Scope" Style="{StaticResource Drop}"/>
+
+        <Button Grid.Row="4" Grid.Column="3" Grid.ColumnSpan="2" x:Name="ReplaceButton" Content="Replace"
+                Width="120" HorizontalAlignment="Right" IsDefault="True" Click="Button_Click"
+                Style="{StaticResource PrimaryButton}"/>
+    </Grid>
 </Window>
