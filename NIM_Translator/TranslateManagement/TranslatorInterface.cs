@@ -337,6 +337,6 @@ namespace NIM.TranslateManage
     }
     public enum StateControl
     {
-        Null = 0, Run = 1, Stop = 2, Cancel = 3
+        Null = 0, Run = 1, Pause = 2, Cancel = 3
     }
 }
