@@ -21,15 +21,12 @@ using NIM.ModParser;
 using NIMEngine.Game;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
-using System.Runtime.Remoting.Messaging;
-using System.Web.UI.WebControls;
-using System.Threading.Tasks;
 
 namespace NIM.SkyrimManagement
 {
     public enum GameFileType
     {
-        Null = 0, ESP = 1, PEX = 2, MCM = 3, XML = 5, JSON = 6 , Custom = 7
+        Null = 0, ESP = 1, PEX = 2, MCM = 3, XML = 5, JSON = 6, Custom = 7
     }
     public enum GameFileState
     {
@@ -64,7 +61,8 @@ namespace NIM.SkyrimManagement
 
         public GameFileState State = GameFileState.Null;
 
-        public ModFile(string Path,bool FromPlugin,string PluginKey = null,P_ModContent Content = null)
+        public bool CanRestored = false;
+        public ModFile(string Path, bool FromPlugin, string PluginKey = null, P_ModContent Content = null)
         {
             this.CanRestored = false;
 
@@ -87,7 +85,7 @@ namespace NIM.SkyrimManagement
                 this.FileName = Path.Substring(Path.LastIndexOf(@"\") + @"\".Length);
 
                 OriginalDictionaryReader.ReadDictionary(this.FileName);
-                
+
                 if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
                 {
                     MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
@@ -219,27 +217,10 @@ namespace NIM.SkyrimManagement
 
             Prepare();
         }
-
         public void SetListView(YDListView ListView)
         {
             this.ListView = ListView;
         }
-
-        public bool CanRestored = false;
-
-
-        //private void ClearBackup()
-        //{
-        //    if (File.Exists(this.Path))
-        //    {
-        //        string BackupPath = this.Path + ".backup";
-
-        //        if (File.Exists(BackupPath))
-        //        {
-        //            File.Delete(BackupPath);
-        //        }
-        //    }
-        //}
 
         private string BackupManagePath = "";
         private void Backup()
@@ -247,7 +228,6 @@ namespace NIM.SkyrimManagement
             List<ZipFileInfo> FileLists = new List<ZipFileInfo>();
             BackupManagePath = BackupManager.AddFile(this.Path, ref FileLists);
         }
-
         private void RestoreBackup()
         {
             if (File.Exists(BackupManagePath))
@@ -255,7 +235,6 @@ namespace NIM.SkyrimManagement
                 BackupManager.RestoreLatest(BackupManagePath);
             }
         }
-
         public void LoadStringsFile()
         {
             TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
@@ -317,39 +296,6 @@ namespace NIM.SkyrimManagement
                 }
             }
         }
-
-        public void SyncListView(bool CanSetSource)
-        {
-            if (TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
-            {
-                if (ListView != null)
-                {
-                    for (int i = 0; i < ListView.Rows; i++)
-                    {
-                        bool IsCloud = false;
-
-                        ListView.RealLines[i].SyncData(this, ref IsCloud);
-
-                        string GetKey = ListView.RealLines[i].Key;
-
-                        string GetTransText = ListView.RealLines[i].Translated;
-
-                        if (CanSetSource)
-                        {
-                            if (string.IsNullOrEmpty(GetTransText))
-                            {
-                                GetTransText = ListView.RealLines[i].Source;
-                            }
-                        }
-
-                        var Link = LinkRef;
-                        Link[GetKey] = new P_String(GetTransText, 0);
-                    }
-                }
-            }
-        }
-
-
         public void Save()
         {
             if (File.Exists(this.Path))
@@ -382,14 +328,7 @@ namespace NIM.SkyrimManagement
                         }));
                     }
 
-                    if (this.Type == GameFileType.JSON)
-                    {
-                        SyncListView(false);
-                    }
-                    else
-                    {
-                        SyncListView(true);
-                    }
+                    SyncListView(true);
 
                     switch (this.Type)
                     {
@@ -483,7 +422,6 @@ namespace NIM.SkyrimManagement
                 }
             }
         }
-
         public void Close()
         {
             DialNodeCache.Clear();
@@ -524,43 +462,45 @@ namespace NIM.SkyrimManagement
             }
         }
 
-
-        #region Translate Control
-        public Thread PreparingTrd = null;
-        public Thread InitTrd = null;
-        public StateControl TranslationStatus = StateControl.Null;
-        public bool SyncTransStateFreeze = false;
-
-        public bool PreparingComplete = false;
-
-        private int _InitGuard = 0;
-        public bool FristInit
+        public void SyncListView(bool CanSetSource)
         {
-            get => Interlocked.CompareExchange(ref _InitGuard, 0, 0) == 1;
-            set => Interlocked.Exchange(ref _InitGuard, value ? 1 : 0);
+            if (TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
+            {
+                if (ListView != null)
+                {
+                    for (int i = 0; i < ListView.Rows; i++)
+                    {
+                        bool IsCloud = false;
+
+                        ListView.RealLines[i].SyncData(this, ref IsCloud);
+
+                        string GetKey = ListView.RealLines[i].Key;
+
+                        string GetTransText = ListView.RealLines[i].Translated;
+
+                        if (CanSetSource)
+                        {
+                            if (string.IsNullOrEmpty(GetTransText))
+                            {
+                                GetTransText = ListView.RealLines[i].Source;
+                            }
+                        }
+
+                        var Link = LinkRef;
+                        Link[GetKey] = new P_String(GetTransText, 0);
+                    }
+                }
+            }
         }
 
-        //public UnitContext<BaseUnit> BaseUnitStateChanged(BaseUnit Item, UnitTranslationState State)
-        //{
-        //    if (State == UnitTranslationState.Queued)
-        //    {
-        //        if (ListView != null)
-        //        {
-        //            FakeGrid QueryGrid = ListView.KeyToFakeGrid(Item.Key);
 
-        //            if (QueryGrid != null)
-        //            {
-        //                if (QueryGrid.Translated.Length == 0)
-        //                {
-        //                    bool IsCloud = false;
-        //                    QueryGrid.SyncData(this, ref IsCloud);
-        //                }
-        //            }
-        //        }
-        //    }
+        #region Translate Control
 
-        //    return new UnitContext<BaseUnit>();
-        //}
+        public Thread PreparingTrd = null;
+
+        public StateControl CurrentStateControl = StateControl.Null;
+
+        public bool PreparingComplete = false;
         public void SetTransBarTittle(string Log)
         {
             if (Win != null)
@@ -571,24 +511,7 @@ namespace NIM.SkyrimManagement
                 }));
             }
         }
-
-        public int GetTranslateCount()
-        {
-            int TranslateCount = 0;
-            for (int i = 0; i < ListView.Rows; i++)
-            {
-                var Row = ListView.RealLines[i];
-
-                if (Row.Translated.Length > 0)
-                {
-                    TranslateCount++;
-                }
-            }
-
-            return TranslateCount;
-        }
-
-        public List<BaseUnit> GetCanUseUnits(ref Dictionary<string,BaseUnit> SetDict)
+        public List<BaseUnit> GetCanUseUnits(ref Dictionary<string, BaseUnit> SetDict)
         {
             TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
 
@@ -783,14 +706,13 @@ namespace NIM.SkyrimManagement
 
             return BaseUnits;
         }
-
         private void Prepare()
         {
             if (TranslatorHub.IsDefault())
             {
                 Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
                 List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
-                    
+
                 if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.GetCurrentName(), BaseUnits)).IsSuccess)
                 {
                     Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
@@ -800,6 +722,7 @@ namespace NIM.SkyrimManagement
 
                     bool ExitListen = false;
 
+                    TranslatorHub.ClearOnCommandCompleted();
                     TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool>((Command, IsSuccess) =>
                     {
                         if (IsSuccess && Command == TranslatorCommand.PrepareAsync)
@@ -878,40 +801,17 @@ namespace NIM.SkyrimManagement
             }
         }
 
-        public bool WaitStopSign()
+        public bool WaitPauseSign()
         {
-            while (TranslationStatus == StateControl.Stop)
+            while (CurrentStateControl == StateControl.Pause)
             {
                 Thread.Sleep(1000);
-
-                if (TranslationStatus == StateControl.Cancel)
-                {
-                    if (P_Translator != null)
-                    {
-                        P_Translator.GetAggregationTranslator()?.Close();
-                    }
-
-                    return true;
-                }
             }
 
-            if (TranslationStatus == StateControl.Cancel)
-            {
-                if (P_Translator != null)
-                {
-                    P_Translator.GetAggregationTranslator()?.Close();
-                }
-
-                return true;
-            }
-
-            return false;
+            return true;
         }
 
-       
-
-
-        public void MakeReady()
+        public void SetProtectedPatterns()
         {
             NIMApp.EngineSetting.ProtectedPatterns.Clear();
 
@@ -924,72 +824,49 @@ namespace NIM.SkyrimManagement
             }
         }
 
-        public void SyncTransState(Action EndAction, bool IsKeep = false)
+        private void UPDate_UnitGroup(P_Dict<string, P_String> LinkRef, BaseUnit Item)
         {
-            if (SyncTransStateFreeze)
+
+            FakeGrid QueryGrid = ListView.KeyToFakeGrid(Item.Key);
+
+            if (QueryGrid != null)
             {
-                EndAction.Invoke();
-                return;
+                if (QueryGrid.Translated.Length == 0)
+                {
+                    bool IsCloud = false;
+                    QueryGrid.SyncData(this, ref IsCloud);
+                }
             }
 
+            LinkRef[Item.Key] = new P_String(Item.Translated, 0);
+        }
+
+        public Thread TranslationTrd = null;
+        public void Control_Translator(Action EndAction, bool IsKeep = false)
+        {
             if (Win == null)
             {
-                TranslationStatus = StateControl.Cancel;
-                EndAction.Invoke();
                 return;
             }
 
-            new Thread(() =>
+            if (CurrentStateControl == StateControl.Run)
             {
-                var GetBatchCore = P_Translator.GetAggregationTranslator();
-
-                if (TranslationStatus == StateControl.Run && !IsKeep)
+                if (!(bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Start).Values[0]) && PreparingComplete)
                 {
-                    CancelTranslateWork();
+                    EndAction.Invoke();
+                    return;
+                }
 
+                if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
+                {
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
+
+                    EndAction.Invoke();
+                    return;
+                }
+                else
+                {
                     Win?.UPDateUI();
-
-                    FristInit = false;
-
-                    bool NeedPrepare = false;
-
-                    if (GetBatchCore.Container == null)
-                    {
-                        NeedPrepare = true;
-                    }
-                    else
-                    {
-                        if (GetBatchCore.Container.GetCount() == 0)
-                        {
-                            NeedPrepare = true;
-                        }
-                    }
-
-                    if (NeedPrepare)
-                    {
-                        Prepare();
-
-                        while (PreparingTrd != null)
-                        {
-                            Thread.Sleep(100);
-                        }
-                    }
-
-                    if ((GetBatchCore.GetCount()) == 0)
-                    {
-                        TranslationStatus = StateControl.Cancel;
-                        EndAction.Invoke();
-                        return;
-                    }
-
-                    var BaseUnits = GetCanTransUnits();
-
-                    if (BaseUnits.Count == 0)
-                    {
-                        TranslationStatus = StateControl.Cancel;
-                        EndAction.Invoke();
-                        return;
-                    }
 
                     if (NIMApp.EngineSetting.AutoSetThreadLimit)
                     {
@@ -998,216 +875,164 @@ namespace NIM.SkyrimManagement
 
                     if (ListView != null)
                     {
-                        SyncTransStateFreeze = true;
+                        TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
 
-                        MakeReady();
+                        int ModifyCount = NIM_Engine.CalcTranslatedCount(0, To);
+                        int TotalCount = ListView.RealLines.Count;
 
-                        SetTransBarTittle("Preparing Consistency...");
-
-                        for (int i = 0; i < ListView.Rows; i++)
+                        if (TranslationTrd == null)
                         {
-                            var Row = ListView.RealLines[i];
-                            bool IsCloud = false;
-                            Row.SyncData(this, ref IsCloud);
-
-                            if (!string.IsNullOrEmpty(Row.Translated))
+                            TranslationTrd = new Thread(() =>
                             {
-                                P_Translator.AddAIMemory(Row.GetSource(), Row.Translated);
-                            }
-                        }
-
-                        int ModifyCount = 0;
-
-                        ModifyCount = GetBatchCore.BaseTranslatedCount + GetBatchCore.TranslatedCount;
-
-                        GetBatchCore.Start();
-
-                        SyncTransStateFreeze = false;
-
-                        EndAction.Invoke();
-
-                        SetTransBarTittle(string.Format("STRINGS({0}/{1})", ModifyCount, ListView.Rows));
-
-                        Thread.Sleep(1000);
-
-                        if (WaitStopSign())
-                        {
-                            EndAction.Invoke();
-                            return;
-                        }
-
-                        bool IsEnd = false;
-                        int TotalCount = 0;
-
-                        DateTime StartTime = DateTime.Now;
-
-                        while (!IsEnd)
-                        {
-                            try
-                            {
-                                if (TranslationStatus == StateControl.Cancel)
+                                try
                                 {
-                                    break;
-                                }
+                                    SetProtectedPatterns();
 
-                                if (GetBatchCore.State != TranslationRunState.Running && (GetBatchCore.State == TranslationRunState.Completed || GetBatchCore.State == TranslationRunState.Cancelling))
-                                {
-                                    if ((DateTime.Now - StartTime).TotalSeconds > 30)
-                                        break;
-                                }
-                                else
-                                {
-                                    StartTime = DateTime.Now;
-                                }
+                                    SetTransBarTittle("Preparing Consistency...");
 
-                                var GetUnit = GetBatchCore.DequeueTranslated(out IsEnd);
-
-                                if (GetUnit != null)
-                                {
-                                    TotalCount++;
-                                    P_Translator.SetLink(GetUnit.Key, new P_String(GetUnit.Translated, 0));
-                                    SetTransBarTittle(string.Format("STRINGS({0}/{1})",
-                                          GetBatchCore.BaseTranslatedCount + GetBatchCore.TranslatedCount, ListView.Rows));
-
-                                    ListView.MainCanvas.Dispatcher.Invoke(new Action(() =>
+                                    for (int i = 0; i < ListView.Rows; i++)
                                     {
+                                        var Row = ListView.RealLines[i];
                                         bool IsCloud = false;
-                                        ListView.KeyToFakeGrid(GetUnit.Key).SyncData(this, ref IsCloud);
-                                    }));
+                                        Row.SyncData(this, ref IsCloud);
+
+                                        if (!string.IsNullOrEmpty(Row.Translated))
+                                        {
+                                            NIM_Engine.AddAIMemory(From, To, Row.GetSource(), Row.Translated);
+                                        }
+                                    }
+
+                                    SetTransBarTittle(string.Format("STRINGS({0}/{1})", ModifyCount, TotalCount));
+
+                                    Thread.Sleep(1000);
+
+                                    WaitPauseSign();
+
+                                    bool IsEnd = false;
+
+                                    DateTime StartTime = DateTime.Now;
+
+                                    while (!IsEnd)
+                                    {
+                                        try
+                                        {
+                                            if (CurrentStateControl == StateControl.Cancel)
+                                            {
+                                                return;
+                                            }
+
+                                            WaitPauseSign();
+
+                                            var Result = TranslatorHub.Execute(TranslatorCommand.Batch_DequeueTranslated);
+
+                                            if (Result.IsSuccess)
+                                            {
+                                                try
+                                                {
+                                                    if ((bool)Result.Values[0])
+                                                    {
+                                                        ModifyCount++;
+
+                                                        var Unit = (BaseUnit)Result.Values[1];
+                                                        UPDate_UnitGroup(LinkRef, Unit);
+                                                        IsEnd = true;
+
+                                                        continue;
+                                                    }
+                                                    else
+                                                    {
+                                                        ModifyCount++;
+
+                                                        var Unit = (BaseUnit)Result.Values[1];
+                                                        UPDate_UnitGroup(LinkRef, Unit);
+                                                    }
+                                                }
+                                                catch { }
+                                            }
+                                            else
+                                            {
+                                                Thread.Sleep(10);
+                                            }
+                                        }
+                                        catch
+                                        {
+                                            Thread.Sleep(10);
+                                        }
+                                    }
 
                                 }
-                                else
-                                if (!IsEnd)
+                                catch { }
+
+                                EndAction.Invoke();
+
+                                this.Win.Dispatcher.Invoke(new Action(() =>
                                 {
-                                    Thread.Sleep(10);
-                                }
+                                    this.ListView?.HotReload();
+                                }));
 
-                                if (WaitStopSign())
-                                {
-                                    return;
-                                }
-                            }
-                            catch
-                            {
-                                Thread.Sleep(10);
-                            }
+                                TranslationTrd = null;
+                            });
+
+                            TranslationTrd.Start();
                         }
 
-                        while (!GetBatchCore.TranslatedQueue.IsEmpty)
-                        {
-                            if (GetBatchCore.TranslatedQueue.TryDequeue(out var TailUnit))
-                            {
-                                //I feel that system-translated records should not be saved in the rollback.
-                                //It's sufficient to only save the records translated and modified by users line by line. Otherwise, it would be too long to read.
-                                P_Translator.SetLink(TailUnit.Key, new P_String(TailUnit.Translated, 0));
-                            }
-                        }
-
-                        //DeFine.WorkWin.TransViewList.QuickRefresh();
-
-                        var BatchCore = P_Translator.GetAggregationTranslator();
-
-                        if (BatchCore != null)
-                        {
-                            Thread.Sleep(500);
-                            BatchCore.Close();
-                        }
-
-                        TranslationStatus = StateControl.Cancel;
+                    }
+                }
+            }
+            else
+            if (CurrentStateControl == StateControl.Pause)
+            {
+                if ((bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Pause).Values[0]))
+                {
+                    if (TranslatorHub.Execute(TranslatorCommand.Batch_Control, TranslatorCommand.Pause).IsSuccess)
+                    {
                         EndAction.Invoke();
-
-                        this.Win.Dispatcher.Invoke(new Action(() =>
-                        {
-                            this.ListView?.HotReload();
-                        }));
                     }
                 }
-                else if (TranslationStatus == StateControl.Stop)
-                {
-                    SyncTransStateFreeze = true;
+            }
+            else
+            if (CurrentStateControl == StateControl.Cancel || CurrentStateControl == StateControl.Null)
+            {
+                CancelTranslationWork();
 
-                    if (GetBatchCore != null)
-                    {
-                        GetBatchCore.Stop();
-                    }
-
-                    EndAction.Invoke();
-
-                    SyncTransStateFreeze = false;
-                }
-                else if (TranslationStatus == StateControl.Cancel || TranslationStatus == StateControl.Null)
-                {
-                    SyncTransStateFreeze = true;
-
-                    if (GetBatchCore != null)
-                    {
-                        try
-                        {
-                            GetBatchCore.Close();
-                        }
-                        catch { }
-                    }
-
-                    EndAction.Invoke();
-
-                    SyncTransStateFreeze = false;
-
-                    InteractiveView.CloseAll();
-                }
-                else
-                {
-                    SyncTransStateFreeze = true;
-
-                    if (GetBatchCore != null)
-                    {
-                        GetBatchCore.Keep();
-                    }
-
-                    EndAction.Invoke();
-
-                    SyncTransStateFreeze = false;
-
-                    InteractiveView.CloseAll();
-                }
-            }).Start();
+                EndAction.Invoke();
+            }
         }
 
-        public void CancelTranslateWork()
+        public void CancelTranslationWork()
         {
-            RowStyleWin.RecordModifyStates.Clear();
-
-            FristInit = false;
-
-            var GetBatchCore = P_Translator.GetAggregationTranslator();
-            if (GetBatchCore != null)
+            Action EndCall = new Action(() =>
             {
-                GetBatchCore.Close();
-                
-            }
+                TranslatorHub.ClearOnCommandCompleted();
+            });
 
-            SetTransBarTittle(string.Format("STRINGS({0}/{1})", 0, 0));
-
-            if (PreparingTrd != null)
+            if (!TranslatorHub.IsNull())
             {
-                try
+                TranslatorHub.ClearOnCommandCompleted();
+                TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool>((Command, IsSuccess) =>
                 {
-                    PreparingTrd.Abort();
-                }
-                catch { }
-                PreparingTrd = null;
-            }
+                    if (IsSuccess && Command == TranslatorCommand.CancelAsync)
+                    {
+                        EndCall.Invoke();
 
-            if (InitTrd != null)
+                        if (TranslationTrd != null)
+                        {
+                            try 
+                            {
+                                TranslationTrd.Abort();
+                            } catch { }
+
+                            TranslationTrd = null;
+                        }
+                    }
+                });
+
+                TranslatorHub.Execute(TranslatorCommand.CancelAsync);
+            }
+            else
             {
-                try
-                {
-                    InitTrd.Abort();
-                }
-                catch { }
-                InitTrd = null;
+                EndCall.Invoke();
             }
-
-            InteractiveView.CloseAll();
         }
 
         #endregion
