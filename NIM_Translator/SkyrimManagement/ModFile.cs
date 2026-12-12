@@ -19,6 +19,8 @@ using NIM.ApplicationLayer;
 using NIMEngine;
 using NIM.ModParser;
 using NIMEngine.Game;
+using NIMEngine.Engine.Translate;
+using NIMEngine.Language;
 
 namespace NIM.SkyrimManagement
 {
@@ -53,21 +55,21 @@ namespace NIM.SkyrimManagement
 
         public OriginalDictionaryReader OriginalDictionaryReader = new OriginalDictionaryReader();
 
-        public Translator P_Translator = null;
         public YDListView ListView = null;
 
         public TranslateView Win = null;
 
         public GameFileState State = GameFileState.Null;
 
-
-
         public ModFile(string Path,bool FromPlugin,string PluginKey = null,P_ModContent Content = null)
         {
             this.CanRestored = false;
 
             //Although each tag has its own independent translator, there's only one Node selection view on the interface. This means multiple instances use a single configuration file. Furthermore, the current thread count must be calculated by adding up the number of running instances, and so on. I suddenly realized, what about the thread limit in the settings interface? It limits the number of threads for a single instance. Therefore, to be on the safe side, this version will only allow one translation to run simultaneously for now.
-            this.P_Translator = new Translator(Path, NIMApp.SelfSetting.SourceLanguage, NIMApp.SelfSetting.TargetLanguage, true);
+            TranslatorHub.CreateInstance();
+
+            P_Dict<string, P_String> SetLink = null;
+            int FileUniqueKey = 0;
 
             if (System.IO.File.Exists(Path))
             {
@@ -75,58 +77,76 @@ namespace NIM.SkyrimManagement
                 this.FileName = Path.Substring(Path.LastIndexOf(@"\") + @"\".Length);
 
                 OriginalDictionaryReader.ReadDictionary(this.FileName);
+                
+                if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
+                {
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
 
-                if (FromPlugin)
-                {
-                    this.Type = GameFileType.Custom;
-                    ModReader = new Plugin_ModReader(PluginKey, Content);
-                    ModReader.Create(P_Translator.GetLink());
+                    return;
                 }
                 else
-                if (Path.ToLower().EndsWith(".xml"))
                 {
-                    this.Type = GameFileType.XML;
-                    XmlReader = new XmlReader();
-                    XmlReader.Create(P_Translator.GetFileUniqueKey(), P_Translator.GetLink());
-                }
-                else
-                if (Path.ToLower().EndsWith(".json"))
-                {
-                    this.Type = GameFileType.JSON;
-                    RamCacheReader = new RamCacheReader(P_Translator);
-                }
-                else
-                if (Path.ToLower().EndsWith(".pex"))
-                {
-                    this.Type = GameFileType.PEX;
-                    PexReader = new PexReader();
-                    PexReader.Create(P_Translator.GetFileUniqueKey(), P_Translator.GetLink());
-                }
-                else
-                if (Path.ToLower().EndsWith(".txt"))
-                {
-                    this.Type = GameFileType.MCM;
-                    MCMReader = new MCMReader();
-                    MCMReader.Create(P_Translator.GetFileUniqueKey(), P_Translator.GetLink());
-                }
-                else
-                if (Path.ToLower().EndsWith(".esp") || Path.ToLower().EndsWith(".esm") || Path.ToLower().EndsWith(".esl"))
-                {
-                    this.Type = GameFileType.ESP;
-                    EspReader = new EspReader();
-                    EspReader.Create(P_Translator.GetFileUniqueKey(), P_Translator.GetLink());
+                    SetLink = LinkRef;
+
+                    NIM_Engine.ClearLoadFile();
+                    NIM_Engine.LoadFile(Path);
+
+                    FileUniqueKey = NIM_Engine.GetFileUniqueKey();
+
+                    if (FromPlugin)
+                    {
+                        this.Type = GameFileType.Custom;
+                        ModReader = new Plugin_ModReader(PluginKey, Content);
+                        ModReader.Create(LinkRef);
+                    }
+                    else
+                    if (Path.ToLower().EndsWith(".xml"))
+                    {
+                        this.Type = GameFileType.XML;
+                        XmlReader = new XmlReader();
+                        XmlReader.Create(FileUniqueKey, LinkRef);
+                    }
+                    else
+                    if (Path.ToLower().EndsWith(".json"))
+                    {
+                        this.Type = GameFileType.JSON;
+                        RamCacheReader = new RamCacheReader(LinkRef);
+                    }
+                    else
+                    if (Path.ToLower().EndsWith(".pex"))
+                    {
+                        this.Type = GameFileType.PEX;
+                        PexReader = new PexReader();
+                        PexReader.Create(FileUniqueKey, LinkRef);
+                    }
+                    else
+                    if (Path.ToLower().EndsWith(".txt"))
+                    {
+                        this.Type = GameFileType.MCM;
+                        MCMReader = new MCMReader();
+                        MCMReader.Create(FileUniqueKey, LinkRef);
+                    }
+                    else
+                    if (Path.ToLower().EndsWith(".esp") || Path.ToLower().EndsWith(".esm") || Path.ToLower().EndsWith(".esl"))
+                    {
+                        this.Type = GameFileType.ESP;
+                        EspReader = new EspReader();
+                        EspReader.Create(FileUniqueKey, LinkRef);
+                    }
                 }
             }
 
-            this.P_Translator.GetLink().OnValueChanged += new Action<string, P_String, P_String>((Key, Previous, Current) =>
+            TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+
+            SetLink.OnValueChanged += new Action<string, P_String, P_String>((Key, Previous, Current) =>
             {
                 if (Current.Type == 1)
                 {
                     string ToCode = "";
 
-                    if (this.P_Translator.To != "")
+                    if (To != "")
                     {
-                        ToCode = this.P_Translator.To.Code;
+                        ToCode = To.Code;
                     }
 
                     int ID = 0;
@@ -143,18 +163,18 @@ namespace NIM.SkyrimManagement
 
 
                                 ID = HistoryDBCache.AddHistory(
-                                new HistoryItem(this.P_Translator.GetFileUniqueKey(), Key, ToCode,
+                                new HistoryItem(FileUniqueKey, Key, ToCode,
                                 GetRow.Translated,
                                 0,
                                 DateTime.Now,
                                 ""
                                 ));
 
-                                HistoryDBCache.CheckPreviousHistoryItem(ID, this.P_Translator.GetFileUniqueKey(),
-                                    this.P_Translator.To, Key, GetRow.Translated, out int TargetID);
+                                HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey,
+                                    To, Key, GetRow.Translated, out int TargetID);
                                 if (TargetID > 0)
                                 {
-                                    HistoryDBCache.DeleteHistory(this.P_Translator.GetFileUniqueKey(), TargetID);
+                                    HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
                                 }
                             }
                         }
@@ -163,22 +183,22 @@ namespace NIM.SkyrimManagement
                     {
                         //We need to prevent system-translated data from polluting the history. However, we need a way to save the previous record translated by the system.
                         ID = HistoryDBCache.AddHistory(
-                          new HistoryItem(this.P_Translator.GetFileUniqueKey(), Key, ToCode,
+                          new HistoryItem(FileUniqueKey, Key, ToCode,
                           Previous.String,
                           0,
                           DateTime.Now,
                           ""
                           ));
 
-                        HistoryDBCache.CheckPreviousHistoryItem(ID, this.P_Translator.GetFileUniqueKey(), this.P_Translator.To, Key, Previous.String, out int TargetID);
+                        HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey, To, Key, Previous.String, out int TargetID);
                         if (TargetID > 0)
                         {
-                            HistoryDBCache.DeleteHistory(this.P_Translator.GetFileUniqueKey(), TargetID);
+                            HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
                         }
                     }
 
                     ID = HistoryDBCache.AddHistory(
-                    new HistoryItem(this.P_Translator.GetFileUniqueKey(), Key, ToCode,
+                    new HistoryItem(FileUniqueKey, Key, ToCode,
                     Current.String,
                     0,
                     DateTime.Now,
@@ -226,11 +246,13 @@ namespace NIM.SkyrimManagement
 
         public void LoadStringsFile()
         {
+            TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+
             FromStringsFile = new StringsFileReader();
             ToStringsFile = new StringsFileReader();
 
-            FromStringsFile.LoadStringsFiles(this.Path, P_Translator.From);
-            ToStringsFile.LoadStringsFiles(this.Path, P_Translator.To);
+            FromStringsFile.LoadStringsFiles(this.Path, From);
+            ToStringsFile.LoadStringsFiles(this.Path, To);
         }
 
         private object _DataRef = null;
@@ -244,8 +266,6 @@ namespace NIM.SkyrimManagement
             if (File.Exists(this.Path))
             {
                 Close();
-
-                this.P_Translator.LoadFile(this.Path);
 
                 this.OriginalDictionaryReader.ReadDictionary(this.FileName);
 
@@ -288,28 +308,31 @@ namespace NIM.SkyrimManagement
 
         public void SyncListView(bool CanSetSource)
         {
-            if (ListView != null)
+            if (TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
             {
-                for (int i = 0; i < ListView.Rows; i++)
+                if (ListView != null)
                 {
-                    bool IsCloud = false;
-
-                    ListView.RealLines[i].SyncData(this, ref IsCloud);
-
-                    string GetKey = ListView.RealLines[i].Key;
-
-                    string GetTransText = ListView.RealLines[i].Translated;
-
-                    if (CanSetSource)
+                    for (int i = 0; i < ListView.Rows; i++)
                     {
-                        if (string.IsNullOrEmpty(GetTransText))
-                        {
-                            GetTransText = ListView.RealLines[i].Source;
-                        }
-                    }
+                        bool IsCloud = false;
 
-                    var Link = this.P_Translator.GetLink();
-                    Link[GetKey] = new P_String(GetTransText, 0);
+                        ListView.RealLines[i].SyncData(this, ref IsCloud);
+
+                        string GetKey = ListView.RealLines[i].Key;
+
+                        string GetTransText = ListView.RealLines[i].Translated;
+
+                        if (CanSetSource)
+                        {
+                            if (string.IsNullOrEmpty(GetTransText))
+                            {
+                                GetTransText = ListView.RealLines[i].Source;
+                            }
+                        }
+
+                        var Link = LinkRef;
+                        Link[GetKey] = new P_String(GetTransText, 0);
+                    }
                 }
             }
         }
@@ -321,127 +344,130 @@ namespace NIM.SkyrimManagement
             {
                 Backup();
 
-                var Link = this.P_Translator.GetLink();
-
-                if (NIMApp.SelfSetting.UseFullPunctuationJa)
+                if (TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
                 {
-                    Link.CheckLinks(new Action<string, P_String, bool>((string Key, P_String Value, bool Unique) =>
+                    var Link = LinkRef;
+
+                    if (NIMApp.SelfSetting.UseFullPunctuationJa)
                     {
-                        if (Value.String.Length > 0)
+                        Link.CheckLinks(new Action<string, P_String, bool>((string Key, P_String Value, bool Unique) =>
                         {
-                            Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), 0);
-                        }
-                    }));
-                }
-                else
-                if (NIMApp.SelfSetting.UseFullPunctuation)
-                {
-                    Link.CheckLinks(new Action<string, P_String, bool>((string Key, P_String Value, bool Unique) =>
+                            if (Value.String.Length > 0)
+                            {
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), 0);
+                            }
+                        }));
+                    }
+                    else
+                    if (NIMApp.SelfSetting.UseFullPunctuation)
                     {
-                        if (Value.String.Length > 0)
+                        Link.CheckLinks(new Action<string, P_String, bool>((string Key, P_String Value, bool Unique) =>
                         {
-                            Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), 0);
-                        }
-                    }));
-                }
+                            if (Value.String.Length > 0)
+                            {
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), 0);
+                            }
+                        }));
+                    }
 
-                if (this.Type == GameFileType.JSON)
-                {
-                    SyncListView(false);
-                }
-                else
-                {
-                    SyncListView(true);
-                }
-
-                switch (this.Type)
-                {
-                    case GameFileType.Custom:
-                        {
-                            if (ModReader.Save() != -1)
-                            {
-                               
-                            }
-                        }
-                        break;
-                    case GameFileType.JSON:
-                        {
-                            if (!RamCacheReader.Save(this, this.Path))
-                            {
-                                RestoreBackup();
-                                MessageBox.Show("Build RamCache Error!");
-                            }
-                            State = GameFileState.Save;
-                        }
-                        break;
-                    case GameFileType.XML:
-                        {
-                            int ModifyCount = 0;
-                            if (!XmlReader.Save(ref ModifyCount))
-                            {
-                                RestoreBackup();
-                                MessageBox.Show("Build Xml Error!");
-                            }
-                            State = GameFileState.Save;
-                        }
-                        break;
-                    case GameFileType.ESP:
-                        {
-                            int ModifyCount = 0;
-                            if (!EspReader.Save(ref ModifyCount))
-                            {
-                                RestoreBackup();
-                                MessageBox.Show("Build Esp Error!");
-                            }
-                            State = GameFileState.Save;
-                        }
-                        break;
-                    case GameFileType.PEX:
-                        {
-                            int ModifyCount = 0;
-                            if (!PexReader.Save(ref ModifyCount))
-                            {
-                                RestoreBackup();
-                                MessageBox.Show("Build Pex Error!");
-                            }
-                            State = GameFileState.Save;
-                        }
-                        break;
-                    case GameFileType.MCM:
-                        {
-                            int ModifyCount = 0;
-                            if (!MCMReader.Save(ref ModifyCount))
-                            {
-                                RestoreBackup();
-                                MessageBox.Show("Build MCM Error!");
-                            }
-                            State = GameFileState.Save;
-                        }
-                        break;
-                }
-
-                if (this.ListView != null)
-                {
-                    OriginalDictionaryReader.WriteDictionary(this.ListView);
-                }
-                OriginalDictionaryReader.CreateDictionary();
-
-                if (this.Win != null)
-                {
-                    this.Win.Dispatcher.Invoke(new Action(() =>
+                    if (this.Type == GameFileType.JSON)
                     {
-                        this.Win._Parent?.RemoveTab(this.Path);
-                        MessageBoxExtend.Show(
-                        this.Win._Parent,
-                        "Msg",
-                        "File saved successfully:\r\n" +
-                        this.Path +
-                        "\r\n\r\nRollback backup file created:\r\n" +
-                        BackupManagePath,
-                        PreviewDialogSeverity.Information
-                        );
-                        this.Win._Parent?.LoadFile(this.Path);
-                    }));
+                        SyncListView(false);
+                    }
+                    else
+                    {
+                        SyncListView(true);
+                    }
+
+                    switch (this.Type)
+                    {
+                        case GameFileType.Custom:
+                            {
+                                if (ModReader.Save() != -1)
+                                {
+
+                                }
+                            }
+                            break;
+                        case GameFileType.JSON:
+                            {
+                                if (!RamCacheReader.Save(this, this.Path))
+                                {
+                                    RestoreBackup();
+                                    MessageBox.Show("Build RamCache Error!");
+                                }
+                                State = GameFileState.Save;
+                            }
+                            break;
+                        case GameFileType.XML:
+                            {
+                                int ModifyCount = 0;
+                                if (!XmlReader.Save(ref ModifyCount))
+                                {
+                                    RestoreBackup();
+                                    MessageBox.Show("Build Xml Error!");
+                                }
+                                State = GameFileState.Save;
+                            }
+                            break;
+                        case GameFileType.ESP:
+                            {
+                                int ModifyCount = 0;
+                                if (!EspReader.Save(ref ModifyCount))
+                                {
+                                    RestoreBackup();
+                                    MessageBox.Show("Build Esp Error!");
+                                }
+                                State = GameFileState.Save;
+                            }
+                            break;
+                        case GameFileType.PEX:
+                            {
+                                int ModifyCount = 0;
+                                if (!PexReader.Save(ref ModifyCount))
+                                {
+                                    RestoreBackup();
+                                    MessageBox.Show("Build Pex Error!");
+                                }
+                                State = GameFileState.Save;
+                            }
+                            break;
+                        case GameFileType.MCM:
+                            {
+                                int ModifyCount = 0;
+                                if (!MCMReader.Save(ref ModifyCount))
+                                {
+                                    RestoreBackup();
+                                    MessageBox.Show("Build MCM Error!");
+                                }
+                                State = GameFileState.Save;
+                            }
+                            break;
+                    }
+
+                    if (this.ListView != null)
+                    {
+                        OriginalDictionaryReader.WriteDictionary(this.ListView);
+                    }
+                    OriginalDictionaryReader.CreateDictionary();
+
+                    if (this.Win != null)
+                    {
+                        this.Win.Dispatcher.Invoke(new Action(() =>
+                        {
+                            this.Win._Parent?.RemoveTab(this.Path);
+                            MessageBoxExtend.Show(
+                            this.Win._Parent,
+                            "Msg",
+                            "File saved successfully:\r\n" +
+                            this.Path +
+                            "\r\n\r\nRollback backup file created:\r\n" +
+                            BackupManagePath,
+                            PreviewDialogSeverity.Information
+                            );
+                            this.Win._Parent?.LoadFile(this.Path);
+                        }));
+                    }
                 }
             }
         }
