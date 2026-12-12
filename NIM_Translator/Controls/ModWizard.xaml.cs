@@ -176,10 +176,10 @@ namespace NIM.Controls
                             Files = AvailableFiles,
                         });
                     }
-                    if (P_ModReader.HaveReader)
+                    if (ModReaderHub.HaveReader)
                     {
                         P_ModContent Content = new P_ModContent();
-                        var Result = P_ModReader.Read(GetDir, ref Content);
+                        var Result = ModReaderHub.Read(GetDir, ref Content);
                         if (Result.IsSuccess)
                         {
                             Entries.Add(new WizardEntry()
@@ -202,10 +202,10 @@ namespace NIM.Controls
             {
                 var DisplayName = Path.GetFileName(TargetPath);
 
-                if (P_ModReader.HaveReader)
+                if (ModReaderHub.HaveReader)
                 {
                     P_ModContent Content = new P_ModContent();
-                    var Result = P_ModReader.Read(TargetPath, ref Content);
+                    var Result = ModReaderHub.Read(TargetPath, ref Content);
                     if (Result.IsSuccess)
                     {
                         Entries.Add(new WizardEntry()

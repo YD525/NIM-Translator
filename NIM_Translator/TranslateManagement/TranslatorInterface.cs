@@ -9,11 +9,45 @@ using NIMEngine.Unit;
 using NIMEngine.Platform;
 using static NIMEngine.Platform.HumanTranslationApi;
 using System.Windows;
+using NIM.ApplicationLayer;
+using NIMEngine.Engine.Translate;
+using NIMEngine.Language;
 
 namespace NIM.TranslateManage
 {
     public class TranslatorInterface
     {
+        public static void GetFromAndTo(out P_Language From,out P_Language To)
+        {
+            From = P_Language.English;
+            To = P_Language.English;
+
+            var TryGetFrom = TranslatorHub.Execute(TranslatorCommand.GetFrom);
+            if (TryGetFrom.IsSuccess)
+            {
+                if (TryGetFrom.Values[0] != null)
+                {
+                    From = TryGetFrom.Values[0] as P_Language;
+                }
+                else
+                {
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", "From is an unsupported language", PreviewDialogSeverity.Information);
+                }
+            }
+
+            var TryGetTo = TranslatorHub.Execute(TranslatorCommand.GetTo);
+            if (TryGetTo.IsSuccess)
+            {
+                if (TryGetTo.Values[0] != null)
+                {
+                    To = TryGetTo.Values[0] as P_Language;
+                }
+                else
+                {
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", "From is an unsupported language", PreviewDialogSeverity.Information);
+                }
+            }
+        }
         public static void Init()
         {
             HumanTranslationApi.WaitHumanInput += new AwaitHumanTranslationHandler((Send) => 

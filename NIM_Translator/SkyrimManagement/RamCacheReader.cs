@@ -11,10 +11,10 @@ namespace NIM.SkyrimManagement
 {
     public class RamCacheReader
     {
-        public Translator TranslatorRef = null;
-        public RamCacheReader(Translator TranslatorRef)
+        public P_Dict<string, P_String> LinkRef = null;
+        public RamCacheReader(P_Dict<string, P_String> LinkRef)
         {
-            this.TranslatorRef = TranslatorRef;
+            this.LinkRef = LinkRef;
         }
 
         public List<FakeGrid> RamLines = new List<FakeGrid>();
@@ -31,7 +31,7 @@ namespace NIM.SkyrimManagement
                     {
                         foreach (var Get in RamLines)
                         {
-                            TranslatorRef.GetLink().Add(Get.Key,new P_String(Get.Translated,0));
+                            this.LinkRef.Add(Get.Key,new P_String(Get.Translated,0));
                         }
                     }
                 }
