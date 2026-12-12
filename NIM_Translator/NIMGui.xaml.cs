@@ -1340,7 +1340,7 @@ namespace NIM
                 {
                     if (GetMainGrid.Children[0] is TextBlock NavText)
                     {
-                        NavText.Foreground = (Brush)this.FindResource("SettingAccentBrush");
+                        NavText.Foreground = (Brush)this.FindResource("PrimaryBrush");
                         NavText.FontWeight = FontWeights.SemiBold;
                     }
                     if (GetMainGrid.Children[1] is Border Indicator)
@@ -1360,7 +1360,7 @@ namespace NIM
                 {
                     if (GetMainGrid.Children[0] is TextBlock NavText)
                     {
-                        NavText.Foreground = (Brush)this.FindResource("SettingMutedBrush");
+                        NavText.Foreground = (Brush)this.FindResource("DescriptionBrush");
                         NavText.FontWeight = FontWeights.Normal;
                     }
                     if (GetMainGrid.Children[1] is Border Indicator)

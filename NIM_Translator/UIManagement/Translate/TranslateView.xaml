@@ -13,7 +13,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         </Style>
 
         <Geometry x:Key="SpeakerGeometry">M3,9 L7,9 L12,5 L12,19 L7,15 L3,15 Z M15.5,9 C17,10.5 17,13.5 15.5,15 M18,6.5 C21,9.5 21,14.5 18,17.5</Geometry>
@@ -42,7 +42,7 @@
         </Style>
 
         <Style x:Key="BtnText" TargetType="Label">
-            <Setter Property="Foreground" Value="#FFDDDDDD"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -54,9 +54,9 @@
         </Style>
 
         <Style x:Key="PopupToggle" TargetType="ToggleButton">
-            <Setter Property="Foreground" Value="#FFDDDDDD"/>
-            <Setter Property="Width" Value="30"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
             <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -64,7 +64,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
                         <Border Name="Bg" Background="Transparent" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter 
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center" 
+                        Margin="{TemplateBinding Padding}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -85,8 +88,8 @@
         </Style>
 
         <Style x:Key="PopupPanel" TargetType="Border">
-            <Setter Property="Background" Value="#FF2D2D30"/>
-            <Setter Property="BorderBrush" Value="#FF4A4A4E"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="4"/>
@@ -95,11 +98,11 @@
     </UserControl.Resources>
 
     <Grid>
-        <Grid Name="Mask" Background="Black" Opacity="0.7" Panel.ZIndex="98" Visibility="Collapsed" MouseDown="Mask_MouseDown"/>
+        <Grid Name="Mask" Background="{DynamicResource OverlayBrush}" Panel.ZIndex="98" Visibility="Collapsed" MouseDown="Mask_MouseDown"/>
 
         <Grid Name="ClearCacheView" Panel.ZIndex="99" Visibility="Collapsed">
-            <Border BorderThickness="1" BorderBrush="Black" Width="270" Height="180" VerticalAlignment="Center">
-                <Grid Style="{DynamicResource ChildFrameStyle}">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Width="270" Height="180" VerticalAlignment="Center">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30"/>
                         <RowDefinition Height="1*"/>
@@ -111,12 +114,12 @@
 
                     <StackPanel Grid.Row="1" Margin="20,0,20,10" VerticalAlignment="Center">
                         <DockPanel>
-                            <CheckBox DockPanel.Dock="Right" Name="CloudTranslationCache" VerticalAlignment="Center" Foreground="White" Style="{DynamicResource ToggleCircleCheckBox}" Click="CloudTranslationCache_Click"/>
+                            <CheckBox DockPanel.Dock="Right" Name="CloudTranslationCache" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" Style="{DynamicResource ToggleCircleCheckBox}" Click="CloudTranslationCache_Click"/>
                             <TextBox Style="{DynamicResource CaptionText}" Name="UICloudTranslationCache">Cloud Translation Cache</TextBox>
                         </DockPanel>
 
                         <DockPanel Margin="0,8,0,0">
-                            <CheckBox DockPanel.Dock="Right" Name="UserTranslationCache" VerticalAlignment="Center" Foreground="White" Style="{DynamicResource ToggleCircleCheckBox}" Click="UserTranslationCache_Click"/>
+                            <CheckBox DockPanel.Dock="Right" Name="UserTranslationCache" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" Style="{DynamicResource ToggleCircleCheckBox}" Click="UserTranslationCache_Click"/>
                             <TextBox Style="{DynamicResource CaptionText}" Name="UIUserInputTranslationCache">User Input Translation Cache</TextBox>
                         </DockPanel>
 
@@ -160,7 +163,7 @@
 
                         <Border Name="NormalModel" Style="{DynamicResource ModelUnSelected}" CornerRadius="5,0,0,5" PreviewMouseDown="NormalModel_PreviewMouseDown">
                             <Grid>
-                                <Label Style="{DynamicResource ModelFont}" Name="UINormal" Foreground="AliceBlue">Normal</Label>
+                                <Label Style="{DynamicResource ModelFont}" Name="UINormal" Foreground="{DynamicResource ForegroundBrush}">Normal</Label>
                                 <Grid Name="NormalModelBlock" Visibility="Collapsed" Style="{DynamicResource ModelSelectedBlock}"/>
                             </Grid>
                         </Border>
@@ -224,7 +227,7 @@
                 </TextBox>
 
                 <Button Grid.Column="3" Style="{StaticResource ActionButtonBase}" Margin="8,0,0,0" ToolTip="Save File" Name="SaveFileBtn" PreviewMouseDown="SaveFile_PreviewMouseDown">
-                    <Path Data="{StaticResource SaveGeometry}" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" Stretch="Uniform" Width="17" Height="17" IsHitTestVisible="False"/>
+                    <Path Data="{StaticResource SaveGeometry}" Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="1.6" StrokeLineJoin="Round" Stretch="Uniform" Width="17" Height="17" IsHitTestVisible="False"/>
                 </Button>
             </Grid>
 
@@ -242,11 +245,11 @@
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                     <Label Style="{DynamicResource CaptionTextA}" Name="UIOriginal">Original</Label>
-                    <Border CornerRadius="3" Background="#44FFA500" Height="20" VerticalAlignment="Center" Margin="4,0" Name="FromStringsFile" Visibility="Collapsed">
-                        <Label VerticalAlignment="Center" Foreground="Orange" FontSize="11" Padding="6,0">From StringsFile</Label>
+                    <Border CornerRadius="3" Background="{DynamicResource PrimaryBrush}" Height="20" VerticalAlignment="Center" Margin="4,0" Name="FromStringsFile" Visibility="Collapsed">
+                        <Label VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" FontSize="11" Padding="6,0">From StringsFile</Label>
                     </Border>
                     <Border Name="RefreshDictionary" Style="{StaticResource NormalButton}" Height="22" MinWidth="24" Padding="4,0" PreviewMouseDown="RefreshDictionary_PreviewMouseDown" ToolTip="Refresh original text record">
-                        <preview:PreviewIcon Icon="Refresh" FontSize="13" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <preview:PreviewIcon Icon="Refresh" FontSize="13" Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </StackPanel>
 
@@ -264,7 +267,7 @@
                 <GridSplitter Grid.Column="1" Style="{StaticResource ColSplitterStyle}" HorizontalAlignment="Right" VerticalAlignment="Stretch" ResizeDirection="Columns"/>
             </Grid>
 
-            <Grid Name="TransView" Style="{DynamicResource FrameStyle}" Grid.Row="4" Panel.ZIndex="990" Margin="10 0 10 0" Visibility="Visible">
+            <Grid Name="TransView" Grid.Row="4" Panel.ZIndex="990" Margin="10 0 10 0" Visibility="Visible">
                 <Grid.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Export">
@@ -278,7 +281,7 @@
                 </Grid.ContextMenu>
             </Grid>
 
-            <GridSplitter Grid.Row="5" Style="{StaticResource SplitterStyle}" DragCompleted="GridSplitter_DragCompleted" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#FF4A4A4A" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True"/>
+            <GridSplitter Grid.Row="5" Style="{StaticResource SplitterStyle}" DragCompleted="GridSplitter_DragCompleted" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="{DynamicResource BorderBrush}" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True"/>
 
             <Grid Grid.Row="6" Style="{DynamicResource ExtendBoxStyle}">
                 <Grid.Resources>
@@ -307,7 +310,7 @@
                             <DockPanel LastChildFill="True">
                                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                                     <Border Style="{StaticResource NormalButton}" PreviewMouseDown="SpeakFromStr" ToolTip="Speak">
-                                        <Path Data="{StaticResource SpeakerGeometry}" Stroke="#FFDDDDDD" StrokeThickness="1.5" StrokeLineJoin="Round" Stretch="Uniform" Width="15" Height="15"/>
+                                        <Path Data="{StaticResource SpeakerGeometry}" Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Stretch="Uniform" Width="15" Height="15"/>
                                     </Border>
                                     <Border Name="CloneFromStrButton" Style="{StaticResource NormalButton}" PreviewMouseDown="CloneFromStr">
                                         <Label Style="{StaticResource BtnText}" Name="UIClone">Clone</Label>
@@ -323,26 +326,26 @@
                                     </Border>
                                     <Border Style="{DynamicResource SplitToggleButton}">
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Name="HotKeyArea" Background="#505050" Padding="8,0" CornerRadius="5,0,0,5" PreviewMouseDown="EnableHotKey_MouseDown" ToolTip="Auto Next: OFF — Click to enable. When enabled, pressing Tab will automatically jump to the next untranslated entry.">
-                                                <Ellipse Name="HotKeyDot" Width="7" Height="7" Fill="#55FFFFFF" VerticalAlignment="Center"/>
+                                            <Border Name="HotKeyArea" Background="{DynamicResource ControlBackgroundBrush}" Padding="8,0" CornerRadius="5,0,0,5" PreviewMouseDown="EnableHotKey_MouseDown" ToolTip="Auto Next: OFF — Click to enable. When enabled, pressing Tab will automatically jump to the next untranslated entry.">
+                                                <Ellipse Name="HotKeyDot" Width="7" Height="7" Fill="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
                                             </Border>
-                                            <Border Name="NextAutoBtn" Background="#606060" Padding="6,0" CornerRadius="0,5,5,0" PreviewMouseDown="NextAuto_PreviewMouseDown">
-                                                <TextBlock Text="⬇ Auto" Foreground="White" FontSize="12" VerticalAlignment="Center"/>
+                                            <Border Name="NextAutoBtn" Background="{DynamicResource ControlBorderBrush}" Padding="6,0" CornerRadius="0,5,5,0" PreviewMouseDown="NextAuto_PreviewMouseDown">
+                                                <TextBlock Text="⬇ Auto" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" VerticalAlignment="Center"/>
                                             </Border>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
 
-                                <Label Foreground="#FF9A9A9A" FontSize="11.5" Name="ThreadInFo" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                <Label Foreground="{DynamicResource DescriptionBrush}" FontSize="11.5" Name="ThreadInFo" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </DockPanel>
 
                             <Border Style="{DynamicResource IDEBorder}" Grid.Row="1">
                                 <Grid>
                                     <StackPanel Name="NpcView" Orientation="Horizontal" Panel.ZIndex="2" VerticalAlignment="Bottom" Height="30" Visibility="Collapsed">
-                                        <Label VerticalAlignment="Center" Foreground="White">Gender:</Label>
-                                        <Label VerticalAlignment="Center" Name="NpcSex" Foreground="White"/>
-                                        <Label VerticalAlignment="Center" Foreground="White" Margin="5,0,0,0">Name:</Label>
-                                        <TextBox VerticalAlignment="Center" Name="NpcName" Focusable="False" IsReadOnly="True" BorderBrush="{x:Null}" Background="{x:Null}" BorderThickness="0" Foreground="White" VerticalContentAlignment="Center"/>
+                                        <Label VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">Gender:</Label>
+                                        <Label VerticalAlignment="Center" Name="NpcSex" Foreground="{DynamicResource ForegroundBrush}"/>
+                                        <Label VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" Margin="5,0,0,0">Name:</Label>
+                                        <TextBox VerticalAlignment="Center" Name="NpcName" Focusable="False" IsReadOnly="True" BorderBrush="{x:Null}" Background="{x:Null}" BorderThickness="0" Foreground="{DynamicResource ForegroundBrush}" VerticalContentAlignment="Center"/>
                                     </StackPanel>
                                     <avalonEdit:TextEditor Panel.ZIndex="1" Style="{DynamicResource IDEStyle}" Margin="5" Name="FromStr" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" IsReadOnly="True" FontSize="16" ShowLineNumbers="True" WordWrap="True" TextOptions.TextFormattingMode="Display"/>
                                 </Grid>
@@ -357,7 +360,7 @@
 
                             <DockPanel LastChildFill="False">
                                 <Border Style="{StaticResource NormalButton}" PreviewMouseDown="SpeakToStr" ToolTip="Speak">
-                                    <Path Data="{StaticResource SpeakerGeometry}" Stroke="#FFDDDDDD" StrokeThickness="1.5" StrokeLineJoin="Round" Stretch="Uniform" Width="15" Height="15"/>
+                                    <Path Data="{StaticResource SpeakerGeometry}" Stroke="{DynamicResource ForegroundBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Stretch="Uniform" Width="15" Height="15"/>
                                 </Border>
                                 <Border Name="ClearToStrButton" Style="{StaticResource NormalButton}" PreviewMouseDown="ClearToStr">
                                     <Label Style="{StaticResource BtnText}" Name="UIClear">Clear</Label>
@@ -369,13 +372,13 @@
                                         <Border Style="{StaticResource PopupPanel}">
                                             <StackPanel>
                                                 <Border Name="FindNpc" Style="{StaticResource MenuRow}" PreviewMouseDown="FindNpc_PreviewMouseDown">
-                                                    <Label Style="{StaticResource MenuText}" Name="UIFindNpc">NPC Locator</Label>
+                                                    <Label Style="{StaticResource MenuText}" Foreground="{DynamicResource ForegroundBrush}" Name="UIFindNpc">NPC Locator</Label>
                                                 </Border>
                                                 <Border Name="ReplaceStrButton" Style="{StaticResource MenuRow}" PreviewMouseDown="ReplaceStr">
-                                                    <Label Style="{StaticResource MenuText}" Name="UIReplace">Replace</Label>
+                                                    <Label Style="{StaticResource MenuText}" Foreground="{DynamicResource ForegroundBrush}" Name="UIReplace">Replace</Label>
                                                 </Border>
                                                 <Border Name="Traditional" Style="{StaticResource MenuRow}" PreviewMouseDown="Traditional_PreviewMouseDown" Visibility="Collapsed">
-                                                    <Label Style="{StaticResource MenuText}" Name="UITraditional">ZH Convert</Label>
+                                                    <Label Style="{StaticResource MenuText}" Foreground="{DynamicResource ForegroundBrush}" Name="UITraditional">ZH Convert</Label>
                                                 </Border>
                                             </StackPanel>
                                         </Border>
@@ -396,16 +399,16 @@
                     <DockPanel Grid.Row="1" Margin="6,0" LastChildFill="True">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Grid Margin="0,0,10,0">
-                                <ToggleButton Name="SettingToggle" Style="{StaticResource PopupToggle}" Content="⚙" FontSize="15" ToolTip="Options"/>
+                                <ToggleButton Name="SettingToggle" Style="{StaticResource PopupToggle}" Content="More" FontSize="12.5" ToolTip="Options"/>
                                 <Popup IsOpen="{Binding IsChecked, ElementName=SettingToggle, Mode=TwoWay}" PlacementTarget="{Binding ElementName=SettingToggle}" Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
                                     <Border Style="{StaticResource PopupPanel}" Padding="10,8">
                                         <StackPanel>
                                             <DockPanel Height="26">
-                                                <CheckBox DockPanel.Dock="Right" Name="AutoWordCompletion" VerticalAlignment="Center" Foreground="White" Margin="16,0,0,0" Click="AutoWordCompletion_Click"/>
+                                                <CheckBox DockPanel.Dock="Right" Name="AutoWordCompletion" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" Margin="16,0,0,0" Click="AutoWordCompletion_Click"/>
                                                 <Label Style="{StaticResource MenuText}" Name="UIAutoWordCompletion">Word Completion</Label>
                                             </DockPanel>
                                             <DockPanel Height="26">
-                                                <CheckBox DockPanel.Dock="Right" Name="AutoSpeak" VerticalAlignment="Center" Foreground="White" Margin="16,0,0,0" Click="AutoSpeak_Click"/>
+                                                <CheckBox DockPanel.Dock="Right" Name="AutoSpeak" VerticalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}" Margin="16,0,0,0" Click="AutoSpeak_Click"/>
                                                 <Label Style="{StaticResource MenuText}" Name="UIAutoSpeak">AutoSpeak</Label>
                                             </DockPanel>
                                         </StackPanel>

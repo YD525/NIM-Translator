@@ -40,9 +40,12 @@
 
     <Color x:Key="EditorBackgroundColor">#FFFFFFFF</Color>
     <Color x:Key="EditorBorderColor">#FFFFFFFF</Color>
-    <Color x:Key="EditorPrimaryColor">#FFFFFFFF</Color>
-    <Color x:Key="EditorSelectionColor">#FFB8E1F2</Color>
+    <Color x:Key="EditorPrimaryColor">#FFB8E1F2</Color>
+    <Color x:Key="EditorSelectionColor">#858585</Color>
     <Color x:Key="EditorForegroundColor">#FFFFFFFF</Color>
+
+    <Color x:Key="MenuBackgroundColor">#303030</Color>
+    <Color x:Key="MenuSelectionColor">#FF676767</Color>
 
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{DynamicResource PrimaryColor}"/>
@@ -71,6 +74,9 @@
 
     <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource ErrorColor}"/>
+
+    <SolidColorBrush x:Key="MenuBackgroundBrush" Color="{DynamicResource MenuBackgroundColor}"/>
+    <SolidColorBrush x:Key="MenuSelectionBrush" Color="{DynamicResource MenuSelectionColor}"/>
 
     <Color x:Key="NodeRowBackgroundColor">#FF242424</Color>
     <Color x:Key="NodeRowHoverColor">#FF454545</Color>
@@ -177,7 +183,7 @@
         <Setter Property="Background" Value="#FF252525"/>
         
         <Setter Property="Margin" Value="0,1,0,1"/>
-        <Setter Property="Width" Value="10"/>
+        <Setter Property="Width" Value="8"/>
         <Setter Property="MinWidth" Value="5"/>
         <Setter Property="Opacity" Value="0.5"/>
         <Setter Property="Template">

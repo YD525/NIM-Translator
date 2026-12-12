@@ -60,7 +60,7 @@ namespace NIM
             GrayTextBrush = UIHelper.GetBrush(UI_Brush.DescriptionColor);
             GrayTextBrush.Freeze();
 
-            HighlightTextBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
+            HighlightTextBrush = UIHelper.GetBrush(UI_Brush.EditorPrimaryColor);
             HighlightTextBrush.Freeze();
         }
 

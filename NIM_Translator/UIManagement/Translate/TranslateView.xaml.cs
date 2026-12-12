@@ -365,12 +365,12 @@ namespace NIM.UIManagement
         {
             if (Enable)
             {
-                HotKeyDot.Fill = new SolidColorBrush(Color.FromRgb(247, 241, 186));
+                HotKeyDot.Fill = (Brush)FindResource("EditorPrimaryBrush");
                 HotKeyArea.ToolTip = ToolTipNextAutoOn;
             }
             else
             {
-                HotKeyDot.Fill = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
+                HotKeyDot.Fill = (Brush)FindResource("ForegroundBrush");
                 HotKeyArea.ToolTip = ToolTipNextAutoOff;
             }
         }

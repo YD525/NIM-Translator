@@ -143,7 +143,7 @@
 
     <Style x:Key="IDEBorder" TargetType="Border">
         <Setter Property="CornerRadius" Value="5"/>
-        <Setter Property="Background" Value="#FF202020"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
         <Setter Property="Margin" Value="5"/>
     </Style>
 
@@ -155,7 +155,7 @@
 
 
     <Style x:Key="CaptionTextA" TargetType="Label">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -167,7 +167,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="BorderBrush"  Value="{x:Null}"/>
         <Setter Property="Background"  Value="{x:Null}"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -181,13 +181,13 @@
     <Style x:Key="ButtonStyle" TargetType="Border">
         <Setter Property="Height"  Value="35"/>
         <Setter Property="CornerRadius" Value="3"/>
-        <Setter Property="Background"  Value="#FF7B7B7B"/>
+        <Setter Property="Background"  Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="Margin"  Value="5 0 0 0"/>
         <Setter Property="Cursor"  Value="Hand"/>
     </Style>
 
     <Style x:Key="ButtonFont" TargetType="Label">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="HorizontalAlignment"  Value="Center"/>
         <Setter Property="VerticalAlignment"  Value="Center"/>
         <Setter Property="Padding"  Value="10 3 10 3"/>
@@ -217,12 +217,8 @@
         <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
 
-    <Style x:Key="ChildFrameStyle" TargetType="Grid">
-        <Setter Property="Background" Value="#FF373737"/>
-    </Style>
-
     <Style x:Key="ModelFont" TargetType="Label">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -239,11 +235,11 @@
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="Margin" Value="5 0 0 0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground"  Value="White"/>
+        <Setter Property="Foreground"  Value="{DynamicResource ForegroundBrush}"/>
     </Style>
 
     <Style x:Key="ProcessBarBackgroundStyle" TargetType="Border">
-        <Setter Property="Background" Value="#FF3D3D3D"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Margin" Value="5 0 0 0"/>
         <Setter Property="Height" Value="35"/>
@@ -434,7 +430,7 @@
     </Style>
 
     <Style x:Key="ProcessBarTittleFont" TargetType="Label">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="5 0 0 0"/>
@@ -588,7 +584,7 @@
                 <ControlTemplate TargetType="ContentControl">
                     <Viewbox Stretch="Uniform">
                         <Canvas Width="12" Height="12">
-                            <Path Stroke="White"
+                            <Path Stroke="{DynamicResource ForegroundBrush}"
                             StrokeThickness="1.2"
                             Data="M 3 3 L 9 9 M 9 3 L 3 9"/>
                         </Canvas>
@@ -1111,8 +1107,8 @@
     </Style>
 
     <Style x:Key="IDEStyle" TargetType="avalonEdit:TextEditor">
-        <Setter Property="Background" Value="#FF202020"/>
-        <Setter Property="Foreground"  Value="White"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource ForegroundBrush}"/>
     </Style>
 
 
@@ -1204,9 +1200,9 @@
 
     <Style x:Key="ActionButtonBase" TargetType="Button">
         <Setter Property="Padding" Value="10 5 10 5"/>
-        <Setter Property="Background" Value="#FF3D3D3D"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -1221,12 +1217,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF4D8CF7"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF5B9AF7"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FF3A7BD5"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF3A7BD5"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1249,11 +1245,11 @@
 
     <Style x:Key="SearchTextBox" TargetType="TextBox">
         <Setter Property="Height" Value="35"/>
-        <Setter Property="Background" Value="#FF3D3D3D"/>
-        <Setter Property="BorderBrush" Value="#FF555555"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="35,0,65,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -1300,11 +1296,11 @@
                                 </StackPanel.Resources>
 
                                 <ToggleButton x:Name="IsMatchWholeWordBtn" ToolTip="Match Case" Margin="0,0,2,0">
-                                    <TextBlock Text="Aa" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <TextBlock Text="Aa" Foreground="{DynamicResource  ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                 </ToggleButton>
 
                                 <ToggleButton x:Name="IsMatchWildcardBtn" ToolTip="Fuzzy Match" IsChecked="True">
-                                    <TextBlock Text="*" Foreground="White" FontSize="16" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+                                    <TextBlock Text="*" Foreground="{DynamicResource  ForegroundBrush}" FontSize="16" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
                                         <TextBlock.RenderTransform>
                                             <TranslateTransform Y="2.5"/>
                                         </TextBlock.RenderTransform>
@@ -1315,10 +1311,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" Value="#FFFAE306"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource EditorPrimaryBrush}"/>
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="BorderBrush" Value="#FFFAE306"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource EditorPrimaryBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1328,11 +1324,11 @@
 
     <Style x:Key="LSearchTextBox" TargetType="TextBox">
         <Setter Property="Height" Value="35"/>
-        <Setter Property="Background" Value="#FF3D3D3D"/>
-        <Setter Property="BorderBrush" Value="#FF555555"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="35,0,65,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -1350,13 +1346,13 @@
 
                             <TextBlock x:Name="PlaceholderText"
                                    Text="{TemplateBinding Tag}"
-                                   Foreground="#FF888888"
-                                   FontStyle="Italic"
+                                   Foreground="{DynamicResource ForegroundBrush}"
                                    FontFamily="{TemplateBinding FontFamily}"
                                    FontSize="{TemplateBinding FontSize}"
                                    Margin="{TemplateBinding Padding}"
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False"
+                                   Opacity="0.7"
                                    Visibility="Collapsed"/>
 
                             <ScrollViewer x:Name="PART_ContentHost" Margin="0" VerticalAlignment="Center"/>
@@ -1387,14 +1383,14 @@
                                 </StackPanel.Resources>
 
                                 <ToggleButton x:Name="IsClearBtn" ToolTip="ClearBtn" Margin="0,0,5,0">
-                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="White">
-                                        <TextBlock Padding="10 5 10 5" Text="Clear" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Padding="10 5 10 5" Text="Clear" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                     </Border>
                                 </ToggleButton>
 
                                 <ToggleButton x:Name="IsSearchBtn" ToolTip="SearchBtn" Margin="0,0,5,0">
-                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="White">
-                                        <TextBlock Padding="10 5 10 5" Text="Search" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Padding="10 5 10 5" Text="Search" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                     </Border>
                                 </ToggleButton>
                             </StackPanel>
@@ -1421,8 +1417,8 @@
         <Setter Property="Background" Value="#FF3D3D3D"/>
         <Setter Property="BorderBrush" Value="#FF555555"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="35,0,65,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -1440,8 +1436,8 @@
 
                             <TextBlock x:Name="PlaceholderText"
                                    Text="{TemplateBinding Tag}"
-                                   Foreground="#FF888888"
-                                   FontStyle="Italic"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   Opacity="0.7"
                                    FontFamily="{TemplateBinding FontFamily}"
                                    FontSize="{TemplateBinding FontSize}"
                                    Margin="{TemplateBinding Padding}"
@@ -1477,20 +1473,20 @@
                                 </StackPanel.Resources>
 
                                 <ToggleButton x:Name="IsBackBtn" ToolTip="BackBtn" Margin="0,0,5,0">
-                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="White">
-                                        <TextBlock Padding="10 5 10 5" Text="Back" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Padding="10 5 10 5" Text="Back" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                     </Border>
                                 </ToggleButton>
 
                                 <ToggleButton x:Name="IsBrowseBtn" ToolTip="BrowseBtn" Margin="0,0,5,0">
-                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="White">
-                                        <TextBlock Padding="10 5 10 5" Text="Browse" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Padding="10 5 10 5" Text="Browse" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                     </Border>
                                 </ToggleButton>
 
                                 <ToggleButton x:Name="IsSelectBtn" ToolTip="SelectBtn" Margin="0,0,5,0">
-                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="White">
-                                        <TextBlock Padding="10 5 10 5" Text="Select" Foreground="White" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    <Border CornerRadius="4" BorderThickness="0.5" BorderBrush="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Padding="10 5 10 5" Text="Select" Foreground="{DynamicResource ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                                     </Border>
                                 </ToggleButton>
                             </StackPanel>
@@ -1522,7 +1518,7 @@
                     <Viewbox Stretch="Uniform">
                         <Canvas Width="1024" Height="1024">
                             <Path Data="M710,133 A411,411 0 1 0 710,891 A329,329 0 0 1 710,133 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                         </Canvas>
                     </Viewbox>
                 </ControlTemplate>
@@ -1538,23 +1534,23 @@
                     <Viewbox Stretch="Uniform">
                         <Canvas Width="1024" Height="1024">
                             <Path Data="M512,170.666667 C427.733333,170.666667 345.6,204.8 284.8,265.6 C224,326.4 189.866667,408.533333 189.866667,492.8 C189.866667,577.066667 224,659.2 284.8,720 C345.6,780.8 427.733333,814.933333 512,814.933333 C596.266667,814.933333 678.4,780.8 739.2,720 C800,659.2 834.133333,577.066667 834.133333,492.8 C834.133333,408.533333 800,326.4 739.2,265.6 C678.4,204.8 596.266667,170.666667 512,170.666667 Z M512,725.333333 C384,725.333333 277.333333,618.666667 277.333333,490.666667 C277.333333,362.666667 384,256 512,256 C640,256 746.666667,362.666667 746.666667,490.666667 C746.666667,618.666667 640,725.333333 512,725.333333 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M512,64 C533.333333,64 554.666667,85.333333 554.666667,106.666667 L554.666667,170.666667 C554.666667,192 533.333333,213.333333 512,213.333333 C490.666667,213.333333 469.333333,192 469.333333,170.666667 L469.333333,106.666667 C469.333333,85.333333 490.666667,64 512,64 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M512,768 C533.333333,768 554.666667,789.333333 554.666667,810.666667 L554.666667,874.666667 C554.666667,896 533.333333,917.333333 512,917.333333 C490.666667,917.333333 469.333333,896 469.333333,874.666667 L469.333333,810.666667 C469.333333,789.333333 490.666667,768 512,768 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M64,490.666667 C64,469.333333 85.333333,448 106.666667,448 L170.666667,448 C192,448 213.333333,469.333333 213.333333,490.666667 C213.333333,512 192,533.333333 170.666667,533.333333 L106.666667,533.333333 C85.333333,533.333333 64,512 64,490.666667 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M810.666667,490.666667 C810.666667,469.333333 832,448 853.333333,448 L917.333333,448 C938.666667,448 960,469.333333 960,490.666667 C960,512 938.666667,533.333333 917.333333,533.333333 L853.333333,533.333333 C832,533.333333 810.666667,512 810.666667,490.666667 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M171.733333,150.4 C188.8,133.333333 214.4,133.333333 231.466667,150.4 L277.333333,196.266667 C294.4,213.333333 294.4,238.933333 277.333333,256 C260.266667,273.066667 234.666667,273.066667 217.6,256 L171.733333,209.6 C154.666667,192.533333 154.666667,167.466667 171.733333,150.4 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M792.533333,150.4 C809.6,167.466667 809.6,193.066667 792.533333,210.133333 L746.666667,256 C729.6,273.066667 704,273.066667 686.933333,256 C669.866667,238.933333 669.866667,213.333333 686.933333,196.266667 L732.8,150.4 C749.866667,133.333333 775.466667,133.333333 792.533333,150.4 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M171.733333,785.066667 C154.666667,768 154.666667,742.4 171.733333,725.333333 L217.6,679.466667 C234.666667,662.4 260.266667,662.4 277.333333,679.466667 C294.4,696.533333 294.4,722.133333 277.333333,739.2 L231.466667,785.066667 C214.4,802.133333 188.8,802.133333 171.733333,785.066667 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                             <Path Data="M792.533333,785.066667 C775.466667,802.133333 749.866667,802.133333 732.8,785.066667 L686.933333,739.2 C669.866667,722.133333 669.866667,696.533333 686.933333,679.466667 C704,662.4 729.6,662.4 746.666667,679.466667 L792.533333,725.333333 C809.6,742.4 809.6,768 792.533333,785.066667 Z"
-                              Fill="White" IsHitTestVisible="False"/>
+                              Fill="{DynamicResource ForegroundBrush}" IsHitTestVisible="False"/>
                         </Canvas>
                     </Viewbox>
                 </ControlTemplate>
@@ -1716,21 +1712,16 @@
     </Style>
 
     <Style x:Key="ModButtonStyle" TargetType="Border">
-        <Setter Property="Background" Value="#252525"/>
-        <Setter Property="BorderBrush" Value="#3D3D3D"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#303030"/>
-                <Setter Property="BorderBrush" Value="#505050"/>
+                <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
-
-
-    <!-- ===================== Settings Page Styles ===================== -->
-    <SolidColorBrush x:Key="SettingAccentBrush" Color="#FF4FC3F7"/>
-    <SolidColorBrush x:Key="SettingMutedBrush" Color="#FF909090"/>
 
     <Style x:Key="SettingNavItem" TargetType="Border">
         <Setter Property="Background" Value="Transparent"/>
@@ -1745,7 +1736,7 @@
 
     <Style x:Key="SettingNavText" TargetType="TextBlock">
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground" Value="{StaticResource SettingMutedBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource DescriptionBrush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
     </Style>
@@ -1760,14 +1751,14 @@
     </Style>
 
     <Style x:Key="SettingSectionTitle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource SettingAccentBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
     <Style x:Key="SettingFieldLabel" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="#FFC0C0C0"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -1795,13 +1786,13 @@
     </Style>
 
     <Style x:Key="SettingInputBorder" TargetType="Border">
-        <Setter Property="Background" Value="#FF1A1A1A"/>
-        <Setter Property="BorderBrush" Value="#FF3D3D3D"/>
+        <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource SettingAccentBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -1809,8 +1800,8 @@
     <Style x:Key="SettingTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -1826,7 +1817,7 @@
         <Setter Property="Margin" Value="0,0,8,0"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource SettingAccentBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -1918,7 +1909,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="{StaticResource SettingAccentBrush}"/>
+                            <Setter TargetName="MainBorder" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
