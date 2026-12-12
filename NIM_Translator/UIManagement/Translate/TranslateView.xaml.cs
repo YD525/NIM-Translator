@@ -91,16 +91,15 @@ namespace NIM.UIManagement
                 TransListView.Clear();
 
                 Mod.Win = this;
-
-                TransListView.LineSelectedEvent += new YDListView.LineSelected((Key) =>
+                TransListView.LineSelectedEvent = null;
+                TransListView.LineSelectedEvent += (Key) =>
                 {
-                    this.Dispatcher.Invoke(new Action(() =>
+                    this.Dispatcher.BeginInvoke(new Action(() =>
                     {
                         SetSelectFromAndToText(Key);
-                        //Auto Show View
-                        MultiWindowController.AttachMod(Key, _Parent, Mod);
-                    }));
-                });
+                        MultiWindowController.TrackSelection(Key, _Parent, Mod);
+                    }), DispatcherPriority.Background);
+                };
 
                 Mod.SetListView(TransListView);
 
@@ -471,11 +470,11 @@ namespace NIM.UIManagement
                         FromStr.Text = TransListView.RealLines[TransListView.SelectLineID].Source;
                         ToStr.Text = TransListView.RealLines[TransListView.SelectLineID].Translated;
 
-                        UIHelper.ShowButton(ApplyOTButton, true);
+                        UIHelper.ShowButton(ApplyBtn, true);
 
                         if (FromStr.Text.Length > 0)
                         {
-                            UIHelper.ShowButton(CancelOTButton, true);
+                            UIHelper.ShowButton(CancelBtn, true);
                         }
 
                         if (NIMApp.SelfSetting.AutoSpeak)
@@ -1611,8 +1610,8 @@ namespace NIM.UIManagement
         {
             EmptyFromAndToText();
 
-            UIHelper.ShowButton(CancelOTButton, false);
-            UIHelper.ShowButton(ApplyOTButton, false);
+            UIHelper.ShowButton(CancelBtn, false);
+            UIHelper.ShowButton(ApplyBtn, false);
 
             ShowClearToStrButton(false);
         }
@@ -1656,7 +1655,7 @@ namespace NIM.UIManagement
                         //DeFine.ExtendWin.SetOriginal(GetGrid.SourceText, DeFine.WorkingWin.GlobalEspReader.StringsReader.QueryData(GetGrid.Key));
                     }
 
-                    UIHelper.ShowButton(ApplyOTButton, false);
+                    UIHelper.ShowButton(ApplyBtn, false);
                 }
             }
         }
@@ -1668,7 +1667,7 @@ namespace NIM.UIManagement
             CurrentHistory?.RefreshData();
         }
 
-        private void TranslateOTButton_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private void Translate_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (!NIM_Engine.CheckAvailableNodes())
             {
@@ -1695,7 +1694,7 @@ namespace NIM.UIManagement
             {
                 if (TransListView != null)
                 {
-                    if (P_Convert.ObjToStr(TranslateOTButtonFont.Content).Equals("Translate"))
+                    if (P_Convert.ObjToStr(TranslateBtnFont.Content).Equals("Translate"))
                     {
                         FakeGrid QueryGrid = TransListView.KeyToFakeGrid(LastSetKey);
 
@@ -1731,7 +1730,7 @@ namespace NIM.UIManagement
 
                                     this.Dispatcher.Invoke(new Action(() =>
                                     {
-                                        TranslateOTButtonFont.Content = "Translating..." + "(Click to cancel)";
+                                        TranslateBtnFont.Content = "Translating..." + "(Click to cancel)";
                                         ThreadInFo.Visibility = Visibility.Visible;
                                     }));
 
@@ -1748,7 +1747,7 @@ namespace NIM.UIManagement
 
                                     this.Dispatcher.Invoke(new Action(() =>
                                     {
-                                        TranslateOTButtonFont.Content = "Translating...";
+                                        TranslateBtnFont.Content = "Translating...";
 
                                         if (Mod.TranslationStatus == StateControl.Null ||
                                             Mod.TranslationStatus == StateControl.Cancel)
@@ -1768,7 +1767,7 @@ namespace NIM.UIManagement
 
                                     this.Dispatcher.Invoke(() =>
                                     {
-                                        TranslateOTButtonFont.Content = "Translate";
+                                        TranslateBtnFont.Content = "Translate";
 
                                         ThreadInFo.Visibility = Visibility.Collapsed;
                                     });
@@ -1791,7 +1790,7 @@ namespace NIM.UIManagement
 
                         InteractiveView.CloseAll();
 
-                        TranslateOTButtonFont.Content = "Translate";
+                        TranslateBtnFont.Content = "Translate";
 
                         SingleTrans = false;
                         ThreadInFo.Visibility = Visibility.Collapsed;
@@ -1934,14 +1933,14 @@ namespace NIM.UIManagement
             if (ToStr.Text.Length > 0)
             {
                 ShowClearToStrButton(true);
-                UIHelper.ShowButton(ApplyOTButton, true);
+                UIHelper.ShowButton(ApplyBtn, true);
             }
             else
             {
                 ShowClearToStrButton(false);
             }
 
-            UIHelper.ShowButton(ApplyOTButton, true);
+            UIHelper.ShowButton(ApplyBtn, true);
         }
 
         private void ShowDataBaseR_PreviewMouseDown(object sender, MouseButtonEventArgs e)

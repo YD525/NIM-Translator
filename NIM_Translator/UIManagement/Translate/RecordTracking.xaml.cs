@@ -26,10 +26,25 @@ namespace NIM
         }
     }
 
+    public class TrackingCard
+    {
+        public string Text { get; }
+        public string Emotion { get; set; }
+        public bool IsTitle { get; set; }   
+        public string Label { get; set; }
+        public string Info { get; set; }
+        public bool IsCurrent { get; set; }
+        public TrackingItem Track { get; set; }
+
+        public TrackingCard(string Text)
+        {
+            this.Text = Text ?? "";
+        }
+    }
+
     public partial class RecordTracking : Window
     {
         private static readonly SolidColorBrush CardBackgroundBrush;
-        private static readonly SolidColorBrush NameTextBrush;
         private static readonly SolidColorBrush GrayTextBrush;
         private static readonly SolidColorBrush HighlightTextBrush;
 
@@ -41,9 +56,6 @@ namespace NIM
         {
             CardBackgroundBrush = UIHelper.GetBrush(UI_Brush.ControlBackgroundColor);
             CardBackgroundBrush.Freeze();
-
-            NameTextBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
-            NameTextBrush.Freeze();
 
             GrayTextBrush = UIHelper.GetBrush(UI_Brush.DescriptionColor);
             GrayTextBrush.Freeze();
@@ -63,6 +75,10 @@ namespace NIM
         public RecordTracking(ModFile Mod, Window Owner)
         {
             InitializeComponent();
+
+            Resources["CardBrush"] = CardBackgroundBrush;
+            Resources["AccentBrush"] = HighlightTextBrush;
+            Resources["GrayBrush"] = GrayTextBrush;
 
             _Owner = Owner;
             this.ModRef = Mod;
@@ -96,7 +112,7 @@ namespace NIM
         {
             NpcRow.BeginAnimation(RowDefinition.HeightProperty, null);
             NpcChevronRotate.BeginAnimation(RotateTransform.AngleProperty, null);
-            bool hasNpc = NpcListPanel.Children.Count > 0;
+            bool hasNpc = NpcList.Items.Count > 0;
             bool NpcOpen = hasNpc && !_NpcUserCollapsed;
             NpcRow.Height = new GridLength(NpcOpen ? 1 : 0, GridUnitType.Star);
             NpcChevronRotate.Angle = NpcOpen ? 0 : 180;
@@ -104,7 +120,7 @@ namespace NIM
 
             RelatedTextRow.BeginAnimation(RowDefinition.HeightProperty, null);
             RelatedTextChevronRotate.BeginAnimation(RotateTransform.AngleProperty, null);
-            bool hasRelated = RelatedTextListPanel.Children.Count > 0;
+            bool hasRelated = RelatedTextList.Items.Count > 0;
             bool RelatedOpen = hasRelated && !_RelatedTextUserCollapsed;
             RelatedTextRow.Height = new GridLength(RelatedOpen ? 1 : 0, GridUnitType.Star);
             RelatedTextChevronRotate.Angle = RelatedOpen ? 0 : 180;
@@ -112,7 +128,7 @@ namespace NIM
 
             DialogueRow.BeginAnimation(RowDefinition.HeightProperty, null);
             DialogueChevronRotate.BeginAnimation(RotateTransform.AngleProperty, null);
-            bool hasDialogue = DialogueListPanel.Children.Count > 0;
+            bool hasDialogue = DialogueList.Items.Count > 0;
             bool DialogueOpen = hasDialogue && !_DialogueUserCollapsed;
             DialogueRow.Height = new GridLength(DialogueOpen ? 1 : 0, GridUnitType.Star);
             DialogueChevronRotate.Angle = DialogueOpen ? 0 : 180;
@@ -154,8 +170,6 @@ namespace NIM
             this.Top = _Owner.Top;
             this.Height = _Owner.ActualHeight;
         }
-
-        //Section collapse / expand
 
         private void NpcHeader_PreviewMouseDown(object Sender, MouseButtonEventArgs E)
         {
@@ -229,346 +243,177 @@ namespace NIM
             ChevronRotate.BeginAnimation(RotateTransform.AngleProperty, RotateAnimation);
         }
 
+        public void ClearNpc() => NpcList.ItemsSource = null;
+
+        public void ClearRelatedText() => RelatedTextList.ItemsSource = null;
+
+        public void ClearDialogue() => DialogueList.ItemsSource = null;
+
+        public void ClearRecords()
+        {
+            ClearNpc();
+            ClearRelatedText();
+            ClearDialogue();
+        }
+
         public void LoadNpcRecord(RecordItem Record, string NpcName, string Gender)
         {
-            NpcListPanel.Children.Clear();
+            var Cards = new List<TrackingCard>();
 
-            bool HasData = Record != null;
-
-            if (HasData)
+            if (Record != null)
             {
-                NpcListPanel.Children.Add(BuildNpcCard(Record, NpcName, Gender));
+                ModFile Mod = ModRef;
+                string Text = ResolveText(Mod, Record, false);
+                Cards.Add(new TrackingCard(Text)
+                {
+                    Label = NpcName,
+                    Info = "  (" + Gender + ")"
+                });
             }
+
+            NpcList.ItemsSource = Cards;
         }
 
         public void LoadRelatedTextRecords(string CurrentKey, List<RecordItem> Records, CancellationToken Token)
         {
-            RelatedTextListPanel.Children.Clear();
+            var Cards = new List<TrackingCard>();
 
-            int Count = Records != null ? Records.Count : 0;
-            bool HasData = Count > 0;
-
-            Border CurrentCard = null;
-
-            if (HasData)
+            if (Records != null)
             {
-                for (int i = 0; i < Records.Count; i++)
+                foreach (var GetRecord in Records)
                 {
-                    var Card = BuildRelatedTextCard(CurrentKey, Records[i]);
-                    RelatedTextListPanel.Children.Add(Card);
-
-                    if (Records[i].UniqueKey == CurrentKey)
-                        CurrentCard = Card;
+                    if (Token.IsCancellationRequested) break;
+                    Cards.Add(BuildRelatedTextCard(CurrentKey, GetRecord));
                 }
             }
 
-            if (CurrentCard != null)
-                ScrollToCurrentCardDeferred(RelatedTextScrollViewer, CurrentCard, Token);
+            ShowCards(RelatedTextList, Cards, Token);
         }
 
         public void LoadBookRecords(string CurrentKey, ModFile ModRef, List<RecordItem> Records, CancellationToken Token)
         {
             AutoLabName.Content = "Related Book Entries";
 
-            DialogueListPanel.Children.Clear();
+            var Cards = new List<TrackingCard>();
 
-            int Count = Records != null ? Records.Count : 0;
-            bool HasData = Count > 0;
-
-            Border CurrentCard = null;
-
-            if (HasData)
+            if (Records != null)
             {
                 foreach (var GetRecord in Records)
                 {
-                    var Card = BuildRelatedTextCard(CurrentKey, GetRecord, "Linked");
-                    DialogueListPanel.Children.Add(Card);
-
-                    if (GetRecord.UniqueKey == CurrentKey)
-                        CurrentCard = Card;
+                    if (Token.IsCancellationRequested) break;
+                    Cards.Add(BuildRelatedTextCard(CurrentKey, GetRecord, "Linked"));
                 }
             }
 
-            if (CurrentCard != null)
-                ScrollToCurrentCardDeferred(DialogueScrollViewer, CurrentCard, Token);
+            ShowCards(DialogueList, Cards, Token);
         }
 
         public void LoadDialogueRecords(string CurrentKey, ModFile ModRef, List<ManagedDialNode> Records, CancellationToken Token)
         {
             AutoLabName.Content = "Related Dialogue Scenes";
 
-            DialogueListPanel.Children.Clear();
+            var Cards = new List<TrackingCard>();
 
-            int Count = Records != null ? Records.Count : 0;
-            bool HasData = Count > 0;
-
-            Border CurrentCard = null;
-
-            if (HasData)
+            if (Records != null)
             {
-                for (int i = 0; i < Records.Count; i++)
+                foreach (var GetNode in Records)
                 {
-                    var GetLine = BuildDialogueCard(CurrentKey, ModRef, Records[i]);
-                    if (GetLine != null)
+                    if (Token.IsCancellationRequested) break;
+                    var Card = BuildDialogueCard(CurrentKey, ModRef, GetNode);
+                    if (Card != null)
                     {
-                        DialogueListPanel.Children.Add(GetLine);
-
-                        if (((TrackingItem)GetLine.Tag).Key == CurrentKey)
-                            CurrentCard = GetLine;
+                        Cards.Add(Card);
                     }
                 }
             }
 
-            if (CurrentCard != null)
-                ScrollToCurrentCardDeferred(DialogueScrollViewer, CurrentCard, Token);
+            ShowCards(DialogueList, Cards, Token);
         }
 
-        //Card builders
-
-        private Border BuildNpcCard(RecordItem Item, string NpcName, string Gender)
+        private static string ResolveText(ModFile Mod, RecordItem Item, bool PreferTranslated)
         {
-            string Source = "";
+            var GetFakeGrid = Mod?.ListView?.KeyToFakeGrid(Item.UniqueKey);
 
-            var GetFakeGrid = ModRef?.ListView?.KeyToFakeGrid(Item.UniqueKey);
+            if (GetFakeGrid == null) return Item.String;
 
-            if (GetFakeGrid == null)
+            bool IsCloud = false;
+            GetFakeGrid.SyncData(Mod, ref IsCloud);
+
+            if (PreferTranslated && GetFakeGrid.Translated.Length > 0)
             {
-                GetFakeGrid = new FakeGrid(0, Item.ParentSig, Item.UniqueKey, Item.String, "", 0);
-                Source = Item.String;
-            }
-            else
-            {
-                bool IsCloud = false;
-                GetFakeGrid.SyncData(ModRef, ref IsCloud);
-
-                Source = GetFakeGrid.GetSource();
+                return GetFakeGrid.Translated;
             }
 
-            Border CardBorder = new Border();
-            CardBorder.Background = CardBackgroundBrush;  
-            CardBorder.CornerRadius = new CornerRadius(6);
-            CardBorder.Margin = new Thickness(0, 0, 0, 6);
-            CardBorder.Padding = new Thickness(8, 6, 8, 6);
-
-            StackPanel ContentPanel = new StackPanel();
-            ContentPanel.Orientation = Orientation.Vertical;
-
-            TextBlock TextLine = new TextBlock();
-            TextLine.Text = Source;
-            TextLine.Foreground = Brushes.White;
-            TextLine.FontSize = 13;
-            TextLine.TextWrapping = TextWrapping.Wrap;
-            ContentPanel.Children.Add(TextLine);
-
-            StackPanel InfoLine = new StackPanel();
-            InfoLine.Orientation = Orientation.Horizontal;
-            InfoLine.Margin = new Thickness(0, 4, 0, 0);
-
-            TextBlock NameText = new TextBlock();
-            NameText.Text = NpcName;
-            NameText.Foreground = NameTextBrush;  
-            NameText.FontSize = 12;
-            NameText.FontWeight = FontWeights.DemiBold;
-            InfoLine.Children.Add(NameText);
-
-            TextBlock GenderText = new TextBlock();
-            GenderText.Text = "  (" + Gender + ")";
-            GenderText.Foreground = GrayTextBrush; 
-            GenderText.FontSize = 12;
-            InfoLine.Children.Add(GenderText);
-
-            ContentPanel.Children.Add(InfoLine);
-            CardBorder.Child = ContentPanel;
-
-            return CardBorder;
+            return GetFakeGrid.GetSource();
         }
 
-        private Border BuildRelatedTextCard(string CurrentKey, RecordItem Item,string Tag = "Matched")
+        private TrackingCard BuildRelatedTextCard(string CurrentKey, RecordItem Item, string Tag = "Matched")
         {
-            string Source = "";
+            ModFile Mod = ModRef;
 
-            var GetFakeGrid = ModRef?.ListView?.KeyToFakeGrid(Item.UniqueKey);
+            string Text = ResolveText(Mod, Item, true);
 
-            if (GetFakeGrid == null)
+            return new TrackingCard(Text)
             {
-                GetFakeGrid = new FakeGrid(0, Item.ParentSig, Item.UniqueKey, Item.String, "", 0);
-                Source = Item.String;
-            }
-            else
-            {
-                bool IsCloud = false;
-                GetFakeGrid.SyncData(ModRef, ref IsCloud);
-
-                Source = GetFakeGrid.GetSource();
-            }
-
-            Border CardBorder = new Border();
-            CardBorder.Background = CardBackgroundBrush;  
-            CardBorder.CornerRadius = new CornerRadius(6);
-            CardBorder.Margin = new Thickness(0, 0, 0, 6);
-            CardBorder.Padding = new Thickness(8, 6, 8, 6);
-            CardBorder.Tag = new TrackingItem(ModRef, Item.UniqueKey);
-            CardBorder.PreviewMouseDown += AnyCard_PreviewMouseDown;
-
-            StackPanel ContentPanel = new StackPanel();
-            ContentPanel.Orientation = Orientation.Vertical;
-
-            TextBox TextLine = new TextBox();
-            TextLine.Background = null;
-            TextLine.BorderBrush = null;
-            TextLine.BorderThickness = new Thickness(0);
-            TextLine.IsReadOnly = true;
-            TextLine.Foreground = Brushes.White;
-            TextLine.FontSize = 13;
-            TextLine.TextWrapping = TextWrapping.Wrap;
-            TextLine.Cursor = Cursors.Hand;
-
-            if (CurrentKey == Item.UniqueKey)
-            {
-                TextLine.Foreground = HighlightTextBrush; 
-            }
-
-            if (GetFakeGrid.Translated.Length == 0)
-            {
-                TextLine.Text = Source;
-            }
-            else
-            {
-                TextLine.Text = GetFakeGrid.Translated;
-            }
-
-            ContentPanel.Children.Add(TextLine);
-
-            StackPanel InfoLine = new StackPanel();
-            InfoLine.Orientation = Orientation.Horizontal;
-            InfoLine.Margin = new Thickness(0, 4, 0, 0);
-
-            TextBlock InFoText = new TextBlock();
-            InFoText.Text = Tag;
-            InFoText.Foreground = HighlightTextBrush;  
-            InFoText.FontSize = 12;
-            InFoText.FontWeight = FontWeights.DemiBold;
-            InfoLine.Children.Add(InFoText);
-
-            TextBlock ResponseIdText = new TextBlock();
-            ResponseIdText.Text = "  #" + Item.ParentSig + " " + Item.ChildSig + " #" + Item.UniqueKey;
-            ResponseIdText.Foreground = GrayTextBrush;  
-            ResponseIdText.FontSize = 12;
-            InfoLine.Children.Add(ResponseIdText);
-
-            ContentPanel.Children.Add(InfoLine);
-            CardBorder.Child = ContentPanel;
-
-            return CardBorder;
+                Label = Tag,
+                Info = "  #" + Item.ParentSig + " " + Item.ChildSig + " #" + Item.UniqueKey,
+                IsCurrent = CurrentKey == Item.UniqueKey,
+                Track = new TrackingItem(Mod, Item.UniqueKey)
+            };
         }
 
-        private Border BuildDialogueCard(string CurrentKey, ModFile ModRef, ManagedDialNode Item)
+        private TrackingCard BuildDialogueCard(string CurrentKey, ModFile Mod, ManagedDialNode Item)
         {
             if (Item.RecordOffset == -1) return null;
-            var GetRecord = ModRef.EspReader.GetRecordItemByOffsets(false, Item.RecordOffset, Item.SubOffset);
-            if (GetRecord != null)
+
+            var GetRecord = Mod.EspReader.GetRecordItemByOffsets(false, Item.RecordOffset, Item.SubOffset);
+            if (GetRecord == null) return null;
+
+            string Emotion = "";
+            bool IsTitle = false;
+
+            if (Item.EmotionType != 999)
             {
-                string Source = "";
-
-                var GetFakeGrid = ModRef?.ListView?.KeyToFakeGrid(GetRecord.UniqueKey);
-
-                if (GetFakeGrid == null)
-                {
-                    GetFakeGrid = new FakeGrid(0, GetRecord.ParentSig, GetRecord.UniqueKey, GetRecord.String, "", 0);
-                    Source = GetRecord.String;
-                }
-                else
-                {
-                    bool IsCloud = false;
-                    GetFakeGrid.SyncData(ModRef, ref IsCloud);
-
-                    Source = GetFakeGrid.GetSource();
-                }
-
-                Border CardBorder = new Border();
-                CardBorder.Background = CardBackgroundBrush;  
-                CardBorder.CornerRadius = new CornerRadius(6);
-                CardBorder.Margin = new Thickness(0, 0, 0, 6);
-                CardBorder.Padding = new Thickness(8, 6, 8, 6);
-                CardBorder.Tag = new TrackingItem(ModRef, GetRecord.UniqueKey);
-                CardBorder.PreviewMouseDown += AnyCard_PreviewMouseDown;
-                CardBorder.Cursor = Cursors.Hand;
-
-                StackPanel ContentPanel = new StackPanel();
-                ContentPanel.Orientation = Orientation.Vertical;
-
-                TextBox TextLine = new TextBox();
-                TextLine.Background = null;
-                TextLine.BorderBrush = null;
-                TextLine.BorderThickness = new Thickness(0);
-                TextLine.IsReadOnly = true;
-                TextLine.Foreground = Brushes.White;
-                TextLine.FontSize = 13;
-                TextLine.TextWrapping = TextWrapping.Wrap;
-                TextLine.Cursor = Cursors.Hand;
-
-                if (CurrentKey == GetRecord.UniqueKey)
-                {
-                    TextLine.Foreground = HighlightTextBrush;  
-                }
-
-                string Emotion = "";
-
-                if (Item.EmotionType != 999)
-                {
-                    Emotion = EmotionTypeHelper.FromRaw(Item.EmotionType).ToString();
-                }
-                else
-                {
-                    if (Item.SubOffset == 0)
-                    {
-                        Emotion = "Tittle";
-                    }
-                }
-
-
-                if (GetFakeGrid.Translated.Length == 0)
-                {
-                    TextLine.Text = Emotion + " > " + Source;
-                }
-                else
-                {
-                    TextLine.Text = Emotion + " > " + GetFakeGrid.Translated;
-                }
-
-                ContentPanel.Children.Add(TextLine);
-
-                StackPanel InfoLine = new StackPanel();
-                InfoLine.Orientation = Orientation.Horizontal;
-                InfoLine.Margin = new Thickness(0, 4, 0, 0);
-
-                TextBlock InFoText = new TextBlock();
-                InFoText.Text = "Linked";
-                InFoText.Foreground = HighlightTextBrush;
-                InFoText.FontSize = 12;
-                InFoText.FontWeight = FontWeights.DemiBold;
-                InfoLine.Children.Add(InFoText);
-
-                TextBlock ResponseIdText = new TextBlock();
-                ResponseIdText.Text = "  #" + GetRecord.ParentSig + " " + GetRecord.ChildSig + " #" + GetRecord.UniqueKey; ;
-                ResponseIdText.Foreground = GrayTextBrush;  
-                ResponseIdText.FontSize = 12;
-                InfoLine.Children.Add(ResponseIdText);
-
-                ContentPanel.Children.Add(InfoLine);
-                CardBorder.Child = ContentPanel;
-
-                return CardBorder;
+                Emotion = EmotionTypeHelper.FromRaw(Item.EmotionType).ToString();
+            }
+            else
+            if (Item.SubOffset == 0)
+            {
+                Emotion = "Tittle";
+                IsTitle = true;   
             }
 
-            return null;
+            string Text = ResolveText(Mod, GetRecord, true);
+
+            return new TrackingCard(Text)
+            {
+                Emotion = Emotion,
+                IsTitle = IsTitle,   
+                Label = "Linked",
+                Info = "  #" + GetRecord.ParentSig + " " + GetRecord.ChildSig + " #" + GetRecord.UniqueKey,
+                IsCurrent = CurrentKey == GetRecord.UniqueKey,
+                Track = new TrackingItem(Mod, GetRecord.UniqueKey)
+            };
+        }
+
+        private void ShowCards(ListBox List, List<TrackingCard> Cards, CancellationToken Token)
+        {
+            List.ItemsSource = Cards;
+
+            var Current = Cards.Find(Card => Card.IsCurrent);
+
+            if (Current != null)
+            {
+                ScrollToCurrentCardDeferred(List, Current, Token);
+            }
         }
 
         private void AnyCard_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (sender is Border)
+            if ((sender as FrameworkElement)?.DataContext is TrackingCard Card && Card.Track != null)
             {
-                TrackingItem GetTrack = (TrackingItem)((sender as Border).Tag);
+                TrackingItem GetTrack = Card.Track;
+
                 if (!GetTrack.ModRef.ListView.Goto(GetTrack.Key))
                 {
                     GetTrack.ModRef?.Win.SelectSig("ALL", new Action(() =>
@@ -610,9 +455,21 @@ namespace NIM
             }
         }
 
-        private void ScrollToCurrentCardDeferred(ScrollViewer Sv, Border Card, CancellationToken Token)
+        private static ScrollViewer FindScrollViewer(DependencyObject Root)
         {
-            if (Sv == null || Card == null) return;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(Root); i++)
+            {
+                var Child = VisualTreeHelper.GetChild(Root, i);
+                var Found = Child as ScrollViewer ?? FindScrollViewer(Child);
+                if (Found != null) return Found;
+            }
+
+            return null;
+        }
+
+        private void ScrollToCurrentCardDeferred(ListBox List, TrackingCard Card, CancellationToken Token)
+        {
+            if (List == null || Card == null) return;
             if (Token.IsCancellationRequested) return;
             if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
 
@@ -621,8 +478,12 @@ namespace NIM
                 if (Token.IsCancellationRequested) return;
                 try
                 {
-                    Sv.UpdateLayout();
-                    ScrollIntoViewCentered(Sv, Card);
+                    List.UpdateLayout();
+                    List.ScrollIntoView(Card);
+                    List.UpdateLayout();
+
+                    var Container = List.ItemContainerGenerator.ContainerFromItem(Card) as FrameworkElement;
+                    ScrollIntoViewCentered(FindScrollViewer(List), Container);
                 }
                 catch
                 {
@@ -751,4 +612,3 @@ namespace NIM
         }
     }
 }
-

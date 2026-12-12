@@ -10,6 +10,120 @@
         ShowInTaskbar="False"
         WindowStartupLocation="Manual" Closed="Window_Closed" ResizeMode="NoResize">
 
+    <Window.Resources>
+
+        <Style x:Key="CardList" TargetType="ListBox">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer Style="{DynamicResource for_scrollviewer}" CanContentScroll="True" Focusable="False"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        
+        <DataTemplate x:Key="NpcCardTemplate">
+            <Border Background="{DynamicResource BorderBrush}" CornerRadius="6" Margin="0,0,0,6" Padding="8,6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Text}" Foreground="{DynamicResource ForegroundBrush}" FontSize="13" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="DemiBold"/>
+                        <TextBlock Text="{Binding Info}" Foreground="{DynamicResource GrayBrush}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+       
+        <DataTemplate x:Key="TextCardTemplate">
+            <Border Background="{DynamicResource BorderBrush}" CornerRadius="6" Margin="0,0,0,6" Padding="8,6"
+                    Cursor="Hand" PreviewMouseDown="AnyCard_PreviewMouseDown">
+                <StackPanel>
+                    <TextBox Name="TextLine" Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                             Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0"
+                             Foreground="{DynamicResource ForegroundBrush}" FontSize="13" Cursor="Hand"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="DemiBold"/>
+                        <TextBlock Text="{Binding Info}" Foreground="{DynamicResource GrayBrush}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="TextLine" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+      
+        <DataTemplate x:Key="DialogueCardTemplate">
+            <Border Background="{DynamicResource BorderBrush}" CornerRadius="6" Margin="0,0,0,6" Padding="8,6"
+                    Cursor="Hand" PreviewMouseDown="AnyCard_PreviewMouseDown">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        
+                        <Border Name="EmotionBadge"
+                                Background="{DynamicResource EditorSelectionBrush}"
+                                CornerRadius="3" Padding="5,1" Margin="0,0,6,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Name="EmotionText" Text="{Binding Emotion}"
+                                       Foreground="{DynamicResource ActiveForegroundBrush}" FontSize="11" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBox Name="TextLine" Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                             Background="{x:Null}" BorderBrush="{x:Null}" BorderThickness="0"
+                             Foreground="{DynamicResource ForegroundBrush}" FontSize="13" Cursor="Hand"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="DemiBold"/>
+                        <TextBlock Text="{Binding Info}" Foreground="{DynamicResource GrayBrush}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="TextLine" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Emotion}" Value="">
+                    <Setter TargetName="EmotionBadge" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Emotion}" Value="{x:Null}">
+                    <Setter TargetName="EmotionBadge" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                
+                <DataTrigger Binding="{Binding IsTitle}" Value="True">
+                    <Setter TargetName="EmotionBadge" Property="Background" Value="{DynamicResource DescriptionBrush}"/>
+                    <Setter TargetName="EmotionBadge" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                    <Setter TargetName="EmotionBadge" Property="BorderThickness" Value="1"/>
+                    <Setter TargetName="EmotionText" Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
     <Border Background="Transparent" CornerRadius="9">
         <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="9">
             <Grid Margin="10">
@@ -22,7 +136,7 @@
                     <RowDefinition Name="DialogueRow" Height="1*"/>
                 </Grid.RowDefinitions>
 
-                <!--NPC-->
+                <!-- NPC -->
                 <Border Grid.Row="0" Background="Transparent" Cursor="Hand" Margin="0 0 0 6" PreviewMouseDown="NpcHeader_PreviewMouseDown">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -32,8 +146,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Grid.Column="1" Content="Related NPCs" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="4" Height="14" Opacity="0.8" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Grid.Column="1" Content="Related NPCs" Opacity="0.8" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="NpcChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -48,12 +162,10 @@
                     </Grid>
                 </Border>
                 <Border Grid.Row="1" Name="NpcContentHost" ClipToBounds="True" Margin="0 0 0 10">
-                    <ScrollViewer Name="NpcScrollViewer" Style="{DynamicResource for_scrollviewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Name="NpcListPanel" Orientation="Vertical"/>
-                    </ScrollViewer>
+                    <ListBox Name="NpcList" Style="{StaticResource CardList}" ItemTemplate="{StaticResource NpcCardTemplate}"/>
                 </Border>
 
-                <!--Related Text-->
+                <!-- Related Text -->
                 <Border Grid.Row="2" Background="Transparent" Cursor="Hand" Margin="0 0 0 6" PreviewMouseDown="RelatedTextHeader_PreviewMouseDown">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -63,8 +175,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Grid.Column="1" Content="Related Text Entries" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Opacity="0.8" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Grid.Column="1" Opacity="0.8" Content="Related Text Entries" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="RelatedTextChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -79,12 +191,10 @@
                     </Grid>
                 </Border>
                 <Border Grid.Row="3" Name="RelatedTextContentHost" ClipToBounds="True" Margin="0 0 0 10">
-                    <ScrollViewer Name="RelatedTextScrollViewer" Style="{DynamicResource for_scrollviewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Name="RelatedTextListPanel" Orientation="Vertical"/>
-                    </ScrollViewer>
+                    <ListBox Name="RelatedTextList" Style="{StaticResource CardList}" ItemTemplate="{StaticResource TextCardTemplate}"/>
                 </Border>
 
-                <!--Dialogue Scene-->
+                <!-- Dialogue Scene -->
                 <Border Grid.Row="4" Background="Transparent" Cursor="Hand" Margin="0 0 0 6" PreviewMouseDown="DialogueHeader_PreviewMouseDown">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -94,8 +204,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
-                        <Label Name="AutoLabName" Grid.Column="1" Content="Related Dialogue Scenes" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Opacity="0.8" Width="4" Height="14" Background="{DynamicResource ForegroundBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Label Name="AutoLabName" Opacity="0.8" Grid.Column="1" Content="Related Dialogue Scenes" Foreground="{DynamicResource ForegroundBrush}" FontWeight="Bold" FontSize="13" Margin="6 0 0 0" VerticalAlignment="Center"/>
 
                         <Path Grid.Column="3" Name="DialogueChevron" Width="12" Height="7" Stretch="Uniform" Margin="0 0 4 0"
                               VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -110,9 +220,7 @@
                     </Grid>
                 </Border>
                 <Border Grid.Row="5" Name="DialogueContentHost" ClipToBounds="True" Margin="0 0 0 10">
-                    <ScrollViewer Name="DialogueScrollViewer" Style="{DynamicResource for_scrollviewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Name="DialogueListPanel" Orientation="Vertical"/>
-                    </ScrollViewer>
+                    <ListBox Name="DialogueList" Style="{StaticResource CardList}" ItemTemplate="{StaticResource DialogueCardTemplate}"/>
                 </Border>
 
             </Grid>

@@ -2,27 +2,96 @@
 <SyntaxDefinition name="SkyrimBook" extensions=".slua;.lua"
                   xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
 
-	<Color name="Tag"     foreground="#FFF7F1BA" />
-	<Color name="XMLTag"  foreground="#FFF7F1BA" />
-	<Color name="StringDouble" foreground="#FFF7F1BA" />
-	
-	<Color name="StringSingle" foreground="#CE9178" />
+	<!-- Primary #4FC3F7: square-bracket text [ ... ] -->
+	<Color name="Tag"          foreground="#FF4FC3F7" />
 
-	<RuleSet>
+	<!-- Page break marker -->
+	<Color name="PageBreak"    foreground="#FF0B1A22" background="#FF4FC3F7" fontWeight="bold" />
 
-		<Span color="Tag" multiline="false">
-			<Begin>\[</Begin>
-			<End>\]</End>
+	<!-- HTML-style tags: <font> <p> <br> -->
+	<Color name="XMLTag"       foreground="#FF4FC3F7" />
+
+	<!-- Attribute names inside tags -->
+	<Color name="Attribute"    foreground="#FF9CDCFE" />
+
+	<!-- Attribute values inside tags -->
+	<Color name="StringSingle" foreground="#FFB3E5FC" />
+
+	<!-- Quoted dialogue -->
+	<Color name="StringDouble" foreground="#FF81D4FA" />
+
+	<!-- Game variables: <Alias=..> <Global=..> -->
+	<Color name="Variable"     foreground="#FF4DD0E1" fontWeight="bold" />
+
+	<!-- Numeric tokens: <mag> <dur> <15> -->
+	<Color name="Value"        foreground="#FFFFD54F" fontWeight="bold" />
+
+	<!-- Format placeholders: %s {0} -->
+	<Color name="Placeholder"  foreground="#FFFFB74D" />
+
+	<!-- MCM keys: $MCM_Key -->
+	<Color name="Key"          foreground="#FFB39DDB" />
+
+	<!-- Escape sequences: \n \t -->
+	<Color name="Escape"       foreground="#FF7E9CAD" />
+
+	<!-- Plain numbers -->
+	<Color name="Number"       foreground="#FFA7E3FF" />
+
+	<!-- Main rule set -->
+	<RuleSet ignoreCase="true">
+		<Span color="StringDouble" ruleSet="Common" multiline="false">
+			<Begin>"(?=[^"\r\n]*")</Begin>
+			<End>"</End>
 		</Span>
+		<Span color="StringDouble" ruleSet="Common" multiline="false">
+			<Begin>“(?=[^”\r\n]*”)</Begin>
+			<End>”</End>
+		</Span>
+		<Import ruleSet="Common" />
+	</RuleSet>
 
-		<Span color="XMLTag" multiline="false">
-			<Begin>&lt;</Begin>
+	<!-- Shared rules, used both inside and outside quotes -->
+	<RuleSet name="Common" ignoreCase="true">
+		<!-- Game variables: must not be changed when translating -->
+		<Rule color="Variable">
+			&lt;(Alias(\.\w+)?|Global|BaseName|Token(\.\w+)?)\s*=[^&lt;&gt;\r\n]*&gt;
+		</Rule>
+
+		<!-- Numeric tokens -->
+		<Rule color="Value">
+			&lt;(mag|dur|area|bur|relationship|[+\-]?\d+(\.\d+)?%?)&gt;
+		</Rule>
+
+		<!-- HTML-style tags; attributes and values are colored separately -->
+		<Span color="XMLTag" ruleSet="InTag" multiline="false">
+			<Begin>&lt;(?=[/!]?[A-Za-z][^&lt;&gt;\r\n]*&gt;)</Begin>
 			<End>&gt;</End>
 		</Span>
 
-		<Span color="StringDouble" multiline="false">
+		<Rule color="PageBreak">\[pagebreak\]</Rule>
+		<Rule color="Tag">\[[^\[\]\r\n]*\]</Rule>
+
+		<Rule color="Placeholder">
+			%(\d+\$)?[\-+0#]*\d*(\.\d+)?[sdifx](?![A-Za-z]) | \{\w*\}
+		</Rule>
+
+		<Rule color="Key">\$[A-Za-z_]\w*</Rule>
+
+		<Rule color="Escape">\\[nrt]</Rule>
+
+		<Rule color="Number">(?&lt;![A-Za-z_])\d+(\.\d+)?%?</Rule>
+	</RuleSet>
+
+	<RuleSet name="InTag" ignoreCase="true">
+		<Span color="StringSingle" multiline="false">
+			<Begin>'</Begin>
+			<End>'</End>
+		</Span>
+		<Span color="StringSingle" multiline="false">
 			<Begin>"</Begin>
 			<End>"</End>
 		</Span>
+		<Rule color="Attribute">[A-Za-z_][\w\-]*(?=\s*=)</Rule>
 	</RuleSet>
 </SyntaxDefinition>

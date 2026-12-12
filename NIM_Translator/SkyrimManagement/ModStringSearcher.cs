@@ -32,7 +32,7 @@ namespace NIM.SkyrimManagement
         {
         }
 
-        public SkyrimEntry(DateTime CreateTime,SkyrimMod Mod)
+        public SkyrimEntry(DateTime CreateTime, SkyrimMod Mod)
         {
             this.Name = Mod.ModName;
             this.Path = Mod.ModPath;
@@ -42,7 +42,7 @@ namespace NIM.SkyrimManagement
             this.Mod = Mod;
         }
 
-        public SkyrimEntry(DateTime CreateTime,string Path)
+        public SkyrimEntry(DateTime CreateTime, string Path)
         {
             this.Name = System.IO.Path.GetFileName(Path);
             this.Path = Path;
@@ -57,13 +57,13 @@ namespace NIM.SkyrimManagement
         public string ModPath = "";
         public string ModName = "";
         public long ModID = 0;
-       
+
         public List<string> AvailableFiles = new List<string>();
         public SkyrimMod()
-        { 
-        
+        {
+
         }
-        public SkyrimMod(string ModPath, string ModName,  List<string> AvailableFiles, long ModID)
+        public SkyrimMod(string ModPath, string ModName, List<string> AvailableFiles, long ModID)
         {
             this.ModPath = ModPath;
             this.ModName = ModName;
@@ -91,15 +91,15 @@ namespace NIM.SkyrimManagement
             _Instance = new Translator("ModSearch", P_Language.English, P_Language.English, true);
 
             Esp = new EspReader();
-            Esp.Create(0,new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
+            Esp.Create(0, new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
             Pex = new PexReader();
-            Pex.Create(0,new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
+            Pex.Create(0, new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
             MCM = new MCMReader();
-            MCM.Create(0,new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
+            MCM.Create(0, new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
         }
 
         public void ChangeUniqueKey(int i)
-        { 
+        {
             Esp.FileUniqueKey = i;
             Pex.FileUniqueKey = i;
             MCM.FileUniqueKey = i;
@@ -197,7 +197,7 @@ namespace NIM.SkyrimManagement
 
             if (Directory.Exists(TargetPath))
             {
-                if (!IsMod(TargetPath, out string CModName, out List<string> CAvailableFiles,out long CModID))
+                if (!IsMod(TargetPath, out string CModName, out List<string> CAvailableFiles, out long CModID))
                 {
                     foreach (var GetChildPath in Directory.GetDirectories(TargetPath))
                     {
@@ -206,12 +206,12 @@ namespace NIM.SkyrimManagement
                         //To ensure performance, only one level of the directory is scanned.
                         if (IsMod(GetChildPath, out string ModName, out List<string> AvailableFiles, out long ModID))
                         {
-                            Entries.Add(new SkyrimEntry(FolderCreateTime,new SkyrimMod(GetChildPath, ModName, AvailableFiles, ModID)));
+                            Entries.Add(new SkyrimEntry(FolderCreateTime, new SkyrimMod(GetChildPath, ModName, AvailableFiles, ModID)));
                         }
                         else
                         {
                             //Paths where no Mod was found are still added to the array, making it easier for the user to select a path at the next level.
-                            Entries.Add(new SkyrimEntry(FolderCreateTime,GetChildPath));
+                            Entries.Add(new SkyrimEntry(FolderCreateTime, GetChildPath));
                         }
                     }
                 }
@@ -219,7 +219,7 @@ namespace NIM.SkyrimManagement
                 {
                     DateTime TargetCreateTime = Directory.GetCreationTime(TargetPath);
 
-                    Entries.Add(new SkyrimEntry(TargetCreateTime,new SkyrimMod(TargetPath,CModName,CAvailableFiles,CModID)));
+                    Entries.Add(new SkyrimEntry(TargetCreateTime, new SkyrimMod(TargetPath, CModName, CAvailableFiles, CModID)));
                 }
             }
 
@@ -227,7 +227,53 @@ namespace NIM.SkyrimManagement
 
             return Entries;
         }
-        public bool IsMod(string ModPath, out string ModName, out List<string> AvailableFiles,out long ModID)
+        private const int MaxDescendDepth = 5;
+
+        //Checks each level first and stops as soon as it is a mod. Otherwise:
+        //a "data" subfolder is always entered; any other folder only when it is the sole item.
+        public bool IsMod(string ModPath, out string ModName, out List<string> AvailableFiles, out long ModID)
+        {
+            string Current = ModPath;
+
+            for (int Depth = 0; ; Depth++)
+            {
+                if (CheckModFolder(Current, out ModName, out AvailableFiles, out ModID))
+                {
+                    //Keep the outer folder name, not the wrapper's (e.g. "xmod" rather than "VER1.1").
+                    ModName = Path.GetFileName(ModPath.TrimEnd('\\', '/'));
+                    return true;
+                }
+
+                if (Depth >= MaxDescendDepth) return false;
+
+                string Next = GetNextFolder(Current);
+                if (Next == null) return false;
+
+                Current = Next;
+            }
+        }
+
+        private static string GetNextFolder(string FolderPath)
+        {
+            string[] ChildDirs = Directory.GetDirectories(FolderPath);
+
+            foreach (var GetDir in ChildDirs)
+            {
+                if (Path.GetFileName(GetDir).Equals("data", StringComparison.OrdinalIgnoreCase))
+                {
+                    return GetDir;
+                }
+            }
+
+            if (ChildDirs.Length == 1 && Directory.GetFiles(FolderPath).Length == 0)
+            {
+                return ChildDirs[0];
+            }
+
+            return null;
+        }
+
+        private bool CheckModFolder(string ModPath, out string ModName, out List<string> AvailableFiles, out long ModID)
         {
             AvailableFiles = new List<string>();
             ModName = string.Empty;
