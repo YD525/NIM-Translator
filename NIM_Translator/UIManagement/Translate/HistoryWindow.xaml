@@ -42,7 +42,7 @@
 
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="1">
-                    <Setter Property="Background" Value="{DynamicResource EditorSelectionBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource EditorPrimaryBrush}" />
                     <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
                 </DataTrigger>
 

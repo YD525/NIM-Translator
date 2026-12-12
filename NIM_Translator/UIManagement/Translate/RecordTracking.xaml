@@ -85,7 +85,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                         
                         <Border Name="EmotionBadge"
-                                Background="{DynamicResource EditorSelectionBrush}"
+                                Background="{DynamicResource EditorPrimaryBrush}"
                                 CornerRadius="3" Padding="5,1" Margin="0,0,6,0"
                                 VerticalAlignment="Center">
                             <TextBlock Name="EmotionText" Text="{Binding Emotion}"
