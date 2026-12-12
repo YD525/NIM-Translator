@@ -73,7 +73,7 @@ namespace NIM.UIManagement
             return P_Convert.ObjToStr(State.Tag);
         }
 
-        public static void MarkLeader(Grid Grid, bool Visible = true)
+        public static void MarkHead(Grid Grid, bool Visible = true)
         {
             Grid GetDataGrid = ((Grid)((Border)Grid.Children[0]).Child);
 

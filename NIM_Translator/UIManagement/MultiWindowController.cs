@@ -61,21 +61,21 @@ namespace NIM.UIManagement
         }
 
 
-        public static List<BaseUnit> CheckLinks(ModFile Mod, List<BaseUnit> TempUnits, BaseUnit Unit)
+        public static List<string> CheckLinks(ModFile Mod, List<string> Keys, string CurrentKey, Dictionary<string, BaseUnit> Data)
         {
             try
             {
+                var Unit = Data[CurrentKey];
+
                 if (Unit.Type == "INFO" || Unit.Type == "DIAL" || Unit.Type == "BOOK")
                 {
-                    var Key = Unit.Key;
-
                     if (Mod.Type != GameFileType.ESP) return null;
 
                     RecordItem GetRecord = null;
 
-                    if (Mod.EspReader.Records.ContainsKey(Key))
+                    if (Mod.EspReader.Records.ContainsKey(CurrentKey))
                     {
-                        GetRecord = Mod.EspReader.Records[Key];
+                        GetRecord = Mod.EspReader.Records[CurrentKey];
                     }
 
                     List<string> FindKeys = new List<string>();
@@ -142,20 +142,8 @@ namespace NIM.UIManagement
                         }
                     }
 
-
-                    var UnitDict = TempUnits.ToDictionary(U => U.Key);
-                    List<BaseUnit> Units = new List<BaseUnit>();
-
-                    foreach (var GetKey in FindKeys)
-                    {
-                        if (UnitDict.TryGetValue(GetKey, out var FoundUnit))
-                        {
-                            Units.Add(FoundUnit);
-                        }
-                    }
-
-                    if (Units.Count > 0)
-                        return Units;
+                    if (FindKeys.Count > 0)
+                        return FindKeys;
                 }
 
                 return null;
