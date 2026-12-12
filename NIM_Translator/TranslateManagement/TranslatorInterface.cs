@@ -17,6 +17,24 @@ namespace NIM.TranslateManage
 {
     public class TranslatorInterface
     {
+        public static bool SetFromAndTo(string From, string To)
+        {
+            int SuccessCount = 0;
+            if (TranslatorHub.Execute(TranslatorCommand.SetFrom, P_Params.Set(From)).IsSuccess)
+            {
+                SuccessCount++;
+            }
+            if (TranslatorHub.Execute(TranslatorCommand.SetTo, P_Params.Set(To)).IsSuccess)
+            {
+                SuccessCount++;
+            }
+            if (SuccessCount == 2)
+            {
+                return true;
+            }
+            return false;
+        }
+
         public static void GetFromAndTo(out P_Language From,out P_Language To)
         {
             From = P_Language.English;
@@ -31,7 +49,7 @@ namespace NIM.TranslateManage
                 }
                 else
                 {
-                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", "From is an unsupported language", PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "From is an unsupported language", PreviewDialogSeverity.Information);
                 }
             }
 
@@ -44,7 +62,7 @@ namespace NIM.TranslateManage
                 }
                 else
                 {
-                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", "From is an unsupported language", PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "To is an unsupported language", PreviewDialogSeverity.Information);
                 }
             }
         }
