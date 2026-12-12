@@ -791,7 +791,7 @@ namespace NIM
 
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    MultiWindowController.AttachMod(ActiveTab.LastSetKey, this, ActiveTab.Mod);
+                    MultiWindowController.TrackSelection(ActiveTab.LastSetKey, this, ActiveTab.Mod);
 
                     if (TranslateView.CurrentHistory != null)
                     {

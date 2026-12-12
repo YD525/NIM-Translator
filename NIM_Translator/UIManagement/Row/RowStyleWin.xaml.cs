@@ -305,6 +305,9 @@ namespace NIM.UIManagement
                 GetTranslated.VerticalAlignment = VerticalAlignment.Center;
 
                 ApplyLTROrRtl(GetTranslated);
+
+                GetTranslated.SizeChanged += (s, e) => UpdateRowScrollBar(GetTranslated);
+                GetTranslated.TextChanged += (s, e) => UpdateRowScrollBar(GetTranslated);
             }
             else
             {
@@ -327,6 +330,32 @@ namespace NIM.UIManagement
             }
 
             return MainGrid;
+        }
+
+        private static void UpdateRowScrollBar(TextEditor Editor)
+        {
+            Editor.VerticalScrollBarVisibility = FitsOneLine(Editor) ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto;
+        }
+
+        private static bool FitsOneLine(TextEditor Editor)
+        {
+            string Text = Editor.Text;
+
+            if (string.IsNullOrEmpty(Text)) return true;
+            if (Text.IndexOf('\n') >= 0 || Text.Length > 500) return false;
+            if (Editor.ActualWidth <= 0) return false;
+
+            var Formatted = new FormattedText(
+                Text,
+                System.Globalization.CultureInfo.CurrentUICulture,
+                Editor.FlowDirection,
+                new Typeface(Editor.FontFamily, Editor.FontStyle, Editor.FontWeight, Editor.FontStretch),
+                Editor.FontSize,
+                Brushes.Black,
+                null,
+                1);
+
+            return Formatted.WidthIncludingTrailingWhitespace <= Editor.ActualWidth - 8;
         }
 
         private void GetTranslated_LostFocus(object sender, RoutedEventArgs e)

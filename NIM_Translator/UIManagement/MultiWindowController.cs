@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 using NIM.ModParser;
 using NIM.SkyrimManagement;
 using NIMEngine.Unit;
@@ -40,7 +42,7 @@ namespace NIM.UIManagement
         {
             if (TrackingWin != null)
             {
-                TrackingWin.Close();
+                TrackingWin.Close(); 
                 TrackingWin = null;
             }
         }
@@ -49,17 +51,16 @@ namespace NIM.UIManagement
         {
             if (TrackingWin == null)
             {
-                TrackingWin = new RecordTracking(Mod, Win);
-                TrackingWin.Show();
+                TrackingWin = new RecordTracking(Mod, Win);   
+                TrackingWin.Show();                       
             }
             else
             {
-                TrackingWin.ModRef = Mod;
-                TrackingWin.Owner = Win;
+                TrackingWin.ModRef = Mod;                     
             }
         }
 
-        //If null is returned, grouping is performed based on default similarity.
+
         public static List<BaseUnit> CheckLinks(ModFile Mod, List<BaseUnit> TempUnits, BaseUnit Unit)
         {
             try
@@ -159,9 +160,9 @@ namespace NIM.UIManagement
 
                 return null;
             }
-            catch 
-            { 
-                return null; 
+            catch
+            {
+                return null;
             }
         }
         public static string LastSetAttachKey = "";
@@ -169,7 +170,9 @@ namespace NIM.UIManagement
         public static object AttachLock = new object();
 
         private static CancellationTokenSource _DebounceTokenSource;
-        public static void AttachMod(string SelectKey, NIMGui CurrentWin, ModFile Mod)
+
+        private static long _TrackSign = 0;
+        public static void TrackSelection(string SelectKey, NIMGui CurrentWin, ModFile Mod)
         {
             if (SelectKey == null || SelectKey == string.Empty)
             {
@@ -181,6 +184,8 @@ namespace NIM.UIManagement
             {
                 LastSetAttachKey = AttachKey;
 
+                long Sign = Interlocked.Increment(ref _TrackSign);
+
                 CancellationToken Token;
                 lock (AttachLock)
                 {
@@ -189,20 +194,87 @@ namespace NIM.UIManagement
                     Token = _DebounceTokenSource.Token;
                 }
 
-                CurrentWin.UI(() =>
-                {
-                    TrackingWin?.NpcListPanel.Children.Clear();
-                    TrackingWin?.RelatedTextListPanel.Children.Clear();
-                    TrackingWin?.DialogueListPanel.Children.Clear();
-                });
-
                 Task.Delay(200, Token).ContinueWith(T =>
                 {
                     if (T.IsCanceled) return;
+                    if (Token.IsCancellationRequested) return;
+                    if (Sign != Interlocked.Read(ref _TrackSign)) return;
+
+                    RecordItem GetRecord = null;
+                    if (Mod.Type == GameFileType.ESP && Mod.EspReader.Records.ContainsKey(SelectKey))
+                    {
+                        GetRecord = Mod.EspReader.Records[SelectKey];
+                    }
+
+                    List<RecordItem> Records = null;
+                    List<RecordItem> BookLinks = null;
+                    List<ManagedDialNode> TempLinks = null;
+
+                    if (GetRecord != null)
+                    {
+                        if (GetRecord.ParentSig == "INFO" || GetRecord.ParentSig == "DIAL")
+                        {
+                            var DialogueLink = Mod.EspReader.GetDialContext(GetRecord);
+                            TempLinks = new List<ManagedDialNode>();
+                            if (DialogueLink != null)
+                            {
+                                if (DialogueLink.Head != null) TempLinks.Add(DialogueLink.Head);
+                                if (DialogueLink.Links != null) TempLinks.AddRange(DialogueLink.Links);
+                            }
+                        }
+                        else if (GetRecord.ParentSig == "BOOK")
+                        {
+                            var GetBookInFo = Mod.EspReader.GetBookInFo(GetRecord);
+                            if (GetBookInFo != null)
+                            {
+                                RecordItem Tittle = null;
+                                RecordItem Content = null;
+
+                                if (GetBookInFo.TittleSubOffset != -1)
+                                {
+                                    Tittle = Mod.EspReader.GetRecordItemByOffsets(false, GetBookInFo.RecordOffset, GetBookInFo.TittleSubOffset);
+                                }
+
+                                if (GetBookInFo.ContentSubOffset != -1)
+                                {
+                                    Content = Mod.EspReader.GetRecordItemByOffsets(false, GetBookInFo.RecordOffset, GetBookInFo.ContentSubOffset);
+                                }
+
+                                BookLinks = new List<RecordItem>();
+                                if (Tittle != null) BookLinks.Add(Tittle);
+                                if (Content != null) BookLinks.Add(Content);
+                            }
+                        }
+
+                        Records = new List<RecordItem> { GetRecord };
+                        string Keyword = GetRecord.String;
+
+                        //An empty keyword matches every line, so skip it; stop once enough are found.
+                        for (int i = 0; !string.IsNullOrWhiteSpace(Keyword) && Records.Count < 100 && i < Mod.ListView.RealLines.Count; i++)
+                        {
+                            if (Token.IsCancellationRequested) break;
+                            if (Sign != Interlocked.Read(ref _TrackSign)) break;
+
+                            var Line = Mod.ListView.RealLines[i];
+                            if (Line.Key == SelectKey) continue;
+                            if (Line.RealSource.Length < Keyword.Length && Line.Source.Length < Keyword.Length) continue;
+
+                            if (Line.RealSource.Contains(Keyword) || Line.Source.Contains(Keyword))
+                            {
+                                Records.Add(Mod.EspReader.Records[Line.Key]);
+                            }
+                        }
+                    }
+
+                    if (Token.IsCancellationRequested) return;
+                    if (Sign != Interlocked.Read(ref _TrackSign)) return;
 
                     CurrentWin.UI(() =>
                     {
                         if (Token.IsCancellationRequested) return;
+                        if (Sign != Interlocked.Read(ref _TrackSign)) return;
+
+                        TrackingWin?.ClearRecords();
 
                         switch (Mod.Type)
                         {
@@ -213,13 +285,6 @@ namespace NIM.UIManagement
 
                                     try
                                     {
-                                        RecordItem GetRecord = null;
-
-                                        if (Mod.EspReader.Records.ContainsKey(SelectKey))
-                                        {
-                                            GetRecord = Mod.EspReader.Records[SelectKey];
-                                        }
-
                                         if (GetRecord != null)
                                         {
                                             if (Mod.EspReader.GameCharacters.ContainsKey(SelectKey))
@@ -231,89 +296,47 @@ namespace NIM.UIManagement
                                             }
                                             else
                                             {
-                                                TrackingWin.NpcListPanel.Children.Clear();
+                                                TrackingWin.ClearNpc();
                                             }
 
                                             if (GetRecord.ParentSig == "INFO" || GetRecord.ParentSig == "DIAL")
                                             {
-                                                var DialogueLink = Mod.EspReader.GetDialContext(GetRecord);
-                                                List<ManagedDialNode> TempLinks = new List<ManagedDialNode>();
-
-                                                if (DialogueLink != null)
-                                                {
-                                                    if (DialogueLink.Head != null) TempLinks.Add(DialogueLink.Head);
-                                                    if (DialogueLink.Links != null) TempLinks.AddRange(DialogueLink.Links);
-                                                }
-
-                                                if (TempLinks.Count > 0)
+                                                if (TempLinks != null && TempLinks.Count > 0)
                                                 {
                                                     TrackingWin.LoadDialogueRecords(SelectKey, Mod, TempLinks, Token);
                                                 }
                                                 else
                                                 {
-                                                    TrackingWin.DialogueListPanel.Children.Clear();
+                                                    TrackingWin.ClearDialogue();
                                                 }
                                             }
                                             else if (GetRecord.ParentSig == "BOOK")
                                             {
-                                                var GetBookInFo = Mod.EspReader.GetBookInFo(GetRecord);
-
-                                                if (GetBookInFo != null)
+                                                if (BookLinks != null && BookLinks.Count > 0)
                                                 {
-                                                    RecordItem Tittle = null;
-                                                    RecordItem Content = null;
-
-                                                    if (GetBookInFo.TittleSubOffset != -1)
-                                                    {
-                                                        Tittle = Mod.EspReader.GetRecordItemByOffsets(false, GetBookInFo.RecordOffset, GetBookInFo.TittleSubOffset);
-                                                    }
-
-                                                    if (GetBookInFo.ContentSubOffset != -1)
-                                                    {
-                                                        Content = Mod.EspReader.GetRecordItemByOffsets(false, GetBookInFo.RecordOffset, GetBookInFo.ContentSubOffset);
-                                                    }
-
-                                                    List<RecordItem> BookLinks = new List<RecordItem>();
-                                                    if (Tittle != null) BookLinks.Add(Tittle);
-                                                    if (Content != null) BookLinks.Add(Content);
-
-                                                    if (BookLinks.Count > 0)
-                                                    {
-                                                        TrackingWin.LoadBookRecords(SelectKey, Mod, BookLinks, Token);
-                                                    }
-                                                    else
-                                                    {
-                                                        TrackingWin.DialogueListPanel.Children.Clear();
-                                                    }
+                                                    TrackingWin.LoadBookRecords(SelectKey, Mod, BookLinks, Token);
+                                                }
+                                                else
+                                                {
+                                                    TrackingWin.ClearDialogue();
                                                 }
                                             }
 
-                                            List<RecordItem> Records = new List<RecordItem> { GetRecord };
-                                            string Keyword = GetRecord.String;
-
-                                            for (int i = 0; i < Mod.ListView.RealLines.Count; i++)
-                                            {
-                                                var Line = Mod.ListView.RealLines[i];
-                                                if (Line.Key == SelectKey) continue;
-                                                if (Line.RealSource.Length < Keyword.Length && Line.Source.Length < Keyword.Length) continue;
-
-                                                if (Line.RealSource.Contains(Keyword) || Line.Source.Contains(Keyword))
-                                                {
-                                                    Records.Add(Mod.EspReader.Records[Line.Key]);
-                                                }
-                                            }
-
-                                            if (Records.Count > 1)
+                                            if (Records != null && Records.Count > 1)
                                             {
                                                 TrackingWin.LoadRelatedTextRecords(SelectKey, Records, Token);
                                             }
                                             else
                                             {
-                                                TrackingWin.RelatedTextListPanel.Children.Clear();
+                                                TrackingWin.ClearRelatedText();
                                             }
 
                                             TrackingWin.UpdateAllSectionHeights();
-                                            CurrentWin.Focus();
+                                            CurrentWin.Dispatcher.BeginInvoke(new Action(() =>
+                                            {
+                                                if (CurrentWin.IsLoaded)
+                                                    CurrentWin.Focus();
+                                            }), DispatcherPriority.Input);
                                         }
                                     }
                                     catch { }
@@ -334,7 +357,11 @@ namespace NIM.UIManagement
 
                                     _ = CodeWin.SelectLineFromIDEAsync(Mod.PexReader.PexLinks[SelectKey], Text);
 
-                                    CurrentWin.Focus();
+                                    CurrentWin.Dispatcher.BeginInvoke(new Action(() =>
+                                    {
+                                        if (CurrentWin.IsLoaded)
+                                            CurrentWin.Focus();
+                                    }), DispatcherPriority.Input);
                                     break;
                                 }
                         }

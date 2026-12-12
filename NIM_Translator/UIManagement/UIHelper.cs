@@ -201,7 +201,7 @@ namespace NIM.UIManage
 
             if (!string.IsNullOrEmpty(SourceText))
             {
-                var MaxWidth = (NIMApp.WorkWin.ActualWidth / 3) - 135;
+                var MaxWidth = (NIMApp.WorkWin.ActualWidth / 2) - 165;
 
                 int RoughCharLimit = (int)(MaxWidth / (SystemFonts.MessageFontSize * 0.6));
 
