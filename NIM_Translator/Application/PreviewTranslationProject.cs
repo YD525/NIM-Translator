@@ -13,7 +13,6 @@ using NIM.ModParser;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
 using NIM.EngineApi;
-using System.Runtime.InteropServices;
 
 namespace NIM.ApplicationLayer
 {
