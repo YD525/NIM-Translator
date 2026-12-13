@@ -14,6 +14,7 @@ using NIMEngine.Translate;
 using NIMEngine.Additional;
 using NIMEngine.Common;
 using NIM.SkyrimManagement;
+using NIMEngine.Engine.Translate;
 
 public class FakeGrid
 {
@@ -107,7 +108,7 @@ public class FakeGrid
         }
 
         IsCloud = false;
-        var QueryResult = Mod.P_Translator.QueryTransData(this.Key, this.Type, this.Source, false);
+        var QueryResult = TranslatorHub.DB_QueryData(this.Key, this.Type, this.Source, false);
 
         if (QueryResult != null)
         {

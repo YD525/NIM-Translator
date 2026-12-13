@@ -7,13 +7,12 @@ using NIMEngine;
 using NIMEngine.ADO;
 using NIMEngine.Engine.ADO;
 using NIMEngine.Memory;
-using NIMEngine.Translate;
 using NIMEngine.Unit;
 using NIM.SkyrimManagement;
 using NIM.ModParser;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
-using NIM.TranslateManage;
+using NIM.EngineApi;
 
 namespace NIM.ApplicationLayer
 {
@@ -75,7 +74,7 @@ namespace NIM.ApplicationLayer
             ModFile modFile = null;
             try
             {
-                modFile = new ModFile(path,false);
+                modFile = new ModFile(path, false);
                 if (modFile.Type == GameFileType.Null)
                 {
                     throw new InvalidDataException("The selected project format is unsupported.");
@@ -104,10 +103,11 @@ namespace NIM.ApplicationLayer
 
         /// <summary>
         /// Translates one entry through the configured provider pipeline.
+        /// Blocks the caller. Do not call it from the UI thread.
         /// </summary>
-        /// <param name="entry">The entry to translate.</param>
-        /// <param name="cancellationToken">Cancels provider work cooperatively.</param>
-        /// <returns>The provider-produced target text.</returns>
+        /// <param name="Entry">The entry to translate.</param>
+        /// <param name="CancellationToken">Cancels provider work cooperatively.</param>
+        /// <returns>The provider-produced target text, or null if translation failed.</returns>
         public string Translate(PreviewTranslationEntry Entry, CancellationToken CancellationToken)
         {
             ThrowIfDisposed();
@@ -122,89 +122,74 @@ namespace NIM.ApplicationLayer
                 throw new InvalidOperationException("No translation provider is enabled.");
             }
 
-            if (!TranslatorHub.IsNull() && TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
+            if (TranslatorHub.IsNull() || !TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
             {
-                TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
-
-                _modFile.SetProtectedPatterns();
-
-                string Emotion = string.Empty;
-
-                if (_modFile.Type == GameFileType.ESP && _modFile.EspReader.Records.ContainsKey(Entry.Key))
-                {
-                    Emotion = _modFile.EspReader.QueryEmotion(_modFile.EspReader.Records[Entry.Key]);
-                }
-
-                var unit = new BaseUnit(
-                    NIM_Engine.GetFileUniqueKey(),
-                    Entry.Key,
-                    Entry.Type,
-                    Entry.SourceText,
-                    Entry.TargetText,
-                    Emotion,
-                    Entry.Score);
-
-                unit.Translated = string.Empty;
-
-                CancellationToken.ThrowIfCancellationRequested();
-
-                var Req = new EngineRequest(
-                    TranslatorHub.GetCurrentID(),
-                    null,
-                    LinkRef,
-                    string.Empty,
-                    new UnitGroup(unit),
-                    true,
-                    From,
-                    To);
-
-                TranslatorHub.ClearOnCommandCompleted();
-
-                string Result = null;
-
-                using (var WaitHandle = new ManualResetEventSlim(false))
-                {
-                    Action<TranslatorCommand, bool, object> Handler = (Command, IsSuccess, Data) =>
-                    {
-                        if (Command != TranslatorCommand.TranslateAsync)
-                        {
-                            return;
-                        }
-
-                        if (IsSuccess && Data is UnitGroup)
-                        {
-                            foreach (var GetUnit in ((UnitGroup)Data).Units)
-                            {
-                                if (GetUnit.Key == Entry.Key)
-                                {
-                                    LinkRef[GetUnit.Key] = new P_String(GetUnit.Translated, 0);
-                                    Result = GetUnit.Translated;
-                                    break;
-                                }
-                            }
-                        }
-
-                        WaitHandle.Set();
-                    };
-
-                    TranslatorHub.OnCommandCompleted += Handler;
-
-                    try
-                    {
-                        TranslatorHub.Execute(TranslatorCommand.TranslateAsync, P_Params.Set(Req));
-
-                        WaitHandle.Wait(CancellationToken);
-                    }
-                    finally
-                    {
-                        TranslatorHub.OnCommandCompleted -= Handler;
-                    }
-                }
-
-                return Result;
+                return string.Empty;
             }
 
-            return string.Empty;
+            EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
+
+            _modFile.SetProtectedPatterns();
+
+            string Emotion = string.Empty;
+
+            if (_modFile.Type == GameFileType.ESP && _modFile.EspReader.Records.ContainsKey(Entry.Key))
+            {
+                Emotion = _modFile.EspReader.QueryEmotion(_modFile.EspReader.Records[Entry.Key]);
+            }
+
+            var Unit = new BaseUnit(
+                NIM_Engine.GetFileUniqueKey(),
+                Entry.Key,
+                Entry.Type,
+                Entry.SourceText,
+                Entry.TargetText,
+                Emotion,
+                Entry.Score);
+
+            Unit.Translated = string.Empty;
+
+            CancellationToken.ThrowIfCancellationRequested();
+
+            UnitGroup Group = null;
+
+            var Done = new ManualResetEventSlim(false);
+
+            SynchronizationContext Context = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(null);
+
+            try
+            {
+                EngineDispatcher.TranslateAsync(new UnitGroup(Unit), From, To, (IsSuccess, Result) =>
+                {
+                    if (IsSuccess)
+                    {
+                        Group = Result;
+                    }
+
+                    Done.Set();
+                }, CancellationToken);
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(Context);
+            }
+
+            Done.Wait(CancellationToken);
+
+            if (Group != null)
+            {
+                foreach (var GetUnit in Group.Units)
+                {
+                    if (GetUnit.Key == Entry.Key)
+                    {
+                        LinkRef[GetUnit.Key] = new P_String(GetUnit.Translated, 1);
+                        return GetUnit.Translated;
+                    }
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -273,7 +258,7 @@ namespace NIM.ApplicationLayer
                 _modFile.OriginalDictionaryReader.UPDateTransText(entry.Key, entry.SourceText);
                 if (entry.IsModified)
                 {
-                   
+
                 }
             }
 
@@ -399,7 +384,7 @@ namespace NIM.ApplicationLayer
                 .GroupBy(entry => entry.Key, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
             var result = new List<PreviewTranslationHistoryItem>();
-            foreach (var item in HistoryDBCache.GetHistoryItems(fileKey, TranslatorInterface.GetTo())
+            foreach (var item in HistoryDBCache.GetHistoryItems(fileKey, EngineDispatcher.GetTo())
                 .OrderBy(item => item.Rowid))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -443,7 +428,7 @@ namespace NIM.ApplicationLayer
 
             cancellationToken.ThrowIfCancellationRequested();
             HistoryDBCache.SelectID(fileKey, rowId);
-           
+
             entry.TargetText = item.CurrentText;
             return entry;
         }
@@ -493,39 +478,39 @@ namespace NIM.ApplicationLayer
         {
             switch (modFile.Type)
             {
-                    case GameFileType.MCM:
+                case GameFileType.MCM:
                     {
                         var Data = modFile.GetRecords<MCMStrings>();
                         return Data.Select(item => CreateEntry(item.Key,
                             "MCM",
-                            item.Value.EditID, 
+                            item.Value.EditID,
                             item.Value.Source,
                             item.Value.Translated,
                             100
                             )).ToList();
                     }
-                    case GameFileType.XML:
+                case GameFileType.XML:
                     {
                         var Data = modFile.GetRecords<XmlStrings>();
-                        return Data.Select(item => CreateEntry(item.Key, 
-                            "XML", 
-                            item.Value.EDID, 
-                            item.Value.Source, 
+                        return Data.Select(item => CreateEntry(item.Key,
+                            "XML",
+                            item.Value.EDID,
+                            item.Value.Source,
                             item.Value.Translated,
                             100
                             )).ToList();
                     }
-                    case GameFileType.JSON:
+                case GameFileType.JSON:
                     {
                         return modFile.RamCacheReader.RamLines.Select(item => CreateEntry(item.Key,
-                            item.Type, 
-                            item.Key, 
+                            item.Type,
+                            item.Key,
                             item.Source,
                             item.Translated,
                             item.Score
                             )).ToList();
                     }
-                    case GameFileType.PEX:
+                case GameFileType.PEX:
                     {
                         var Data = modFile.GetRecords<PexStrings>();
 
@@ -537,7 +522,7 @@ namespace NIM.ApplicationLayer
                         item.Value.Score
                         )).ToList();
                     }
-                    case GameFileType.ESP:
+                case GameFileType.ESP:
                     {
                         var Data = modFile.GetRecords<RecordItem>();
                         return Data.Select(item => CreateEntry(item.Key,

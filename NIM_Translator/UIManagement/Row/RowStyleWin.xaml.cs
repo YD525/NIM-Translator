@@ -13,6 +13,8 @@ using NIMEngine.Unit;
 using NIMEngine.Common;
 using NIMEngine.Memory;
 using NIM.ModParser;
+using NIMEngine;
+using NIMEngine.Engine.Translate;
 
 namespace NIM.UIManagement
 {
@@ -140,7 +142,7 @@ namespace NIM.UIManagement
                 CanQueryAdvancedDictionary = true;
             }
 
-            var QueryTranslated = Mod.P_Translator.QueryTransData(Item.Key, Item.Type, Item.Original, CanQueryAdvancedDictionary);
+            var QueryTranslated = TranslatorHub.DB_QueryData(Item.Key, Item.Type, Item.Original, CanQueryAdvancedDictionary);
 
             if (QueryTranslated != null)
             {
@@ -152,7 +154,7 @@ namespace NIM.UIManagement
 
             Color FontColor = Colors.White;
 
-            var QueryColor = FontColorFinder.FindColor(Mod.P_Translator.GetFileUniqueKey(), Item.Key);
+            var QueryColor = FontColorFinder.FindColor(NIM_Engine.GetFileUniqueKey(), Item.Key);
 
             if (QueryColor != null)
             {
@@ -225,21 +227,10 @@ namespace NIM.UIManagement
             GetType.Foreground = new SolidColorBrush(FontColor);
 
 
-            if (Mod.P_Translator != null)
+            if (Mod.HeadKeys.Contains(Item.Key))
             {
-                var BatchCore = Mod.P_Translator.GetAggregationTranslator();
-                if (BatchCore != null)
-                {
-                    if (BatchCore.Container != null)
-                    {
-                        if (BatchCore.Container.Heads.ContainsKey(Item.Key))
-                        {
-                            Grid GetLeader = (Grid)(GetTypePanel).Children[1];
-                            GetLeader.Visibility = Visibility.Visible;
-                        }
-                    }
-                }
-
+                Grid GetHead = (Grid)(GetTypePanel).Children[1];
+                GetHead.Visibility = Visibility.Visible;
             }
 
             Grid GetOriginalGrid = (Grid)GetChildGrid.Children[1];
@@ -400,8 +391,6 @@ namespace NIM.UIManagement
                 // Update Translation Data And History Cache
                 if (Target != null)
                 {
-                    NIMApp.WorkWin.ActiveTab.Mod.P_Translator.SyncLink(Key, Target.Source,new P_String(OriginalText,1));
-
                     bool IsCloud = false;
                     Target.SyncData(NIMApp.WorkWin.ActiveTab.Mod, ref IsCloud);
 
@@ -464,7 +453,7 @@ namespace NIM.UIManagement
 
                 if (GetMod.ListView != null)
                 {
-                    GetMod.ListView.ChangeFontColor(GetMod.P_Translator.GetFileUniqueKey(), GetColor.R, GetColor.G, GetColor.B);
+                    GetMod.ListView.ChangeFontColor(NIM_Engine.GetFileUniqueKey(), GetColor.R, GetColor.G, GetColor.B);
                 }
             }
         }

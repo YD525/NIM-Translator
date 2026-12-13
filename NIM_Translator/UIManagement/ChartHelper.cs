@@ -1,5 +1,4 @@
 ﻿using System;
-using NIM.TranslateManage;
 
 namespace NIM.UIManagement
 {

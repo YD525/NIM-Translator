@@ -11,6 +11,7 @@ using NIMEngine.ADO;
 using NIMEngine.Memory;
 using NIMEngine.Translate;
 using NIM.ModParser;
+using NIM.EngineApi;
 
 namespace NIM
 {
@@ -134,7 +135,7 @@ namespace NIM
 
                 var RawItems = HistoryDBCache.GetHistoryItems(
                     FileUniqueKey,
-                    NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To
+                    EngineDispatcher.GetTo()
                 );
 
                 var List = RawItems
@@ -364,17 +365,18 @@ namespace NIM
                     bool IsCloud = false;
                     Row.SyncData(NIMApp.WorkWin.ActiveTab.Mod, ref IsCloud);
 
+                    var To = EngineDispatcher.GetTo();
+
                     if (IsCloud)
                     {
-                        CloudDBCache.DeleteCache(HistoryItem.FileUniqueKey, HistoryItem.Key, NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To);
+                        CloudDBCache.DeleteCache(HistoryItem.FileUniqueKey, HistoryItem.Key, To);
                     }
                     else
                     {
-                        LocalDBCache.DeleteCache(HistoryItem.FileUniqueKey, HistoryItem.Key, NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To);
+                        LocalDBCache.DeleteCache(HistoryItem.FileUniqueKey, HistoryItem.Key, To);
                     }
 
                     string NewText = HistoryItem.CurrentText;
-                    NIMApp.WorkWin.ActiveTab.Mod.P_Translator.SyncLink(HistoryItem.Key, Row.Source, new P_String(HistoryItem.CurrentText, 0, HistoryItem.RangeID));
 
                     Row.Translated = NewText;
 

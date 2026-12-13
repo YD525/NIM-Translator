@@ -254,7 +254,7 @@ namespace NIM.UIManagement.Preview
         private static string ConvertToTraditional(string value, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            string converted = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { value ?? string.Empty,ProxyCenter.CurrentProxy } );
+            string converted = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { value ?? string.Empty,ProxyHub.CurrentProxy } );
             cancellationToken.ThrowIfCancellationRequested();
             return converted;
         }

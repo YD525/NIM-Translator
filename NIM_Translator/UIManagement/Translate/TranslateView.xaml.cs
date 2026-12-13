@@ -8,7 +8,6 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 using ICSharpCode.AvalonEdit.Highlighting;
 using NIM.SkyrimManagement;
-using NIM.TranslateManage;
 using NIM.UIManage;
 using NIMEngine.Common;
 using System.Windows.Media;
@@ -30,6 +29,8 @@ using NIM.ApplicationLayer;
 using NIM.ModParser;
 using System.Linq;
 using NIMEngine.Game;
+using NIM.EngineApi;
+using NIMEngine.Engine.Translate;
 
 namespace NIM.UIManagement
 {
@@ -103,8 +104,8 @@ namespace NIM.UIManagement
 
                 Mod.SetListView(TransListView);
 
-                this.Mod.P_Translator.From = NIMApp.SelfSetting.SourceLanguage;
-                this.Mod.P_Translator.To = NIMApp.SelfSetting.TargetLanguage;
+                EngineDispatcher.SetFrom(NIMApp.SelfSetting.SourceLanguage);
+                EngineDispatcher.SetTo(NIMApp.SelfSetting.TargetLanguage);
 
                 this.ReloadStringsFile();
 
@@ -114,7 +115,7 @@ namespace NIM.UIManagement
 
                 Completer = new Completer(this);
 
-                this.Completer?.CheckLang(this.Mod.P_Translator.To);
+                this.Completer?.CheckLang(EngineDispatcher.GetTo());
 
                 SyncConfig();
 
@@ -165,17 +166,17 @@ namespace NIM.UIManagement
                 CurrentHistory?.RefreshData();
 
                 //Automatically shrink records when there are more than 10,000 records.
-                HistoryDBCache.CompactHistory(this.Mod.P_Translator.GetFileUniqueKey());
+                HistoryDBCache.CompactHistory(NIM_Engine.GetFileUniqueKey());
             }
         }
 
         //If the user uses Ctrl + Z to scroll back multiple times, the current key may not be the latest. The key selection needs to be reset when reopening the file, including when applying string translations.
         public void ReSetHistoryPointer()
         {
-            var GetLastID = HistoryDBCache.GetLastID(this.Mod.P_Translator.GetFileUniqueKey());
+            var GetLastID = HistoryDBCache.GetLastID(NIM_Engine.GetFileUniqueKey());
             if (GetLastID > 0)
             {
-                HistoryDBCache.SelectID(this.Mod.P_Translator.GetFileUniqueKey(), GetLastID);
+                HistoryDBCache.SelectID(NIM_Engine.GetFileUniqueKey(), GetLastID);
             }
         }
 
@@ -479,7 +480,7 @@ namespace NIM.UIManagement
 
                         if (NIMApp.SelfSetting.AutoSpeak)
                         {
-                            SpeechHelper.TryPlaySound(this.Mod.P_Translator.From,FromStr.Text, true);
+                            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(),FromStr.Text, true);
                         }
 
                         Point MousePos = Mouse.GetPosition(ToStr);
@@ -593,7 +594,6 @@ namespace NIM.UIManagement
                 if (LastSetSig != CurrentSig)
                 {
                     LastSetSig = CurrentSig;
-                    Mod.CancelTranslateWork();
                 }
 
                 if (!UseHotReload)
@@ -755,7 +755,7 @@ namespace NIM.UIManagement
         {
             TStop.Opacity = 0.5;
 
-            if (Mod.TranslationStatus == StateControl.Run)
+            if (Mod.StateControlCode == StateControl.Run)
             {
                 TRun.Visibility = Visibility.Collapsed;
                 TStop.Visibility = Visibility.Visible;
@@ -764,7 +764,7 @@ namespace NIM.UIManagement
                 ThreadInFo.Visibility = Visibility.Visible;
             }
             else
-            if (Mod.TranslationStatus == StateControl.Stop)
+            if (Mod.StateControlCode == StateControl.Pause)
             {
                 TStop.Opacity = 1;
                 TRun.Visibility = Visibility.Collapsed;
@@ -774,7 +774,7 @@ namespace NIM.UIManagement
                 ThreadInFo.Visibility = Visibility.Visible;
             }
             else
-            if (Mod.TranslationStatus == StateControl.Cancel || Mod.TranslationStatus == StateControl.Null)
+            if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             {
                 TRun.Visibility = Visibility.Visible;
                 TStop.Visibility = Visibility.Collapsed;
@@ -783,7 +783,7 @@ namespace NIM.UIManagement
                 ThreadInFo.Visibility = Visibility.Collapsed;
             }
 
-            if (Mod.TranslationStatus == StateControl.Run || Mod.TranslationStatus == StateControl.Stop)
+            if (Mod.StateControlCode == StateControl.Run || Mod.StateControlCode == StateControl.Pause)
             {
                 this._Parent.TranslateConfigView.SFrom.IsEnabled = false;
                 this._Parent.TranslateConfigView.STo.IsEnabled = false;
@@ -815,7 +815,7 @@ namespace NIM.UIManagement
                                 {
                                     if (P_Convert.ObjToStr(TransProcess.Content).StartsWith("STRINGS("))
                                     {
-                                        if (Mod.P_Translator.From == Mod.P_Translator.To)
+                                        if (EngineDispatcher.GetFrom()?.Name == EngineDispatcher.GetTo()?.Name)
                                         {
                                             MessageBoxExtend.Show(this._Parent,"Msg", "The source language and target language cannot be the same!",PreviewDialogSeverity.Warning);
                                             CallSuccess = false;
@@ -849,7 +849,7 @@ namespace NIM.UIManagement
 
                                         TRun.Visibility = Visibility.Collapsed;
 
-                                        Mod.TranslationStatus = StateControl.Run;
+                                        Mod.StateControlCode = StateControl.Run;
                                         CallSuccess = true;
                                         IsKeep = false;
                                     }
@@ -859,24 +859,24 @@ namespace NIM.UIManagement
                                 {
                                     if (TStop.Opacity == 0.5)
                                     {
-                                        Mod.TranslationStatus = StateControl.Stop;
+                                        Mod.StateControlCode = StateControl.Pause;
                                         CallSuccess = true;
                                     }
                                     else
                                     {
-                                        if (Mod.TranslationStatus == StateControl.Stop)
+                                        if (Mod.StateControlCode == StateControl.Pause)
                                         {
                                             IsKeep = true;
                                         }
 
-                                        Mod.TranslationStatus = StateControl.Run;
+                                        Mod.StateControlCode = StateControl.Run;
                                         CallSuccess = true;
                                     }
                                 }
                                 break;
                             case "TCancel":
                                 {
-                                    Mod.TranslationStatus = StateControl.Cancel;
+                                    Mod.StateControlCode = StateControl.Cancel;
                                     CallSuccess = true;
                                 }
                                 break;
@@ -884,13 +884,13 @@ namespace NIM.UIManagement
 
                         if (CallSuccess)
                         {
-                            Mod.SyncTransState(new Action(() =>
-                            {
-                                Application.Current.Dispatcher.Invoke(new Action(() =>
-                                {
-                                    SyncTransStateUI();
-                                }));
-                            }), IsKeep);
+                            //Mod.SyncTransState(new Action(() =>
+                            //{
+                            //    Application.Current.Dispatcher.Invoke(new Action(() =>
+                            //    {
+                            //        SyncTransStateUI();
+                            //    }));
+                            //}), IsKeep);
                         }
                     }
                 }
@@ -1004,8 +1004,9 @@ namespace NIM.UIManagement
                         }
                     }
 
-                    var Link = Mod.P_Translator.GetLink();
-                    Link[GetKey] = new P_String(GetTransText,0);
+                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
+                    var Link = LinkRef;
+                    Link[GetKey] = new P_String(GetTransText,1);
                 }
             }
         }
@@ -1082,7 +1083,7 @@ namespace NIM.UIManagement
                                 {
                                     if (RealLines[i].Source != RealLines[i].Translated)
                                     {
-                                        Mod.P_Translator.SetLink(RealLines[i].Key,new P_String(RealLines[i].Translated,0));
+                                        TranslatorHub.SetLink(RealLines[i].Key,new P_String(RealLines[i].Translated,1));
                                     }
                                 }
 
@@ -1104,14 +1105,12 @@ namespace NIM.UIManagement
         {
             if (ScanAnimator != null)
             {
-                if (Mod.P_Translator != null)
+                if (!TranslatorHub.IsNull())
                 {
-                    var GetBatchCore = Mod.P_Translator.GetAggregationTranslator();
-                    if (GetBatchCore != null)
-                        if (GetBatchCore.State == TranslationRunState.Running)
-                        {
-                            ScanAnimator.UpdateAnimationTarget();
-                        }
+                    if (Mod.StateControlCode == StateControl.Run)
+                    {
+                        ScanAnimator.UpdateAnimationTarget();
+                    }
                 }
             }
         }
@@ -1133,13 +1132,13 @@ namespace NIM.UIManagement
                 {
                     RefreshDictionary.IsEnabled = false;
                 }));
-                var FileUniqueKey = Mod.P_Translator.GetFileUniqueKey();
+                var FileUniqueKey = NIM_Engine.GetFileUniqueKey();
 
                 if (FileUniqueKey > 0)
                 {
                     int CallFuncCount = 0;
 
-                    string SetPath = NIMApp.GetFullPath(@"\Library\" + Mod.P_Translator.LastLoadFileName + ".Json");
+                    string SetPath = NIMApp.GetFullPath(@"\Library\" + NIM_Engine.LastLoadFileName + ".Json");
 
                     if (File.Exists(SetPath))
                     {
@@ -1296,8 +1295,9 @@ namespace NIM.UIManagement
             {
                 TransListView.RealLines[i].Translated = TransListView.RealLines[i].Source + "(" + i.ToString() + ")";
 
-                var Link = Mod.P_Translator.GetLink();
-                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated,0);
+                TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
+                var Link = LinkRef;
+                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated,1);
 
                 TransListView.RealLines[i].SyncUI(TransListView);
             }
@@ -1354,12 +1354,12 @@ namespace NIM.UIManagement
 
         private void SpeakFromStr(object sender, MouseButtonEventArgs e)
         {
-            SpeechHelper.TryPlaySound(this.Mod.P_Translator.From,FromStr.Text);
+            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(),FromStr.Text);
         }
 
         private void SpeakToStr(object sender, MouseButtonEventArgs e)
         {
-            SpeechHelper.TryPlaySound(this.Mod.P_Translator.To, ToStr.Text);
+            SpeechHelper.TryPlaySound(EngineDispatcher.GetTo(), ToStr.Text);
         }
         private void UPSelecter_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -1397,16 +1397,16 @@ namespace NIM.UIManagement
 
             if (SelectIDs.Count > 0)
             {
-                List<int> PreviousIDs = HistoryDBCache.GetPreviousIDs(this.Mod.P_Translator.GetFileUniqueKey(), SelectIDs[0]);
+                List<int> PreviousIDs = HistoryDBCache.GetPreviousIDs(NIM_Engine.GetFileUniqueKey(), SelectIDs[0]);
 
                 if (PreviousIDs.Count == 0) return;
 
                 //Points to the current node.
-                HistoryDBCache.SelectID(this.Mod.P_Translator.GetFileUniqueKey(), PreviousIDs[0]);
+                HistoryDBCache.SelectID(NIM_Engine.GetFileUniqueKey(), PreviousIDs[0]);
 
                 RestoreRecordHistory(PreviousIDs, false);
                 //must redirect to the affected line; otherwise, the user won't know where they've been rolled back to.
-                var Current = HistoryDBCache.IDToHistoryItem(this.Mod.P_Translator.GetFileUniqueKey(), PreviousIDs[0]);
+                var Current = HistoryDBCache.IDToHistoryItem(NIM_Engine.GetFileUniqueKey(), PreviousIDs[0]);
                 if (Current != null)
                 {
                     if (!this.TransListView.IsKeyInViewport(Current.Key))
@@ -1425,15 +1425,15 @@ namespace NIM.UIManagement
 
             if (SelectIDs.Count > 0)
             {
-                List<int> NextIDs = HistoryDBCache.GetNextIDs(this.Mod.P_Translator.GetFileUniqueKey(), SelectIDs[0]);
+                List<int> NextIDs = HistoryDBCache.GetNextIDs(NIM_Engine.GetFileUniqueKey(), SelectIDs[0]);
 
                 if (NextIDs.Count == 0) return;
 
-                HistoryDBCache.SelectID(this.Mod.P_Translator.GetFileUniqueKey(), NextIDs[0]);
+                HistoryDBCache.SelectID(NIM_Engine.GetFileUniqueKey(), NextIDs[0]);
 
                 RestoreRecordHistory(NextIDs, true);
 
-                var Current = HistoryDBCache.IDToHistoryItem(this.Mod.P_Translator.GetFileUniqueKey(), NextIDs[0]);
+                var Current = HistoryDBCache.IDToHistoryItem(NIM_Engine.GetFileUniqueKey(), NextIDs[0]);
                 if (Current != null)
                 {
                     if (!this.TransListView.IsKeyInViewport(Current.Key))
@@ -1520,7 +1520,7 @@ namespace NIM.UIManagement
 
         public List<int> GetSelectRecordHistoryKey()
         {
-            int FileUniqueKey = this.Mod.P_Translator.GetFileUniqueKey();
+            int FileUniqueKey = NIM_Engine.GetFileUniqueKey();
 
             var IDs = HistoryDBCache.GetSelectIDs(FileUniqueKey);
 
@@ -1547,7 +1547,7 @@ namespace NIM.UIManagement
                 List<string> UPDateKeys = new List<string>();
                 for (int i = 0; i < GetIDs.Count; i++)
                 {
-                    var GetHistoryItem = HistoryDBCache.IDToHistoryItem(this.Mod.P_Translator.GetFileUniqueKey(), GetIDs[i]);
+                    var GetHistoryItem = HistoryDBCache.IDToHistoryItem(NIM_Engine.GetFileUniqueKey(), GetIDs[i]);
 
                     var Row = this.TransListView.KeyToFakeGrid(GetHistoryItem.Key);
                     bool IsCloud = false;
@@ -1555,24 +1555,19 @@ namespace NIM.UIManagement
 
                     if (IsCloud)
                     {
-                        CloudDBCache.DeleteCache(GetHistoryItem.FileUniqueKey, GetHistoryItem.Key, this.Mod.P_Translator.To);
+                        CloudDBCache.DeleteCache(GetHistoryItem.FileUniqueKey, GetHistoryItem.Key, EngineDispatcher.GetTo());
                     }
                     else
                     {
-                        LocalDBCache.DeleteCache(GetHistoryItem.FileUniqueKey, GetHistoryItem.Key, this.Mod.P_Translator.To);
+                        LocalDBCache.DeleteCache(GetHistoryItem.FileUniqueKey, GetHistoryItem.Key, EngineDispatcher.GetTo());
                     }
 
+                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+
                     string NewText = "";
-                    if (!IsNext)
-                    {
-                        NewText = GetHistoryItem.CurrentText;
-                        this.Mod.P_Translator.SyncLink(GetHistoryItem.Key, Row.Source, new P_String(GetHistoryItem.CurrentText, 0, GetHistoryItem.RangeID));
-                    }
-                    else
-                    {
-                        NewText = GetHistoryItem.CurrentText;
-                        this.Mod.P_Translator.SyncLink(GetHistoryItem.Key, Row.Source, new P_String(GetHistoryItem.CurrentText, 0, GetHistoryItem.RangeID));
-                    }
+
+                    NewText = GetHistoryItem.CurrentText;
+                    Link[GetHistoryItem.Key] = new P_String(GetHistoryItem.CurrentText, 1, GetHistoryItem.RangeID);
 
                     Row.Translated = NewText;
 
@@ -1631,13 +1626,14 @@ namespace NIM.UIManagement
 
                         GetGrid.Translated = ToStr.Text;
 
+                        TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+
                         try
                         {
-                            if (CloudDBCache.FindCache(Mod.P_Translator.GetFileUniqueKey(), GetGrid.Key, Mod.P_Translator.To).Equals(GetGrid.Translated))
+                            var To = EngineDispatcher.GetTo();
+                            if (CloudDBCache.FindCache(NIM_Engine.GetFileUniqueKey(), GetGrid.Key, To).Equals(GetGrid.Translated))
                             {
-                                LocalDBCache.DeleteCache(Mod.P_Translator.GetFileUniqueKey(), GetGrid.Key, Mod.P_Translator.To);
-
-                                var Link = Mod.P_Translator.GetLink();
+                                LocalDBCache.DeleteCache(NIM_Engine.GetFileUniqueKey(), GetGrid.Key, To);
 
                                 Link[GetGrid.Key] = new P_String(GetGrid.Translated,1);
 
@@ -1645,7 +1641,7 @@ namespace NIM.UIManagement
                             }
                             else
                             {
-                                Mod.P_Translator.SyncLink(GetGrid.Key, GetGrid.Source,new P_String(GetGrid.Translated,1));
+                                Link[GetGrid.Key] = new P_String(GetGrid.Translated, 1);
                             }
                         }
                         catch { }
@@ -1688,115 +1684,87 @@ namespace NIM.UIManagement
         public bool SingleTrans = false;
         public void TranslateCurrent()
         {
-            Mod.MakeReady();
+            Mod.SetProtectedPatterns();
 
             lock (TranslateLocker)
             {
-                if (TransListView != null)
+                if (TransListView == null)
                 {
-                    if (P_Convert.ObjToStr(TranslateBtnFont.Content).Equals("Translate"))
-                    {
-                        FakeGrid QueryGrid = TransListView.KeyToFakeGrid(LastSetKey);
-
-                        if (QueryGrid != null && TranslateTrd == null)
-                        {
-                            bool IsCloud = false;
-                            QueryGrid.SyncData(Mod, ref IsCloud);
-
-                            if (QueryGrid.Translated.Length > 0)
-                            {
-                                CloudDBCache.DeleteCache(Mod.P_Translator.GetFileUniqueKey(), QueryGrid.Key, Mod.P_Translator.To);
-                            }
-
-                            string Emotion = "";
-
-                            if (this.Mod.Type == GameFileType.ESP)
-                            {
-                                Emotion = this.Mod.EspReader.QueryEmotion(this.Mod.EspReader.Records[QueryGrid.Key]);
-                            }
-
-                            BaseUnit SetUnit = new BaseUnit(Mod.P_Translator.GetFileUniqueKey(), QueryGrid.Key, QueryGrid.Type, QueryGrid.Source, QueryGrid.Translated, Emotion, 100);
-
-                            CanEditTransView(false);
-
-                            TranslateCTS = new CancellationTokenSource();
-                            CancellationToken Token = TranslateCTS.Token;
-
-                            TranslateTrd = new Thread(() =>
-                            {
-                                try
-                                {
-                                    SingleTrans = true;
-
-                                    this.Dispatcher.Invoke(new Action(() =>
-                                    {
-                                        TranslateBtnFont.Content = "Translating..." + "(Click to cancel)";
-                                        ThreadInFo.Visibility = Visibility.Visible;
-                                    }));
-
-                                    SetUnit.Translated = string.Empty;
-                                    UnitGroup Result =
-                                       Mod.P_Translator.Translate(SetUnit, Token, false);
-
-                                    Token.ThrowIfCancellationRequested();
-
-                                    string GetTranslated =
-                                        Result.GetFrist().Translated;
-
-                                    CanEditTransView(true);
-
-                                    this.Dispatcher.Invoke(new Action(() =>
-                                    {
-                                        TranslateBtnFont.Content = "Translating...";
-
-                                        if (Mod.TranslationStatus == StateControl.Null ||
-                                            Mod.TranslationStatus == StateControl.Cancel)
-                                        {
-                                            ThreadInFo.Visibility = Visibility.Collapsed;
-                                        }
-
-                                        ToStr.Text = GetTranslated;
-                                    }));
-                                }
-                                catch (OperationCanceledException)
-                                {
-                                }
-                                finally
-                                {
-                                    CanEditTransView(true);
-
-                                    this.Dispatcher.Invoke(() =>
-                                    {
-                                        TranslateBtnFont.Content = "Translate";
-
-                                        ThreadInFo.Visibility = Visibility.Collapsed;
-                                    });
-
-                                    SingleTrans = false;
-
-                                    TranslateCTS?.Dispose();
-                                    TranslateCTS = null;
-
-                                    TranslateTrd = null;
-                                }
-                            });
-
-                            TranslateTrd.Start();
-                        }
-                    }
-                    else
-                    {
-                        TranslateCTS?.Cancel();
-
-                        InteractiveView.CloseAll();
-
-                        TranslateBtnFont.Content = "Translate";
-
-                        SingleTrans = false;
-                        ThreadInFo.Visibility = Visibility.Collapsed;
-                    }
+                    return;
                 }
+
+                if (!P_Convert.ObjToStr(TranslateBtnFont.Content).Equals("Translate"))
+                {
+                    TranslateCTS?.Cancel();
+                    TranslateCTS = null;
+
+                    InteractiveView.CloseAll();
+
+                    ResetTranslateState();
+                    return;
+                }
+
+                FakeGrid QueryGrid = TransListView.KeyToFakeGrid(LastSetKey);
+
+                if (QueryGrid == null || TranslateCTS != null || TranslatorHub.IsNull())
+                {
+                    return;
+                }
+
+                bool IsCloud = false;
+                QueryGrid.SyncData(Mod, ref IsCloud);
+
+                if (QueryGrid.Translated.Length > 0)
+                {
+                    CloudDBCache.DeleteCache(NIM_Engine.GetFileUniqueKey(), QueryGrid.Key, EngineDispatcher.GetTo());
+                }
+
+                string Emotion = "";
+
+                if (Mod.Type == GameFileType.ESP)
+                {
+                    Emotion = Mod.EspReader.QueryEmotion(Mod.EspReader.Records[QueryGrid.Key]);
+                }
+
+                BaseUnit SetUnit = new BaseUnit(NIM_Engine.GetFileUniqueKey(), QueryGrid.Key, QueryGrid.Type, QueryGrid.Source, QueryGrid.Translated, Emotion, 100);
+                SetUnit.Translated = string.Empty;
+
+                var Cts = new CancellationTokenSource();
+                TranslateCTS = Cts;
+
+                SingleTrans = true;
+                CanEditTransView(false);
+                TranslateBtnFont.Content = "Translating..." + "(Click to cancel)";
+                ThreadInFo.Visibility = Visibility.Visible;
+
+                EngineDispatcher.TranslateAsync(new UnitGroup(SetUnit), (IsSuccess, Result) =>
+                {
+                    bool IsCurrent = TranslateCTS == Cts;
+                    Cts.Dispose();
+
+                    if (!IsCurrent)
+                    {
+                        return;
+                    }
+
+                    TranslateCTS = null;
+
+                    if (IsSuccess)
+                    {
+                        ToStr.Text = Result.GetFirst().Translated;
+                    }
+
+                    ResetTranslateState();
+                }, Cts.Token);
             }
+        }
+
+        private void ResetTranslateState()
+        {
+            SingleTrans = false;
+            CanEditTransView(true);
+            TranslateBtnFont.Content = "Translate";
+            ThreadInFo.Visibility = Visibility.Collapsed;
         }
 
         public void NextAuto()
@@ -1823,7 +1791,7 @@ namespace NIM.UIManagement
 
                 if ((GetLine.Source + GetLine.RealSource).Trim().Length > 0)
                 {
-                    if (P_Language.Detect(GetLine.Source,LanguageDetectMode.Line) != Mod.P_Translator.To.Name)
+                    if (P_Language.Detect(GetLine.Source,LanguageDetectMode.Line).Name != EngineDispatcher.GetTo().Name)
                     {
                         if (GetLine.Translated.Length == 0 && (new TranslationPreprocessor().IsOnlySymbolsAndSpaces(GetLine.Source + GetLine.RealSource)) == false)
                         {
@@ -1948,19 +1916,20 @@ namespace NIM.UIManagement
             bool? GetCloudTranslationCache = CloudTranslationCache.IsChecked;
             bool? GetUserTranslationCache = UserTranslationCache.IsChecked;
 
-            int Key = Mod.P_Translator.GetFileUniqueKey();
+            var To = EngineDispatcher.GetTo().Code;
+            int Key = NIM_Engine.GetFileUniqueKey();
             if (GetCloudTranslationCache == true)
             {
                 var CloudTrans = new DataBaseView();
                 CloudTrans.Show();
-                CloudTrans.QueryFirst($"Select * From CloudTranslation Where [FileUniqueKey] = {Key} And [To] = '{Mod.P_Translator.To.Code}' Limit 100000");
+                CloudTrans.QueryFirst($"Select * From CloudTranslation Where [FileUniqueKey] = {Key} And [To] = '{To}' Limit 100000");
             }
 
             if (GetUserTranslationCache == true)
             {
                 var UserTranslation = new DataBaseView();
                 UserTranslation.Show();
-                UserTranslation.QueryFirst($"Select * From LocalTranslation Where [FileUniqueKey] = {Key} And [To] = '{Mod.P_Translator.To.Code}' Limit 100000");
+                UserTranslation.QueryFirst($"Select * From LocalTranslation Where [FileUniqueKey] = {Key} And [To] = '{To}' Limit 100000");
             }
         }
 
@@ -1969,7 +1938,8 @@ namespace NIM.UIManagement
             Application.Current.Dispatcher.Invoke(new Action(() =>
             {
                 EmptyFromAndToText();
-                Mod.P_Translator.GetLink().Clear();
+
+                //Mod.P_Translator.GetLink().Clear();???
 
                 if (TransListView != null)
                 {
@@ -2012,25 +1982,23 @@ namespace NIM.UIManagement
                                             ClearCacheRButton.Content = "Clearing Cache...";
                                         }));
 
+                                        Mod.CancelTranslationWork();
+
                                         int CallFuncCount = 0;
                                         if (GetCloudTranslationCache == true)
                                         {
-                                            Mod.P_Translator.ClearAICache();
-
-                                            if (CloudDBCache.ClearCloudCache(Mod.P_Translator.GetFileUniqueKey()))
+                                            if (CloudDBCache.ClearCloudCache(NIM_Engine.GetFileUniqueKey()))
                                             {
-                                                var GetBatchCore = Mod.P_Translator.GetAggregationTranslator();
-                                                if (GetBatchCore != null)
-                                                {
-                                                    GetBatchCore.TranslatedCount = 0;
-                                                }
+                                                TranslatorHub.Execute(TranslatorCommand.Close);
+                                                TranslatorHub.CreateInstance();
+
                                                 NIM_Engine.LocalDB?.Vacuum();
                                                 CallFuncCount++;
                                             }
                                         }
                                         if (GetUserTranslationCache == true)
                                         {
-                                            LocalDBCache.ClearLocalCache(Mod.P_Translator.GetFileUniqueKey());
+                                            LocalDBCache.ClearLocalCache(NIM_Engine.GetFileUniqueKey());
                                             {
                                                 NIM_Engine.LocalDB?.Vacuum();
                                                 CallFuncCount++;
@@ -2048,8 +2016,6 @@ namespace NIM.UIManagement
                                     {
 
                                     }
-
-                                    Mod.CancelTranslateWork();
 
                                     while (Mod.PreparingTrd != null)
                                     {
@@ -2135,157 +2101,157 @@ namespace NIM.UIManagement
         public bool BarInit = false;
         public void CalcStatistics()
         {
-            try
-            {
-                int ModifyCount = 0;
+            //try
+            //{
+            //    int ModifyCount = 0;
 
-                bool FromCore = false;
-                var GetBatchCore = Mod?.P_Translator?.GetAggregationTranslator();
-                if (GetBatchCore != null)
-                {
-                    if (GetBatchCore.Container != null && GetBatchCore.State == TranslationRunState.Running && !SingleTrans)
-                    {
-                        ModifyCount = (GetBatchCore.BaseTranslatedCount + GetBatchCore.TranslatedCount);
+            //    bool FromCore = false;
+            //    var GetBatchCore = Mod?.P_Translator?.GetAggregationTranslator();
+            //    if (GetBatchCore != null)
+            //    {
+            //        if (GetBatchCore.Container != null && GetBatchCore.State == TranslationRunState.Running && !SingleTrans)
+            //        {
+            //            ModifyCount = (GetBatchCore.BaseTranslatedCount + GetBatchCore.TranslatedCount);
 
-                        if (ModifyCount > this.TransListView.RealLines.Count)
-                        {
-                            ModifyCount = this.TransListView.RealLines.Count;
-                        }
+            //            if (ModifyCount > this.TransListView.RealLines.Count)
+            //            {
+            //                ModifyCount = this.TransListView.RealLines.Count;
+            //            }
 
-                        FromCore = true;
-                    }
+            //            FromCore = true;
+            //        }
 
-                }
+            //    }
 
-                if (!FromCore)
-                {
-                    ModifyCount = Mod.P_Translator.CalcTranslatedCount(0);
-                }
+            //    if (!FromCore)
+            //    {
+            //        ModifyCount = NIM_Engine.CalcTranslatedCount(0,NIMApp.SelfSetting.TargetLanguage);
+            //    }
 
-                this.Dispatcher.Invoke(new Action(() =>
-                {
-                    if (Mod != null)
-                        if (Mod.P_Translator.GetAggregationTranslator() != null)
-                        {
-                            var BatchCore = Mod.P_Translator.GetAggregationTranslator();
-                            if (ScanAnimator != null)
-                            {
-                                if (ModifyCount > 0 && BatchCore.State == TranslationRunState.Running)
-                                {
-                                    if (!BarInit)
-                                    {
-                                        BarEffect.Dispatcher.Invoke(new Action(() =>
-                                        {
-                                            BarEffect.Width = 30;
-                                        }));
+            //    this.Dispatcher.Invoke(new Action(() =>
+            //    {
+            //        if (Mod != null)
+            //            if (Mod.P_Translator.GetAggregationTranslator() != null)
+            //            {
+            //                var BatchCore = Mod.P_Translator.GetAggregationTranslator();
+            //                if (ScanAnimator != null)
+            //                {
+            //                    if (ModifyCount > 0 && BatchCore.State == TranslationRunState.Running)
+            //                    {
+            //                        if (!BarInit)
+            //                        {
+            //                            BarEffect.Dispatcher.Invoke(new Action(() =>
+            //                            {
+            //                                BarEffect.Width = 30;
+            //                            }));
 
-                                        BarInit = true;
-                                    }
-                                    ScanAnimator.Start();
-                                }
-                                else
-                                {
-                                    ScanAnimator.Stop();
-                                }
-                            }
+            //                            BarInit = true;
+            //                        }
+            //                        ScanAnimator.Start();
+            //                    }
+            //                    else
+            //                    {
+            //                        ScanAnimator.Stop();
+            //                    }
+            //                }
 
-                            if ((BatchCore.State == TranslationRunState.Running) || SingleTrans)
-                            {
-                                int Current = BatchCore.GetWorkingThreadCount();
+            //                if ((BatchCore.State == TranslationRunState.Running) || SingleTrans)
+            //                {
+            //                    int Current = BatchCore.GetWorkingThreadCount();
 
-                                if (SingleTrans)
-                                {
-                                    ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", Current + 1, NIMApp.EngineSetting.MaxThreadCount + 1);
-                                }
-                                else
-                                {
-                                    ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", Current, NIMApp.EngineSetting.MaxThreadCount);
-                                }
-                            }
-                            else
-                            if (BatchCore.State == TranslationRunState.Paused)
-                            {
-                                ThreadInFo.Content = string.Format("Thread(Current:0,Max:{0})", NIMApp.EngineSetting.MaxThreadCount);
-                            }
-                        }
-                        else
-                        {
-                            if (SingleTrans)
-                            {
-                                ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", 1, NIMApp.EngineSetting.MaxThreadCount + 1);
-                            }
-                        }
+            //                    if (SingleTrans)
+            //                    {
+            //                        ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", Current + 1, NIMApp.EngineSetting.MaxThreadCount + 1);
+            //                    }
+            //                    else
+            //                    {
+            //                        ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", Current, NIMApp.EngineSetting.MaxThreadCount);
+            //                    }
+            //                }
+            //                else
+            //                if (BatchCore.State == TranslationRunState.Paused)
+            //                {
+            //                    ThreadInFo.Content = string.Format("Thread(Current:0,Max:{0})", NIMApp.EngineSetting.MaxThreadCount);
+            //                }
+            //            }
+            //            else
+            //            {
+            //                if (SingleTrans)
+            //                {
+            //                    ThreadInFo.Content = string.Format("Thread(Current:{0},Max:{1})", 1, NIMApp.EngineSetting.MaxThreadCount + 1);
+            //                }
+            //            }
 
-                    if (TransListView != null)
-                    {
-                        GetGlobalTransCount();
+            //        if (TransListView != null)
+            //        {
+            //            GetGlobalTransCount();
 
-                        if (ReadTrdWorkState)
-                        {
-                            if (Mod.TranslationStatus == StateControl.Cancel || Mod.TranslationStatus == StateControl.Null)
-                            {
-                                TransProcess.Content = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
-                            }
+            //            if (ReadTrdWorkState)
+            //            {
+            //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
+            //                {
+            //                    TransProcess.Content = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
+            //                }
 
-                            TypeSelector.Opacity = 0.5;
-                            TypeSelector.IsEnabled = false;
+            //                TypeSelector.Opacity = 0.5;
+            //                TypeSelector.IsEnabled = false;
 
-                            ViewModel.Opacity = 0.5;
-                            ViewModel.IsHitTestVisible = false;
-                        }
-                        else
-                        {
-                            if (Mod.TranslationStatus == StateControl.Cancel || Mod.TranslationStatus == StateControl.Null)
-                            {
-                                TransProcess.Content = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
-                            }
+            //                ViewModel.Opacity = 0.5;
+            //                ViewModel.IsHitTestVisible = false;
+            //            }
+            //            else
+            //            {
+            //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
+            //                {
+            //                    TransProcess.Content = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
+            //                }
 
-                            TypeSelector.Opacity = 1;
-                            TypeSelector.IsEnabled = true;
+            //                TypeSelector.Opacity = 1;
+            //                TypeSelector.IsEnabled = true;
 
-                            ViewModel.Opacity = 1;
-                            ViewModel.IsHitTestVisible = true;
-                        }
+            //                ViewModel.Opacity = 1;
+            //                ViewModel.IsHitTestVisible = true;
+            //            }
 
-                        double GetRate = ((double)ModifyCount / (double)GlobalTransCount);
+            //            double GetRate = ((double)ModifyCount / (double)GlobalTransCount);
 
-                        if (GetRate > 0)
-                        {
-                            try
-                            {
-                                if (!Double.IsInfinity(GetRate))
-                                    ProcessBar.Width = ProcessBarControl.ActualWidth * GetRate;
-                            }
-                            catch { }
-                        }
-                        else
-                        {
-                            try
-                            {
-                                ProcessBar.Width = 0;
-                            }
-                            catch { }
-                        }
-                    }
-                }));
-            }
-            catch { }
+            //            if (GetRate > 0)
+            //            {
+            //                try
+            //                {
+            //                    if (!Double.IsInfinity(GetRate))
+            //                        ProcessBar.Width = ProcessBarControl.ActualWidth * GetRate;
+            //                }
+            //                catch { }
+            //            }
+            //            else
+            //            {
+            //                try
+            //                {
+            //                    ProcessBar.Width = 0;
+            //                }
+            //                catch { }
+            //            }
+            //        }
+            //    }));
+            //}
+            //catch { }
         }
 
         public void CancelBatchTranslation()
         {
             try
             {
-                Mod.TranslationStatus = StateControl.Cancel;
-                Mod.SyncTransState(
-                new Action(() =>
-                {
-                    Application.Current.Dispatcher.Invoke(new Action(() =>
-                    {
-                        this.SyncTransStateUI();
-                    }));
-                })
-                , false);
+                Mod.StateControlCode = StateControl.Cancel;
+                //Mod.SyncTransState(
+                //new Action(() =>
+                //{
+                //    Application.Current.Dispatcher.Invoke(new Action(() =>
+                //    {
+                //        this.SyncTransStateUI();
+                //    }));
+                //})
+                //, false);
             }
             catch
             {
@@ -2306,7 +2272,7 @@ namespace NIM.UIManagement
 
             EmptyFromAndToText();
 
-            Mod.P_Translator.Close();
+            TranslatorHub.Execute(TranslatorCommand.Close);
 
             CurrentSearchData = new SearchData();
 
@@ -2342,9 +2308,10 @@ namespace NIM.UIManagement
                 GlobalTransCount = 0;
             }).Start();
 
-            Mod.CancelTranslateWork();
+            Mod.CancelTranslationWork();
 
-            Mod.P_Translator.GetLink().Clear();
+            TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+            Link?.Clear();
 
             if (CurrentHistory != null)
             {
@@ -2407,14 +2374,14 @@ namespace NIM.UIManagement
         {
             if (TranslateView.CurrentHistory == null)
             {
-                TranslateView.CurrentHistory = new HistoryWindow(this.Mod.P_Translator.GetFileUniqueKey());
+                TranslateView.CurrentHistory = new HistoryWindow(NIM_Engine.GetFileUniqueKey());
 
                 TranslateView.CurrentHistory.Show();
                 TranslateView.CurrentHistory.UpdateFollowPosition();
             }
             else
             {
-                TranslateView.CurrentHistory.FileUniqueKey = this.Mod.P_Translator.GetFileUniqueKey();
+                TranslateView.CurrentHistory.FileUniqueKey = NIM_Engine.GetFileUniqueKey();
 
                 TranslateView.CurrentHistory.UpdateFollowPosition();
                 TranslateView.CurrentHistory.RefreshData();
