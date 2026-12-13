@@ -8,10 +8,8 @@ using NIM.SkyrimManage;
 using NIM.UIManagement;
 using NIMEngine.ADO;
 using NIMEngine.Engine;
-using NIMEngine.Engine.ADO;
 using NIMEngine.Events;
 using NIMEngine.Memory;
-using NIMEngine.Translate;
 using NIMEngine.Unit;
 using NIM.ApplicationLayer;
 using NIMEngine;
@@ -359,10 +357,17 @@ namespace NIM.SkyrimManagement
         }
         public void Close()
         {
+            NIM_Engine.ClearLoadFile();
+
             EngineDispatcher.CurrentMod = null;
 
             DialNodeCache.Clear();
             OriginalDictionaryReader.Close();
+
+            if (!TranslatorHub.IsNull())
+            {
+                TranslatorHub.ClearLink();
+            }
 
             switch (this.Type)
             {
