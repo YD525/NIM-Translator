@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NIM.ModParser;
-using NIMEngine;
 using NIMEngine.Game;
-using NIMEngine.Language;
-using NIMEngine.Translate;
 
 namespace NIM.SkyrimManagement
 {
@@ -79,7 +76,6 @@ namespace NIM.SkyrimManagement
 
     public class ModReader
     {
-        private Translator _Instance;
 
         public EspReader Esp = null;
         public PexReader Pex = null;
@@ -88,7 +84,6 @@ namespace NIM.SkyrimManagement
         public void Init()
         {
             Close();
-            _Instance = new Translator("ModSearch", P_Language.English, P_Language.English, true);
 
             Esp = new EspReader();
             Esp.Create(0, new NIMEngine.Memory.P_Dict<string, NIMEngine.Memory.P_String>());
@@ -145,9 +140,6 @@ namespace NIM.SkyrimManagement
 
         public void Close()
         {
-            _Instance?.Close();
-            _Instance = null;
-
             Esp?.Close();
             Pex?.Close();
             MCM?.Close();
@@ -291,7 +283,7 @@ namespace NIM.SkyrimManagement
                     IsMod = true;
                 }
                 else
-                if (Extension.Equals(".esp") || Extension.Equals(".esm") || Extension.Equals(".esl") || P_ModReader.SupportedFileExtensions.Contains(Extension))
+                if (Extension.Equals(".esp") || Extension.Equals(".esm") || Extension.Equals(".esl") || ModReaderHub.SupportedFileExtensions.Contains(Extension))
                 {
                     //Esp
                     AvailableFiles.Add(GetFile);
@@ -308,7 +300,7 @@ namespace NIM.SkyrimManagement
                     var InFo = new FileInfo(GetFile);
                     string Extension = InFo.Extension;
 
-                    if (Extension.Equals(".pex") || P_ModReader.SupportedFileExtensions.Contains(Extension))
+                    if (Extension.Equals(".pex") || ModReaderHub.SupportedFileExtensions.Contains(Extension))
                     {
                         //Script
                         AvailableFiles.Add(GetFile);
@@ -326,7 +318,7 @@ namespace NIM.SkyrimManagement
                     var InFo = new FileInfo(GetFile);
                     string Extension = InFo.Extension;
 
-                    if (Extension.Equals(".dll") || P_ModReader.SupportedFileExtensions.Contains(Extension))
+                    if (Extension.Equals(".dll") || ModReaderHub.SupportedFileExtensions.Contains(Extension))
                     {
                         //DLL 
                         IsMod = true;
@@ -343,7 +335,7 @@ namespace NIM.SkyrimManagement
                     var InFo = new FileInfo(GetFile);
                     string Extension = InFo.Extension;
 
-                    if (Extension.Equals(".txt") || P_ModReader.SupportedFileExtensions.Contains(Extension))
+                    if (Extension.Equals(".txt") || ModReaderHub.SupportedFileExtensions.Contains(Extension))
                     {
                         //Script MCM
                         AvailableFiles.Add(GetFile);
@@ -353,7 +345,7 @@ namespace NIM.SkyrimManagement
                 }
             }
 
-            foreach (var GetDir in P_ModReader.SupportedDirectoryStructs)
+            foreach (var GetDir in ModReaderHub.SupportedDirectoryStructs)
             {
                 string Dir = Path.Combine(ModPath, GetDir);
 

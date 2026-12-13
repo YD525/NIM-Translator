@@ -66,6 +66,50 @@ namespace NIM.TranslateManage
                 }
             }
         }
+        public static P_Language GetFrom()
+        {
+            var TryGetFrom = TranslatorHub.Execute(TranslatorCommand.GetFrom);
+
+            if (TryGetFrom.IsSuccess)
+            {
+                if (TryGetFrom.Values[0] != null)
+                {
+                    return TryGetFrom.Values[0] as P_Language;
+                }
+                else
+                {
+                    MessageBoxExtend.Show(
+                        NIMApp.WorkWin,
+                        "Msg",
+                        TranslatorHub.GetCurrentName() + "->" + "From is an unsupported language",
+                        PreviewDialogSeverity.Information);
+                }
+            }
+
+            return P_Language.English;
+        }
+        public static P_Language GetTo()
+        {
+            var TryGetTo = TranslatorHub.Execute(TranslatorCommand.GetTo);
+
+            if (TryGetTo.IsSuccess)
+            {
+                if (TryGetTo.Values[0] != null)
+                {
+                    return TryGetTo.Values[0] as P_Language;
+                }
+                else
+                {
+                    MessageBoxExtend.Show(
+                        NIMApp.WorkWin,
+                        "Msg",
+                        TranslatorHub.GetCurrentName() + "->" + "To is an unsupported language",
+                        PreviewDialogSeverity.Information);
+                }
+            }
+
+            return P_Language.English;
+        }
         public static void Init()
         {
             HumanTranslationApi.WaitHumanInput += new AwaitHumanTranslationHandler((Send) => 
@@ -99,6 +143,8 @@ namespace NIM.TranslateManage
 
                 return Received;
             });
+
+            var EngineEvents = EngineEvents<BaseUnit>.GetInstance();
 
             EngineEvents.SetDataCall += Recv;
             EngineEvents.SetBaseUnitStateChangedCallback += BaseUnitStateChanged;
@@ -170,67 +216,15 @@ namespace NIM.TranslateManage
             }));
         }
 
+        //string, object, string, object
         /// <summary>
         /// Protect the translation object being entered by the user from being changed
         /// </summary>
         /// <param name="Item"></param>
         /// <returns></returns>
-        public static UnitContext<BaseUnit> BaseUnitStateChanged(string ID,BaseUnit Item, UnitTranslationState State)
+        public static object BaseUnitStateChanged(string ID, object Item, object State)
         {
-            if (State == UnitTranslationState.Queued)
-            {
-                UnitContext<BaseUnit> Sign = new UnitContext<BaseUnit>();
-                Sign.Data = null;
-
-                NIMApp.WorkWin.Dispatcher.Invoke(new Action(() => {
-                    if (NIMApp.WorkWin != null)
-                    {
-                        for (int i = 0; i < NIMApp.WorkWin.TabViews.Children.Count; i++)
-                        {
-                            if (NIMApp.WorkWin.TabViews.Children[i] is TranslateView)
-                            {
-                                var Mod = (NIMApp.WorkWin.TabViews.Children[i] as TranslateView).Mod;
-
-                                if (Mod.Path.Equals(ID))//The reason for using the file path as the primary key ID is that a user cannot translate two pieces of content with the same path at the same time, and there are also limitations in the outer layer I implemented..
-                                {
-                                    //This way, you can determine which Translator the BaseUnit belongs to by its ID, and then retrieve the ListView control itself based on the ModFile ~.
-                                    var ListView = Mod.ListView;
-
-                                    FakeGrid QueryGrid = ListView.KeyToFakeGrid(Item.Key);
-
-                                    if (QueryGrid != null)
-                                    {
-                                        if (QueryGrid.Translated.Length == 0)
-                                        {
-                                            Sign.ControlSignal.Sign = 1;
-                                            Sign.Data = Item;
-                                        }
-                                        else
-                                        {
-                                            Sign.ControlSignal.Sign = -1;
-                                        }
-                                    }
-
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }));
-
-                if (Sign.Data != null)
-                {
-                    return Sign;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-
-           
-
-            return new UnitContext<BaseUnit>();
+            return null;
         }
 
         public class RecvListener

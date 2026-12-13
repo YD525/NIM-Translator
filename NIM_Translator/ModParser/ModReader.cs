@@ -53,11 +53,11 @@ namespace NIM.ModParser
 
                 if (Modify != 0)
                 {
-                    NIMEngine.Game.P_ModReader.SaveStarting = new P_ModReader.ModFileSaveStarting((ref string Path) => {
+                    ModReaderHub.SaveStarting = new ModReaderHub.ModFileSaveStarting((ref string Path) => {
 
                     });
 
-                    var EffectedCount = NIMEngine.Game.P_ModReader.Save(this.Key, Readers[this.Key]);
+                    var EffectedCount = ModReaderHub.Save(this.Key, Readers[this.Key]);
 
                     return EffectedCount;
                 }

@@ -27,6 +27,7 @@ using NIM.UIManagement.Preview;
 using NIM.ModParser;
 using NIM.UIManagement.Main;
 using NIMEngine.Game;
+using NIMEngine.Unit;
 
 namespace NIM
 {
@@ -103,7 +104,7 @@ namespace NIM
                     return NIM_Engine.DisablePlugin(Key);
                 });
 
-                EngineEvents.SetBookTranslateCallback += BookTransCallBack;
+                EngineEvents<BaseUnit>.GetInstance().SetBookTranslateCallback += BookTransCallBack;
 
                 SelectFristSettingNav();
                 InfoPage.SwitchPageByHorizontal(0);
@@ -143,7 +144,7 @@ namespace NIM
             {
                 if (ActiveTab.TransListView.RealLines.Count > 0)
                 {
-                    TranslateConfigView.SFrom.SelectedValue = ActiveTab.Mod.P_Translator.From.ToString();
+                    TranslateConfigView.SFrom.SelectedValue = TranslatorInterface.GetFrom().Name;
                 }
                 else
                 {
@@ -445,7 +446,7 @@ namespace NIM
                             PageIndex = 1;
                             StopLexGlowLoop();
 
-                            if (ActiveTab?.Mod?.TranslationStatus == StateControl.Run)
+                            if (ActiveTab?.Mod?.CurrentStateControl == StateControl.Run)
                             {
                                 YDChart.Start();
                             }

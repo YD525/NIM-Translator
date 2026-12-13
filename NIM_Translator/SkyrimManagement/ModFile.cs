@@ -498,7 +498,7 @@ namespace NIM.SkyrimManagement
 
         public Thread PreparingTrd = null;
 
-        public StateControl CurrentStateControl = StateControl.Null;
+        public StateControl StateControlCode = StateControl.Null;
 
         public bool PreparingComplete = false;
         public void SetTransBarTittle(string Log)
@@ -723,7 +723,7 @@ namespace NIM.SkyrimManagement
                     bool ExitListen = false;
 
                     TranslatorHub.ClearOnCommandCompleted();
-                    TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool>((Command, IsSuccess) =>
+                    TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool,object>((Command, IsSuccess,Data) =>
                     {
                         if (IsSuccess && Command == TranslatorCommand.PrepareAsync)
                         {
@@ -803,7 +803,7 @@ namespace NIM.SkyrimManagement
 
         public bool WaitPauseSign()
         {
-            while (CurrentStateControl == StateControl.Pause)
+            while (StateControlCode == StateControl.Pause)
             {
                 Thread.Sleep(1000);
             }
@@ -849,7 +849,7 @@ namespace NIM.SkyrimManagement
                 return;
             }
 
-            if (CurrentStateControl == StateControl.Run)
+            if (StateControlCode == StateControl.Run)
             {
                 if (!(bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Start).Values[0]) && PreparingComplete)
                 {
@@ -916,7 +916,7 @@ namespace NIM.SkyrimManagement
                                     {
                                         try
                                         {
-                                            if (CurrentStateControl == StateControl.Cancel)
+                                            if (StateControlCode == StateControl.Cancel)
                                             {
                                                 return;
                                             }
@@ -980,7 +980,7 @@ namespace NIM.SkyrimManagement
                 }
             }
             else
-            if (CurrentStateControl == StateControl.Pause)
+            if (StateControlCode == StateControl.Pause)
             {
                 if ((bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Pause).Values[0]))
                 {
@@ -991,7 +991,7 @@ namespace NIM.SkyrimManagement
                 }
             }
             else
-            if (CurrentStateControl == StateControl.Cancel || CurrentStateControl == StateControl.Null)
+            if (StateControlCode == StateControl.Cancel || StateControlCode == StateControl.Null)
             {
                 CancelTranslationWork();
 
@@ -1009,7 +1009,7 @@ namespace NIM.SkyrimManagement
             if (!TranslatorHub.IsNull())
             {
                 TranslatorHub.ClearOnCommandCompleted();
-                TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool>((Command, IsSuccess) =>
+                TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool,object>((Command, IsSuccess,Data) =>
                 {
                     if (IsSuccess && Command == TranslatorCommand.CancelAsync)
                     {

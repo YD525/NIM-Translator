@@ -11,6 +11,9 @@ using NIMEngine.Translate;
 using NIMEngine.Unit;
 using NIM.SkyrimManagement;
 using NIM.ModParser;
+using NIMEngine.Engine.Translate;
+using NIMEngine.Language;
+using NIM.TranslateManage;
 
 namespace NIM.ApplicationLayer
 {
@@ -105,12 +108,13 @@ namespace NIM.ApplicationLayer
         /// <param name="entry">The entry to translate.</param>
         /// <param name="cancellationToken">Cancels provider work cooperatively.</param>
         /// <returns>The provider-produced target text.</returns>
-        public string Translate(PreviewTranslationEntry entry, CancellationToken cancellationToken)
+        public string Translate(PreviewTranslationEntry Entry, CancellationToken CancellationToken)
         {
             ThrowIfDisposed();
-            if (entry == null)
+
+            if (Entry == null)
             {
-                throw new ArgumentNullException(nameof(entry));
+                throw new ArgumentNullException(nameof(Entry));
             }
 
             if (!NIM_Engine.CheckAvailableNodes())
@@ -118,26 +122,89 @@ namespace NIM.ApplicationLayer
                 throw new InvalidOperationException("No translation provider is enabled.");
             }
 
-            _modFile.MakeReady();
-            string emotion = string.Empty;
-            if (_modFile.Type == GameFileType.ESP && _modFile.EspReader.Records.ContainsKey(entry.Key))
+            if (!TranslatorHub.IsNull() && TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
             {
-                emotion = _modFile.EspReader.QueryEmotion(_modFile.EspReader.Records[entry.Key]);
+                TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+
+                _modFile.SetProtectedPatterns();
+
+                string Emotion = string.Empty;
+
+                if (_modFile.Type == GameFileType.ESP && _modFile.EspReader.Records.ContainsKey(Entry.Key))
+                {
+                    Emotion = _modFile.EspReader.QueryEmotion(_modFile.EspReader.Records[Entry.Key]);
+                }
+
+                var unit = new BaseUnit(
+                    NIM_Engine.GetFileUniqueKey(),
+                    Entry.Key,
+                    Entry.Type,
+                    Entry.SourceText,
+                    Entry.TargetText,
+                    Emotion,
+                    Entry.Score);
+
+                unit.Translated = string.Empty;
+
+                CancellationToken.ThrowIfCancellationRequested();
+
+                var Req = new EngineRequest(
+                    TranslatorHub.GetCurrentID(),
+                    null,
+                    LinkRef,
+                    string.Empty,
+                    new UnitGroup(unit),
+                    true,
+                    From,
+                    To);
+
+                TranslatorHub.ClearOnCommandCompleted();
+
+                string Result = null;
+
+                using (var WaitHandle = new ManualResetEventSlim(false))
+                {
+                    Action<TranslatorCommand, bool, object> Handler = (Command, IsSuccess, Data) =>
+                    {
+                        if (Command != TranslatorCommand.TranslateAsync)
+                        {
+                            return;
+                        }
+
+                        if (IsSuccess && Data is UnitGroup)
+                        {
+                            foreach (var GetUnit in ((UnitGroup)Data).Units)
+                            {
+                                if (GetUnit.Key == Entry.Key)
+                                {
+                                    LinkRef[GetUnit.Key] = new P_String(GetUnit.Translated, 0);
+                                    Result = GetUnit.Translated;
+                                    break;
+                                }
+                            }
+                        }
+
+                        WaitHandle.Set();
+                    };
+
+                    TranslatorHub.OnCommandCompleted += Handler;
+
+                    try
+                    {
+                        TranslatorHub.Execute(TranslatorCommand.TranslateAsync, P_Params.Set(Req));
+
+                        WaitHandle.Wait(CancellationToken);
+                    }
+                    finally
+                    {
+                        TranslatorHub.OnCommandCompleted -= Handler;
+                    }
+                }
+
+                return Result;
             }
 
-            var unit = new BaseUnit(
-                _modFile.P_Translator.GetFileUniqueKey(),
-                entry.Key,
-                entry.Type,
-                entry.SourceText,
-                entry.TargetText,
-                emotion,
-                entry.Score);
-            unit.Translated = string.Empty;
-            cancellationToken.ThrowIfCancellationRequested();
-            string result = _modFile.P_Translator.Translate(unit, cancellationToken, false).GetFrist().Translated;
-            cancellationToken.ThrowIfCancellationRequested();
-            return result ?? string.Empty;
+            return string.Empty;
         }
 
         /// <summary>
@@ -206,10 +273,7 @@ namespace NIM.ApplicationLayer
                 _modFile.OriginalDictionaryReader.UPDateTransText(entry.Key, entry.SourceText);
                 if (entry.IsModified)
                 {
-                    _modFile.P_Translator.SyncLink(
-                        entry.Key,
-                        entry.SourceText,
-                        new P_String(entry.TargetText, 1));
+                   
                 }
             }
 
@@ -305,11 +369,10 @@ namespace NIM.ApplicationLayer
                 throw new ArgumentException("At least one translation cache must be selected.");
             }
 
-            int fileKey = _modFile.P_Translator.GetFileUniqueKey();
+            int fileKey = NIM_Engine.GetFileUniqueKey();
             cancellationToken.ThrowIfCancellationRequested();
             if (clearProviderCache)
             {
-                _modFile.P_Translator.ClearAICache();
                 CloudDBCache.ClearCloudCache(fileKey);
             }
 
@@ -329,13 +392,14 @@ namespace NIM.ApplicationLayer
         public IReadOnlyList<PreviewTranslationHistoryItem> LoadTranslationHistory(
             CancellationToken cancellationToken)
         {
+
             ThrowIfDisposed();
-            int fileKey = _modFile.P_Translator.GetFileUniqueKey();
+            int fileKey = NIM_Engine.GetFileUniqueKey();
             Dictionary<string, PreviewTranslationEntry> entries = Entries
                 .GroupBy(entry => entry.Key, StringComparer.Ordinal)
                 .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
             var result = new List<PreviewTranslationHistoryItem>();
-            foreach (var item in HistoryDBCache.GetHistoryItems(fileKey, _modFile.P_Translator.To)
+            foreach (var item in HistoryDBCache.GetHistoryItems(fileKey, TranslatorInterface.GetTo())
                 .OrderBy(item => item.Rowid))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -363,7 +427,7 @@ namespace NIM.ApplicationLayer
         {
             ThrowIfDisposed();
             cancellationToken.ThrowIfCancellationRequested();
-            int fileKey = _modFile.P_Translator.GetFileUniqueKey();
+            int fileKey = NIM_Engine.GetFileUniqueKey();
             var item = HistoryDBCache.IDToHistoryItem(fileKey, rowId);
             if (item == null)
             {
@@ -379,10 +443,7 @@ namespace NIM.ApplicationLayer
 
             cancellationToken.ThrowIfCancellationRequested();
             HistoryDBCache.SelectID(fileKey, rowId);
-            _modFile.P_Translator.SyncLink(
-                item.Key,
-                entry.SourceText,
-                new P_String(item.CurrentText, 0, item.RangeID));
+           
             entry.TargetText = item.CurrentText;
             return entry;
         }
@@ -392,7 +453,7 @@ namespace NIM.ApplicationLayer
         public void SetCurrentTranslationHistory(int rowId)
         {
             ThrowIfDisposed();
-            HistoryDBCache.SelectID(_modFile.P_Translator.GetFileUniqueKey(), rowId);
+            HistoryDBCache.SelectID(NIM_Engine.GetFileUniqueKey(), rowId);
         }
 
         /// <summary>Deletes one engine translation history row.</summary>
@@ -400,14 +461,14 @@ namespace NIM.ApplicationLayer
         public void DeleteTranslationHistory(int rowId)
         {
             ThrowIfDisposed();
-            HistoryDBCache.DeleteHistory(_modFile.P_Translator.GetFileUniqueKey(), rowId);
+            HistoryDBCache.DeleteHistory(NIM_Engine.GetFileUniqueKey(), rowId);
         }
 
         /// <summary>Clears all engine translation history for the active project.</summary>
         public void ClearTranslationHistory()
         {
             ThrowIfDisposed();
-            if (!HistoryDBCache.ClearHistory(_modFile.P_Translator.GetFileUniqueKey()))
+            if (!HistoryDBCache.ClearHistory(NIM_Engine.GetFileUniqueKey()))
             {
                 throw new IOException("The active project history could not be cleared.");
             }
