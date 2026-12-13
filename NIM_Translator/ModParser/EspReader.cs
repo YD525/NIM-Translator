@@ -247,22 +247,29 @@ namespace NIM.ModParser
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        public struct C_LinkDIAL
+        public struct C_DialContextEntry
         {
-            public int HasData;
+            public int RecordOffset;
+            public int SubOffset;
             public C_DialResponseNode Head;
-            public IntPtr Links;      // pointer to array of C_DialResponseNode
+            public uint LinkStart;
             public uint LinkCount;
         }
 
-        [DllImport(DllName, CallingConvention = CallingConvention.StdCall)]
-        public static extern C_LinkDIAL C_GetDialContext(IntPtr handle, int RecordOffset, int SubOffset);
+        [StructLayout(LayoutKind.Sequential)]
+        public struct C_DialContextTable
+        {
+            public IntPtr Entries;    // pointer to array of C_DialContextEntry
+            public IntPtr Nodes;      // pointer to array of C_DialResponseNode
+            public uint EntryCount;
+            public uint NodeCount;
+        }
 
-        [DllImport(DllName, CallingConvention = CallingConvention.StdCall)]
-        public static extern C_LinkDIAL C_GetDialContextByDial(IntPtr handle, int RecordOffset);
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int C_BuildDialContextTable(IntPtr handle, out C_DialContextTable table);
 
-        [DllImport(DllName, CallingConvention = CallingConvention.StdCall)]
-        public static extern void C_FreeDialContext(ref C_LinkDIAL context);
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        public static extern void C_FreeDialContextTable(ref C_DialContextTable table);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         public static extern int C_GetTitleIndexByBookDesc(IntPtr Handle, int RecordOffset, int DescSubOffset);
@@ -490,7 +497,7 @@ namespace NIM.ModParser
                 PtrNewData = StringToUtf8Ptr(NewUtf8Data ?? "");
                 if (IsCell)
                 {
-                    if (C_ModifySubRecordByOffset(Instance, 1, ParentIndex, SubIndex, PtrNewData)>0)
+                    if (C_ModifySubRecordByOffset(Instance, 1, ParentIndex, SubIndex, PtrNewData) > 0)
                     {
                         return true;
                     }
@@ -608,13 +615,13 @@ namespace NIM.ModParser
 
         public string Source
         {
-            get 
+            get
             {
                 return this.String;
             }
             set
-            { 
-                
+            {
+
             }
         }
 
@@ -690,7 +697,7 @@ namespace NIM.ModParser
         public int FileUniqueKey = 0;
         public string CurrentPath = string.Empty;
 
-        private P_Dict<string, P_String> _LinkRef = null; 
+        private P_Dict<string, P_String> _LinkRef = null;
 
         // ── Constructor / destructor ──────────────────────────
         public void Create(int FileUniqueKey, P_Dict<string, P_String> Link)
@@ -824,6 +831,7 @@ namespace NIM.ModParser
             if (File.Exists(Path))
             {
                 Types.Clear();
+                InvalidateDialContexts();
 
                 int State = EspNative.C_ReadEsp(_Instance, Path);
 
@@ -855,9 +863,8 @@ namespace NIM.ModParser
 
         public bool Save(ref int ModifyCount)
         {
-            for (int i = 0; i < Records.Count; i++)
+            foreach (var Record in Records.Values)
             {
-                var Record = Records[Records.ElementAt(i).Key];
 
                 var GetTransData = _LinkRef[Record.UniqueKey];
                 if (GetTransData != null)
@@ -913,6 +920,7 @@ namespace NIM.ModParser
             GameCharacters.Clear();
             EnsureNotDisposed();
             CurrentPath = string.Empty;
+            InvalidateDialContexts();
             EspNative.C_Clear(_Instance);
         }
 
@@ -969,83 +977,103 @@ namespace NIM.ModParser
         }
 
         // ── Dialogue Context ──────────────────────────────────
+        // The whole table is built once by the native side, then served from memory.
+
+        private sealed class DialCache
+        {
+            public Dictionary<long, EspNative.C_DialContextEntry> Entries;
+            public EspNative.C_DialResponseNode[] Nodes;
+        }
+
+        private DialCache _DialCache;
+        private readonly object _LockDial = new object();
+
+        private static long MakeDialKey(int RecordOffset, int SubOffset)
+        {
+            return ((long)RecordOffset << 32) | (uint)SubOffset;
+        }
+
+        private void InvalidateDialContexts()
+        {
+            lock (_LockDial)
+            {
+                _DialCache = null;
+            }
+        }
+
+        private static T[] ReadArray<T>(IntPtr Ptr, uint Count) where T : struct
+        {
+            var Result = new T[Count];
+            int Size = Marshal.SizeOf(typeof(T));
+            for (int i = 0; i < Result.Length; i++)
+                Result[i] = (T)Marshal.PtrToStructure(new IntPtr(Ptr.ToInt64() + (long)i * Size), typeof(T));
+            return Result;
+        }
+
+        private DialCache GetDialCache()
+        {
+            lock (_LockDial)
+            {
+                EnsureNotDisposed();
+                if (_DialCache != null) return _DialCache;
+
+                EspNative.C_DialContextTable Table;
+                if (EspNative.C_BuildDialContextTable(_Instance, out Table) == 0) return null;
+
+                try
+                {
+                    var Entries = ReadArray<EspNative.C_DialContextEntry>(Table.Entries, Table.EntryCount);
+                    var Map = new Dictionary<long, EspNative.C_DialContextEntry>(Entries.Length);
+                    foreach (var Entry in Entries)
+                    {
+                        long Key = MakeDialKey(Entry.RecordOffset, Entry.SubOffset);
+                        if (!Map.ContainsKey(Key)) Map.Add(Key, Entry);
+                    }
+
+                    _DialCache = new DialCache
+                    {
+                        Entries = Map,
+                        Nodes = ReadArray<EspNative.C_DialResponseNode>(Table.Nodes, Table.NodeCount)
+                    };
+                    return _DialCache;
+                }
+                finally
+                {
+                    EspNative.C_FreeDialContextTable(ref Table);
+                }
+            }
+        }
+
+        private ManagedDialContext LookupDialContext(int RecordOffset, int SubOffset)
+        {
+            var Cache = GetDialCache();
+            if (Cache == null) return null;
+
+            EspNative.C_DialContextEntry Entry;
+            if (!Cache.Entries.TryGetValue(MakeDialKey(RecordOffset, SubOffset), out Entry)) return null;
+
+            var Context = new ManagedDialContext();
+            Context.Head = ConvertNode(Entry.Head);
+            for (int i = 0; i < (int)Entry.LinkCount; i++)
+                Context.Links.Add(ConvertNode(Cache.Nodes[(int)Entry.LinkStart + i]));
+            return Context;
+        }
+
         /// <summary>
         /// Get dialogue context for a specific dialogue node using record offset and sub-offset.
         /// </summary>
-        /// <param name="IsCell">0 for main records, 1 for CELL records (CELL records have no dialogue context)</param>
         /// <param name="RecordOffset">Index of the record in the records array</param>
         /// <param name="SubOffset">Index of the sub-record (NAM1) within the record</param>
         /// <returns>ManagedDialContext or null if not found</returns>
         private ManagedDialContext GetDialContext(int RecordOffset, int SubOffset)
         {
-            EnsureNotDisposed();
-            if (_Instance == IntPtr.Zero) return null;
-
-            EspNative.C_LinkDIAL rawContext = EspNative.C_GetDialContext(_Instance, RecordOffset, SubOffset);
-
-            if (rawContext.HasData == 0) return null;
-
-            try
-            {
-                var managedContext = new ManagedDialContext();
-
-                managedContext.Head = ConvertNode(rawContext.Head);
-
-                if (rawContext.LinkCount > 0 && rawContext.Links != IntPtr.Zero)
-                {
-                    int structSize = Marshal.SizeOf(typeof(EspNative.C_DialResponseNode));
-                    for (int i = 0; i < rawContext.LinkCount; i++)
-                    {
-                        IntPtr elementPtr = new IntPtr(rawContext.Links.ToInt64() + (i * structSize));
-
-                        var rawNode = (EspNative.C_DialResponseNode)Marshal.PtrToStructure(elementPtr, typeof(EspNative.C_DialResponseNode));
-
-                        managedContext.Links.Add(ConvertNode(rawNode));
-                    }
-                }
-
-                return managedContext;
-            }
-            finally
-            {
-                EspNative.C_FreeDialContext(ref rawContext);
-            }
+            return LookupDialContext(RecordOffset, SubOffset);
         }
 
         private ManagedDialContext GetDialContextByDial(int RecordOffset)
         {
-            EnsureNotDisposed();
-            if (_Instance == IntPtr.Zero) return null;
-
-            EspNative.C_LinkDIAL rawContext = EspNative.C_GetDialContextByDial(_Instance, RecordOffset);
-
-            if (rawContext.HasData == 0) return null;
-
-            try
-            {
-                var managedContext = new ManagedDialContext();
-
-                managedContext.Head = ConvertNode(rawContext.Head);
-
-                if (rawContext.LinkCount > 0 && rawContext.Links != IntPtr.Zero)
-                {
-                    int structSize = Marshal.SizeOf(typeof(EspNative.C_DialResponseNode));
-                    for (int i = 0; i < rawContext.LinkCount; i++)
-                    {
-                        IntPtr elementPtr = new IntPtr(rawContext.Links.ToInt64() + (i * structSize));
-
-                        var rawNode = (EspNative.C_DialResponseNode)Marshal.PtrToStructure(elementPtr, typeof(EspNative.C_DialResponseNode));
-
-                        managedContext.Links.Add(ConvertNode(rawNode));
-                    }
-                }
-
-                return managedContext;
-            }
-            finally
-            {
-                EspNative.C_FreeDialContext(ref rawContext);
-            }
+            // int.MinValue is the SubOffset of DIAL entries (DialTopicSubOffset in C++)
+            return LookupDialContext(RecordOffset, int.MinValue);
         }
 
         /// <summary>
@@ -1070,18 +1098,22 @@ namespace NIM.ModParser
 
         public string QueryEmotion(RecordItem Item)
         {
-            if (Item.ParentSig == "INFO" || Item.ParentSig == "DIAL")
+            // DIAL items never matched here: the links of a topic are INFO nodes.
+            if (Item.ParentSig != "INFO") return string.Empty;
+
+            var Cache = GetDialCache();
+            if (Cache == null) return string.Empty;
+
+            EspNative.C_DialContextEntry Entry;
+            if (!Cache.Entries.TryGetValue(MakeDialKey(Item.ParentIndex, Item.SubIndex), out Entry)) return string.Empty;
+
+            // Scan the cached nodes directly, without building a ManagedDialContext
+            for (int i = 0; i < (int)Entry.LinkCount; i++)
             {
-                var GetInFo = this.GetDialContext(Item);
-                if (GetInFo != null)
+                var Node = Cache.Nodes[(int)Entry.LinkStart + i];
+                if (Node.RecordOffset == Item.ParentIndex && Node.SubOffset == Item.SubIndex)
                 {
-                    foreach (var Get in GetInFo.Links)
-                    {
-                        if (Get.RecordOffset == Item.ParentIndex && Get.SubOffset == Item.SubIndex)
-                        {
-                            return EmotionTypeHelper.FromRaw(Get.EmotionType).ToString();
-                        }
-                    }
+                    return EmotionTypeHelper.FromRaw(Node.EmotionType).ToString();
                 }
             }
 

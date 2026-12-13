@@ -456,6 +456,8 @@ namespace NIM.SkyrimManagement
         }
         public List<BaseUnit> GetCanUseUnits(ref Dictionary<string, BaseUnit> SetDict)
         {
+            SetTransBarTittle("Synchronizing Data...");
+
             EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
             if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
@@ -468,7 +470,10 @@ namespace NIM.SkyrimManagement
 
             this.DialNodeCache.Clear();
 
-            for (int i = 0; i < ListView.Rows; i++)
+            int UpdateCount = 100;
+            int TotalRows = ListView.Rows;
+
+            for (int i = 0; i < TotalRows; i++)
             {
                 var Row = ListView.RealLines[i];
                 bool IsCloud = false;
@@ -645,6 +650,14 @@ namespace NIM.SkyrimManagement
                         BaseUnits.Add(Unit);
                     }
                 }
+
+                UpdateCount--;
+
+                if (UpdateCount <= 0 || i + 1 == TotalRows)
+                {
+                    SetTransBarTittle("Synchronizing Data(" + (i + 1) + "/" + TotalRows + ")...");
+                    UpdateCount = 100;
+                }
             }
 
             return BaseUnits;
@@ -700,9 +713,14 @@ namespace NIM.SkyrimManagement
                             ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
                             bool PrepareSuccess = false;
 
+                            double SetPercent = 0;
+
                             EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
                             {
                                 PrepareSuccess = IsSuccess;
+
+                                if (!IsSuccess) SetPercent = 100;
+
                                 PrepareDone.Set();
                             });
 
@@ -710,7 +728,7 @@ namespace NIM.SkyrimManagement
                             {
                                 SetTransBarTittle("Preparing Translation Units...");
 
-                                double SetPercent = 0;
+                           
                                 while (SetPercent != 100)
                                 {
                                     TranslatorHub.TryGetBucketPercent(out double Percent);
@@ -727,6 +745,11 @@ namespace NIM.SkyrimManagement
                                     PreparingTrd = null;
                                     return;
                                 }
+
+                                int ModifyCount = NIM_Engine.CalcTranslatedCount(0, EngineDispatcher.GetTo());
+                                int TotalCount = ListView.RealLines.Count;
+
+                                SetTransBarTittle(string.Format("STRINGS({0}/{1})", ModifyCount, TotalCount));
 
                                 TranslatorHub.TryGetBucketHeads(out List<string> Keys);
 
