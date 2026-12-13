@@ -735,6 +735,8 @@ namespace NIM.UIManagement
 
                         DataLoading = false;
                     }
+
+                    this.Mod.Prepare();
                 }
 
                 ReadTrdWorkState = false;
