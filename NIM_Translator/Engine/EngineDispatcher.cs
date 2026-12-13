@@ -13,6 +13,10 @@ using NIM.ApplicationLayer;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
 using NIMEngine.Memory;
+using NIMEngine.Engine.ADO;
+using NIM.SkyrimManagement;
+using NIMEngine;
+using NIMEngine.ADO;
 
 namespace NIM.EngineApi
 {
@@ -198,6 +202,139 @@ namespace NIM.EngineApi
             return P_Language.English;
         }
 
+        #endregion
+
+        #region Link Event
+
+        public static YDListView CurrentListView;
+        public static ModFile CurrentMod;
+        public static void LinkEvent(LinkAction Action, string Key, P_String Previous, P_String Current)
+        {
+            var Mod = CurrentMod;
+            var FileUniqueKey = NIM_Engine.GetFileUniqueKey();
+            var ListView = CurrentListView;
+
+            GetFromAndTo(out P_Language From, out P_Language To);
+
+            if (Action == LinkAction.Get || Action == LinkAction.Set)
+            {
+                //History Synchronization
+                {
+                    if (Current != null)
+                    {
+                        if (Current.Type == (int)P_StringType.User)
+                        {
+                            string ToCode = "";
+
+                            if (To != "")
+                            {
+                                ToCode = To.Code;
+                            }
+
+                            int ID = 0;
+                            if (Previous == null)
+                            {
+                                if (ListView != null)
+                                {
+                                    bool IsCloud = false;
+                                    FakeGrid GetRow = ListView.KeyToFakeGrid(Key);
+                                    if (GetRow != null)
+                                    {
+                                        GetRow.SyncData(Mod, ref IsCloud);
+
+
+
+                                        ID = HistoryDBCache.AddHistory(
+                                        new HistoryItem(FileUniqueKey, Key, ToCode,
+                                        GetRow.Translated,
+                                        0,
+                                        DateTime.Now,
+                                        ""
+                                        ));
+
+                                        HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey,
+                                            To, Key, GetRow.Translated, out int TargetID);
+                                        if (TargetID > 0)
+                                        {
+                                            HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //We need to prevent system-translated data from polluting the history. However, we need a way to save the previous record translated by the system.
+                                ID = HistoryDBCache.AddHistory(
+                                  new HistoryItem(FileUniqueKey, Key, ToCode,
+                                  Previous.String,
+                                  0,
+                                  DateTime.Now,
+                                  ""
+                                  ));
+
+                                HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey, To, Key, Previous.String, out int TargetID);
+                                if (TargetID > 0)
+                                {
+                                    HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
+                                }
+                            }
+
+                            ID = HistoryDBCache.AddHistory(
+                            new HistoryItem(FileUniqueKey, Key, ToCode,
+                            Current.String,
+                            0,
+                            DateTime.Now,
+                            Current.RangeID
+                            ));
+                        }
+                    }
+                }
+
+                //Data Synchronization
+                {
+                    if (Current != null)
+                    {
+                        if (Current.Type != (uint)P_StringType.System)
+                        {
+                            if (Current.String == null || Current.String.Length == 0)
+                            {
+                                CloudDBCache.DeleteCache(FileUniqueKey, Key, To);
+                                LocalDBCache.DeleteCache(FileUniqueKey, Key, To);
+                            }
+                            else
+                            {
+                                try
+                                {
+                                    var Original = ListView.KeyToFakeGrid(Key).RealSource;
+
+                                    if (string.IsNullOrEmpty(Original))
+                                    {
+                                        Original = ListView.KeyToFakeGrid(Key).Source;
+                                    }
+
+                                    int ID = 0;
+                                    var CloudQuery = CloudDBCache.FindCacheAndID(FileUniqueKey, Key, To, ref ID);
+                                    var LocalQuery = LocalDBCache.FindCache(FileUniqueKey, Key, To);
+
+                                    if (CloudQuery.Equals(LocalQuery))
+                                    {
+                                        CloudDBCache.DeleteCacheByID(ID);
+
+                                        CloudQuery = string.Empty;
+                                    }
+
+                                    if ((LocalQuery == Current.String || CloudQuery == Current.String) == false)
+                                    {
+                                        LocalDBCache.UpdateLocalTransItem(FileUniqueKey, Key, To, Original, Current.String, 0);
+                                    }
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         #endregion
 
         #region Batch API

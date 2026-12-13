@@ -145,80 +145,10 @@ namespace NIM.SkyrimManagement
 
             EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
-            SetLink.OnValueChanged += new Action<LinkAction, string, P_String, P_String>((Action, Key, Previous, Current) =>
-            {
-                if (Action == LinkAction.Get || Action == LinkAction.Set)
-                {
-                    if (Current != null)
-                    {
-                        if (Current.Type == (int)P_StringType.User)
-                        {
-                            string ToCode = "";
-
-                            if (To != "")
-                            {
-                                ToCode = To.Code;
-                            }
-
-                            int ID = 0;
-                            if (Previous == null)
-                            {
-                                if (this.ListView != null)
-                                {
-                                    bool IsCloud = false;
-                                    FakeGrid GetRow = this.ListView.KeyToFakeGrid(Key);
-                                    if (GetRow != null)
-                                    {
-                                        GetRow.SyncData(this, ref IsCloud);
-
-
-
-                                        ID = HistoryDBCache.AddHistory(
-                                        new HistoryItem(FileUniqueKey, Key, ToCode,
-                                        GetRow.Translated,
-                                        0,
-                                        DateTime.Now,
-                                        ""
-                                        ));
-
-                                        HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey,
-                                            To, Key, GetRow.Translated, out int TargetID);
-                                        if (TargetID > 0)
-                                        {
-                                            HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                //We need to prevent system-translated data from polluting the history. However, we need a way to save the previous record translated by the system.
-                                ID = HistoryDBCache.AddHistory(
-                                  new HistoryItem(FileUniqueKey, Key, ToCode,
-                                  Previous.String,
-                                  0,
-                                  DateTime.Now,
-                                  ""
-                                  ));
-
-                                HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey, To, Key, Previous.String, out int TargetID);
-                                if (TargetID > 0)
-                                {
-                                    HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
-                                }
-                            }
-
-                            ID = HistoryDBCache.AddHistory(
-                            new HistoryItem(FileUniqueKey, Key, ToCode,
-                            Current.String,
-                            0,
-                            DateTime.Now,
-                            Current.RangeID
-                            ));
-                        }
-                    }
-                }
-            });
+            EngineDispatcher.CurrentMod = this;
+            EngineDispatcher.CurrentListView = this.ListView;
+            SetLink.OnValueChanged -= EngineDispatcher.LinkEvent;
+            SetLink.OnValueChanged += EngineDispatcher.LinkEvent;
 
             Prepare();
         }
@@ -429,6 +359,8 @@ namespace NIM.SkyrimManagement
         }
         public void Close()
         {
+            EngineDispatcher.CurrentMod = null;
+
             DialNodeCache.Clear();
             OriginalDictionaryReader.Close();
 
