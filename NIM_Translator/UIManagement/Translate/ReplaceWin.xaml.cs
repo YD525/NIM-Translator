@@ -2,6 +2,7 @@
 using NIM.UIManagement;
 using NIMEngine.Common;
 using NIMEngine.Engine.ADO;
+using NIMEngine.Engine.Translate;
 using NIMEngine.Memory;
 using NIMEngine.Translate;
 
@@ -72,7 +73,9 @@ namespace NIM
 
                                     GetRow.Translated = GetNewTrans;
 
-                                    _Owner.Mod.P_Translator.SyncLink(GetRow.Key, GetRow.Source, new P_String(GetRow.Translated,1,GenRangeID));
+                                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+
+                                    Link[GetRow.Key] = new P_String(GetRow.Translated, 1, GenRangeID);
 
                                     GetRow.SyncUI(_Owner.TransListView);
                                 }
@@ -106,7 +109,8 @@ namespace NIM
 
                                     GetRow.Translated = GetNewTrans;
 
-                                    _Owner.Mod.P_Translator.SyncLink(GetRow.Key, GetRow.Source, new P_String(GetRow.Translated,1,GenRangeID));
+                                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+                                    Link[GetRow.Key] = new P_String(GetRow.Translated, 1, GenRangeID);
 
                                     GetRow.SyncUI(_Owner.TransListView);
                                 }

@@ -206,7 +206,7 @@
     <Compile Include="UIManagement\Translate\TraditionalConvert.xaml.cs">
       <DependentUpon>TraditionalConvert.xaml</DependentUpon>
     </Compile>
-    <Compile Include="TranslateManagement\TranslatorInterface.cs" />
+    <Compile Include="Engine\EngineDispatcher.cs" />
     <Compile Include="UIManagement\ChartHelper.cs" />
     <Compile Include="UIManagement\DragAdorner.cs" />
     <Compile Include="UIManagement\GridLengthAnimation.cs" />

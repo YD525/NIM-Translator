@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using NIM.ApplicationLayer;
 using NIM.ModParser;
-using NIMEngine.Translate;
+using NIMEngine.Engine.Translate;
+using NIMEngine.Memory;
 
 namespace NIM.SkyrimManagement
 {
@@ -27,39 +29,47 @@ namespace NIM.SkyrimManagement
  
         public static DSDFile RecordsToDSDFile(ModFile Mod,EspReader EspInstance)
         {
-            DSDFile NewDSDFile = new DSDFile();
-            List <DSDItem> DSDItems = new List<DSDItem>();
-
-            for (int i = 0; i < EspInstance.Records.Count; i++)
+            if (TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
             {
-                string GetKey = EspInstance.Records.ElementAt(i).Key;
-                var Record = EspInstance.Records[GetKey];
+                DSDFile NewDSDFile = new DSDFile();
+                List<DSDItem> DSDItems = new List<DSDItem>();
 
-                var Link = Mod.P_Translator.GetLink();
-
-                string GetTransData = null;
-
-                GetTransData = Mod.P_Translator.GetLink(Record.UniqueKey);
-
-                if (GetTransData != null)
+                for (int i = 0; i < EspInstance.Records.Count; i++)
                 {
-                    if (GetTransData.Length > 0 && GetTransData != Record.String)
+                    string GetKey = EspInstance.Records.ElementAt(i).Key;
+                    var Record = EspInstance.Records[GetKey];
+
+                    var Link = LinkRef;
+
+                    string GetTransData = null;
+
+                    GetTransData = Link[Record.UniqueKey]?.String;
+
+                    if (GetTransData != null)
                     {
-                        DSDItem NDSDItem = new DSDItem();
-                        NDSDItem.editor_id = Record.EditorID;
-                        NDSDItem.form_id = Record.FormID;
-                        NDSDItem.type = Record.ParentSig + " " + Record.ChildSig;
-                        NDSDItem.original = Record.String;
-                        NDSDItem.@string = GetTransData;
-                        NDSDItem.index = Record.DSDIndex;
-                        DSDItems.Add(NDSDItem);
+                        if (GetTransData.Length > 0 && GetTransData != Record.String)
+                        {
+                            DSDItem NDSDItem = new DSDItem();
+                            NDSDItem.editor_id = Record.EditorID;
+                            NDSDItem.form_id = Record.FormID;
+                            NDSDItem.type = Record.ParentSig + " " + Record.ChildSig;
+                            NDSDItem.original = Record.String;
+                            NDSDItem.@string = GetTransData;
+                            NDSDItem.index = Record.DSDIndex;
+                            DSDItems.Add(NDSDItem);
+                        }
                     }
                 }
+
+                NewDSDFile.DSDItems = DSDItems;
+
+                return NewDSDFile;
             }
-
-            NewDSDFile.DSDItems = DSDItems;
-
-            return NewDSDFile;
+            else
+            {
+                MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.Name() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
+                return null;
+            }
         }
     }
 }

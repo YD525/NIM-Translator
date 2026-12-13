@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using System.Windows;
 using NIM.FileManagement;
 using NIM.SkyrimManage;
-using NIM.TranslateManage;
 using NIM.UIManagement;
 using NIMEngine.ADO;
 using NIMEngine.Engine;
@@ -21,6 +19,7 @@ using NIM.ModParser;
 using NIMEngine.Game;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
+using NIM.EngineApi;
 
 namespace NIM.SkyrimManagement
 {
@@ -69,9 +68,9 @@ namespace NIM.SkyrimManagement
             //Although each tag has its own independent translator, there's only one Node selection view on the interface. This means multiple instances use a single configuration file. Furthermore, the current thread count must be calculated by adding up the number of running instances, and so on. I suddenly realized, what about the thread limit in the settings interface? It limits the number of threads for a single instance. Therefore, to be on the safe side, this version will only allow one translation to run simultaneously for now.
             TranslatorHub.CreateInstance();
 
-            if (!TranslatorInterface.SetFromAndTo(NIMApp.SelfSetting.SourceLanguage.Name, NIMApp.SelfSetting.TargetLanguage.Name))
+            if (!EngineDispatcher.SetFromAndTo(NIMApp.SelfSetting.SourceLanguage.Name, NIMApp.SelfSetting.TargetLanguage.Name))
             {
-                MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "This translator does not support setting the language.", PreviewDialogSeverity.Information);
+                MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.Name() + "->" + "This translator does not support setting the language.", PreviewDialogSeverity.Information);
 
                 return;
             }
@@ -88,7 +87,7 @@ namespace NIM.SkyrimManagement
 
                 if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
                 {
-                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.Name() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
 
                     return;
                 }
@@ -144,7 +143,7 @@ namespace NIM.SkyrimManagement
                 }
             }
 
-            TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+            EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
             SetLink.OnValueChanged += new Action<string, P_String, P_String>((Key, Previous, Current) =>
             {
@@ -237,7 +236,7 @@ namespace NIM.SkyrimManagement
         }
         public void LoadStringsFile()
         {
-            TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+            EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
             FromStringsFile = new StringsFileReader();
             ToStringsFile = new StringsFileReader();
@@ -312,7 +311,7 @@ namespace NIM.SkyrimManagement
                         {
                             if (Value.String.Length > 0)
                             {
-                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), 0);
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), 1);
                             }
                         }));
                     }
@@ -323,7 +322,7 @@ namespace NIM.SkyrimManagement
                         {
                             if (Value.String.Length > 0)
                             {
-                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), 0);
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), 1);
                             }
                         }));
                     }
@@ -487,7 +486,7 @@ namespace NIM.SkyrimManagement
                         }
 
                         var Link = LinkRef;
-                        Link[GetKey] = new P_String(GetTransText, 0);
+                        Link[GetKey] = new P_String(GetTransText, 1);
                     }
                 }
             }
@@ -513,7 +512,7 @@ namespace NIM.SkyrimManagement
         }
         public List<BaseUnit> GetCanUseUnits(ref Dictionary<string, BaseUnit> SetDict)
         {
-            TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+            EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
             if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
             {
@@ -626,7 +625,7 @@ namespace NIM.SkyrimManagement
                         HasAddAIMemory = true;
 
                         var Link = LinkRef;
-                        Link[Row.Key] = new P_String(GetTrans.Value, 0);
+                        Link[Row.Key] = new P_String(GetTrans.Value, 1);
 
                         var GetFakeGrid = ListView.KeyToFakeGrid(Row.Key);
                         if (GetFakeGrid != null)
@@ -706,6 +705,8 @@ namespace NIM.SkyrimManagement
 
             return BaseUnits;
         }
+
+        public List<string> HeadKeys = new List<string>();
         private void Prepare()
         {
             if (TranslatorHub.IsDefault())
@@ -713,28 +714,21 @@ namespace NIM.SkyrimManagement
                 Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
                 List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
 
-                if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.GetCurrentName(), BaseUnits)).IsSuccess)
+                if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.Name(), BaseUnits)).IsSuccess)
                 {
                     Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
                     {
                         return MultiWindowController.CheckLinks(this, Keys, CurrentKey, UnitsDict);
                     };
 
-                    bool ExitListen = false;
+                    ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
+                    bool PrepareSuccess = false;
 
-                    TranslatorHub.ClearOnCommandCompleted();
-                    TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool,object>((Command, IsSuccess,Data) =>
+                    EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
                     {
-                        if (IsSuccess && Command == TranslatorCommand.PrepareAsync)
-                        {
-                            if ((bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Start).Values[0]))
-                            {
-                                ExitListen = true;
-                            }
-                        }
+                        PrepareSuccess = IsSuccess;
+                        PrepareDone.Set();
                     });
-
-                    TranslatorHub.Execute(TranslatorCommand.PrepareAsync, P_Params.Set(AnalyzeExternalLinks));
 
                     if (PreparingTrd != null)
                     {
@@ -757,11 +751,18 @@ namespace NIM.SkyrimManagement
 
                             SetTransBarTittle("Preparing Translation Units...");
 
-                            while (!ExitListen)
+                            while (!PrepareDone.Wait(1000))
                             {
-                                Thread.Sleep(1000);
                                 TranslatorHub.TryGetBucketPercent(out double Percent);
                                 SetTransBarTittle("Analyzing Words(" + Percent + "%)...");
+                            }
+
+                            if (!PrepareSuccess)
+                            {
+                                SetTransBarTittle("Prepare failed.");
+                                this.DialNodeCache.Clear();
+                                PreparingTrd = null;
+                                return;
                             }
 
                             TranslatorHub.TryGetBucketHeads(out List<string> Keys);
@@ -777,6 +778,16 @@ namespace NIM.SkyrimManagement
                                     }
                                 }
                             }));
+
+                            TranslatorHub.TryGetBucketHeads(out List<string> HKeys);
+                            if (HKeys == null)
+                            {
+                                HeadKeys = new List<string>();
+                            }
+                            else
+                            {
+                                HeadKeys = HKeys;
+                            }
 
                             this.DialNodeCache.Clear();
                             PreparingComplete = true;
@@ -838,7 +849,7 @@ namespace NIM.SkyrimManagement
                 }
             }
 
-            LinkRef[Item.Key] = new P_String(Item.Translated, 0);
+            LinkRef[Item.Key] = new P_String(Item.Translated, 1);
         }
 
         public Thread TranslationTrd = null;
@@ -851,7 +862,7 @@ namespace NIM.SkyrimManagement
 
             if (StateControlCode == StateControl.Run)
             {
-                if (!(bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Start).Values[0]) && PreparingComplete)
+                if (!EngineDispatcher.BatchCheck(TranslatorCommand.Start) && PreparingComplete)
                 {
                     EndAction.Invoke();
                     return;
@@ -859,7 +870,7 @@ namespace NIM.SkyrimManagement
 
                 if (!TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef))
                 {
-                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.GetCurrentName() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(NIMApp.WorkWin, "Msg", TranslatorHub.Name() + "->" + "The current version only supports the default P_Dict<string, P_String> Link. Links implemented by plugins themselves are not supported yet.\n Please switch to a different translator.", PreviewDialogSeverity.Information);
 
                     EndAction.Invoke();
                     return;
@@ -875,7 +886,7 @@ namespace NIM.SkyrimManagement
 
                     if (ListView != null)
                     {
-                        TranslatorInterface.GetFromAndTo(out P_Language From, out P_Language To);
+                        EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
                         int ModifyCount = NIM_Engine.CalcTranslatedCount(0, To);
                         int TotalCount = ListView.RealLines.Count;
@@ -982,7 +993,7 @@ namespace NIM.SkyrimManagement
             else
             if (StateControlCode == StateControl.Pause)
             {
-                if ((bool)(TranslatorHub.Execute(TranslatorCommand.Batch_CheckControl, TranslatorCommand.Pause).Values[0]))
+                if (EngineDispatcher.BatchCheck(TranslatorCommand.Pause))
                 {
                     if (TranslatorHub.Execute(TranslatorCommand.Batch_Control, TranslatorCommand.Pause).IsSuccess)
                     {
@@ -993,46 +1004,33 @@ namespace NIM.SkyrimManagement
             else
             if (StateControlCode == StateControl.Cancel || StateControlCode == StateControl.Null)
             {
-                CancelTranslationWork();
-
-                EndAction.Invoke();
+                CancelTranslationWork(EndAction);
             }
         }
 
-        public void CancelTranslationWork()
+        public void CancelTranslationWork(Action EndAction = null)
         {
-            Action EndCall = new Action(() =>
-            {
-                TranslatorHub.ClearOnCommandCompleted();
-            });
+            // Capture now, so a late callback can never abort a newer thread
+            Thread Worker = TranslationTrd;
 
-            if (!TranslatorHub.IsNull())
+            EngineDispatcher.CancelAsync(IsSuccess =>
             {
-                TranslatorHub.ClearOnCommandCompleted();
-                TranslatorHub.OnCommandCompleted += new Action<TranslatorCommand, bool,object>((Command, IsSuccess,Data) =>
+                if (IsSuccess && Worker != null)
                 {
-                    if (IsSuccess && Command == TranslatorCommand.CancelAsync)
+                    try
                     {
-                        EndCall.Invoke();
-
-                        if (TranslationTrd != null)
-                        {
-                            try 
-                            {
-                                TranslationTrd.Abort();
-                            } catch { }
-
-                            TranslationTrd = null;
-                        }
+                        Worker.Abort();
                     }
-                });
+                    catch { }
 
-                TranslatorHub.Execute(TranslatorCommand.CancelAsync);
-            }
-            else
-            {
-                EndCall.Invoke();
-            }
+                    if (TranslationTrd == Worker)
+                    {
+                        TranslationTrd = null;
+                    }
+                }
+
+                EndAction?.Invoke();
+            });
         }
 
         #endregion

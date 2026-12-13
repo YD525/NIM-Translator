@@ -2,9 +2,11 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Input;
+using NIM.EngineApi;
 using NIM.UIManagement;
 using NIMEngine;
 using NIMEngine.ADO;
+using NIMEngine.Engine.Translate;
 using NIMEngine.Memory;
 using NIMEngine.Platform;
 
@@ -33,7 +35,7 @@ namespace NIM
             string GetOriginal = _Owner.FromStr.Text;
             ConvertTrd = new Thread(() =>
             {
-                string Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { GetOriginal, ProxyCenter.CurrentProxy });
+                string Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { GetOriginal, ProxyHub.CurrentProxy });
 
                 if (!string.IsNullOrEmpty(Result))
                 {
@@ -89,7 +91,7 @@ namespace NIM
                     {
                         Current++;
 
-                        var Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { Source, ProxyCenter.CurrentProxy });
+                        var Result = NIM_Engine.InvokePluginMethod("SimplifiedToTraditionalByReq", new object[2] { Source, ProxyHub.CurrentProxy });
 
                         if (!string.IsNullOrEmpty(Result))
                         {
@@ -98,7 +100,7 @@ namespace NIM
 
                         var Key = _Owner.TransListView.RealLines[i].Key;
 
-                        var Link = _Owner.Mod.P_Translator.GetLink();
+                        TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
 
                         Link[Key] = new P_String(Result,1);
 
@@ -106,7 +108,7 @@ namespace NIM
                             _Owner.TransListView.RealLines[i].SyncData(_Owner.Mod, ref IsCloud);
                         }));
 
-                        CloudDBCache.AddCache(_Owner.Mod.P_Translator.GetFileUniqueKey(), Key, _Owner.Mod.P_Translator.To, Source, Result, "繁化姬");
+                        CloudDBCache.AddCache(NIM_Engine.GetFileUniqueKey(), Key, EngineDispatcher.GetTo(), Source, Result, "繁化姬");
 
                         ConvertAllBtn.Dispatcher.Invoke(new Action(() => {
                             _Owner.TransListView.RealLines[i].SyncUI(_Owner.TransListView);

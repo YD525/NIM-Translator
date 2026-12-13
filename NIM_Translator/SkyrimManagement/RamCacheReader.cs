@@ -3,8 +3,6 @@ using System.IO;
 using System.Text;
 using Newtonsoft.Json;
 using NIM.SkyrimModManager;
-using NIM.TranslateManage;
-using NIMEngine.Translate;
 using NIMEngine.Memory;
 
 namespace NIM.SkyrimManagement
@@ -31,7 +29,7 @@ namespace NIM.SkyrimManagement
                     {
                         foreach (var Get in RamLines)
                         {
-                            this.LinkRef.Add(Get.Key,new P_String(Get.Translated,0));
+                            this.LinkRef.Add(Get.Key,new P_String(Get.Translated,1));
                         }
                     }
                 }

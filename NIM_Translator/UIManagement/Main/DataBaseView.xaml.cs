@@ -18,6 +18,7 @@ using System.Linq;
 using NIM.IDEManagement;
 using NIM.ApplicationLayer;
 using NIM.UIManage;
+using NIM.EngineApi;
 
 namespace NIM
 {
@@ -682,8 +683,8 @@ namespace NIM
 
         private static readonly Dictionary<string, Func<string>> BracketDefaults = new Dictionary<string, Func<string>>
         {
-            ["From"] = () => "'" +  NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From.Code + "'",
-            ["To"] = () => "'" + NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To.Code + "'",
+            ["From"] = () => "'" + EngineDispatcher.GetFrom().Code + "'",
+            ["To"] = () => "'" + EngineDispatcher.GetTo().Code + "'",
         };
 
         private string[] ResolveColumns(string TableOrAlias)

@@ -235,7 +235,7 @@ namespace NIM.UIManage
 
         public static Grid CreateLine(ModFile Mod,bool IsModify,double Height, string Type, string Key, string SourceText, string TransText, string Emotion, double Score)
         {
-            Grid MainGrid = NIMApp.RowStyleWin.CreateLine(Mod, IsModify,Height, new BaseUnit(Mod.P_Translator.GetFileUniqueKey(), Key, Type, SourceText, TransText, Emotion, Score));
+            Grid MainGrid = NIMApp.RowStyleWin.CreateLine(Mod, IsModify,Height, new BaseUnit(NIM_Engine.GetFileUniqueKey(), Key, Type, SourceText, TransText, Emotion, Score));
             return MainGrid;
         }
 

@@ -9,7 +9,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using NIM.SkyrimManagement;
 using NIM.SkyrimModManager;
-using NIM.TranslateManage;
 using NIMEngine.ADO;
 using NIMEngine.Unit;
 using NIMEngine.Language;
@@ -18,6 +17,8 @@ using NIMEngine.P_Delegate;
 using NIMEngine.Common;
 using NIM.ApplicationLayer;
 using NIM.ModParser;
+using NIM.EngineApi;
+using NIMEngine.Engine.Translate;
 
 namespace NIM
 {
@@ -165,7 +166,7 @@ namespace NIM
         #endregion
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            TranslatorInterface.RegListener("KeyWordsListen", new List<int>() { 2 }, new Action<int, object>((Sign, Any) =>
+            EngineDispatcher.RegListener("KeyWordsListen", new List<int>() { 2 }, new Action<int, object>((Sign, Any) =>
             {
                 if (Any is PreTranslateCall)
                 {
@@ -251,8 +252,8 @@ namespace NIM
             {
                 if (_Owner.ActiveTab != null)
                 {
-                    SFrom.SelectedValue = _Owner.ActiveTab.Mod.P_Translator.From.ToString();
-                    STo.SelectedValue = _Owner.ActiveTab.Mod.P_Translator.To.ToString();
+                    SFrom.SelectedValue = EngineDispatcher.GetFrom().Name;
+                    STo.SelectedValue = EngineDispatcher.GetTo().Name;
                 }
             }
            
@@ -284,17 +285,17 @@ namespace NIM
                 {
                     if (DetectLang == "SimplifiedChinese" || DetectLang == "TraditionalChinese")
                     {
-                        if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From != null)
+                        var From = EngineDispatcher.GetFrom();
+
+                        if (From == "SimplifiedChinese" || From == "TraditionalChinese")
                         {
-                            if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From == "SimplifiedChinese" || NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From == "TraditionalChinese")
-                            {
-                                DetectLang = NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From;
-                            }
+                            DetectLang = From;
                         }
                     }
-
-                    From.SelectedValue = DetectLang.ToString();
                 }
+
+                if (DetectLang != null)
+                From.SelectedValue = DetectLang.ToString();
             }
         }
 
@@ -305,14 +306,15 @@ namespace NIM
                 bool State = new EnglishHelper().IsProbablyMatch(TargetStr.Text);
                 var DetectLang = P_Language.Detect(TargetStr.Text,LanguageDetectMode.Line);
 
-                if (DetectLang == "SimplifiedChinese" || DetectLang == "TraditionalChinese")
+                if (DetectLang != null)
                 {
-                    if (NIMApp.WorkWin.ActiveTab!=null)
-                    if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To != null)
+                    if (DetectLang == "SimplifiedChinese" || DetectLang == "TraditionalChinese")
                     {
-                        if (NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To == "SimplifiedChinese" || NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To == "TraditionalChinese")
+                        var To = EngineDispatcher.GetTo();
+
+                        if (To == "SimplifiedChinese" || To == "TraditionalChinese")
                         {
-                            DetectLang = NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To;
+                            DetectLang = To;
                         }
                     }
                 }
@@ -393,7 +395,7 @@ namespace NIM
 
             if (NIMApp.WorkWin.ActiveTab != null)
             {
-                NIMApp.WorkWin.ActiveTab.Mod.P_Translator.From = FilterFrom;
+                EngineDispatcher.SetFrom(FilterFrom.Name);
             }
 
             if (_Owner != null)
@@ -424,7 +426,7 @@ namespace NIM
 
             if (NIMApp.WorkWin.ActiveTab != null)
             {
-                NIMApp.WorkWin.ActiveTab.Mod.P_Translator.To = FilterTo;
+                EngineDispatcher.SetTo(FilterTo.Name);
             }
 
             if (_Owner != null)
@@ -566,48 +568,56 @@ namespace NIM
         private static int AutoID = 0;
         private void Execute_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            string GetBtnContent = P_Convert.ObjToStr(ExecuteBtn.Content);
-            string GetType = P_Convert.ObjToStr(TypeSelector.SelectedValue);
-            if (GetBtnContent.Equals("Execute"))
+            if (!P_Convert.ObjToStr(ExecuteBtn.Content).Equals("Execute"))
             {
-                AutoID++;
-                NIMApp.WorkWin.ActiveTab.Mod.MakeReady();
+                return;
+            }
 
-                if (FilterFrom != null && FilterTo != null)
+            if (FilterFrom == null || FilterTo == null)
+            {
+                MessageBox.Show("Both source and target languages must be set.");
+                return;
+            }
+
+            if (TranslatorHub.IsNull())
+            {
+                MessageBox.Show("Translator is not initialized.");
+                return;
+            }
+
+            AutoID++;
+            NIMApp.WorkWin.ActiveTab.Mod.SetProtectedPatterns();
+
+            FinalText.Text = string.Empty;
+            MatchedKeywords.Items.Clear();
+            Output.Text = string.Empty;
+
+            var NewUnit = new BaseUnit(-525, "YD525Test_" + AutoID, P_Convert.ObjToStr(TypeSelector.SelectedValue), FromStr.Text, "", "", 100);
+
+            ExecuteBtn.Content = "Executing...";
+
+            EngineDispatcher.TranslateAsync(new UnitGroup(NewUnit), (IsSuccess, Result) =>
+            {
+                if (IsSuccess)
                 {
-                    FinalText.Text = string.Empty;
-                    MatchedKeywords.Items.Clear();
-                    Output.Text = string.Empty;
-
-                    string GetFromStr = FromStr.Text;
-
-                    BaseUnit NewUnit = new BaseUnit(-525, "YD525Test_"+ AutoID, GetType, GetFromStr, "","",100);
-
-                    new Thread(() =>
+                    foreach (var GetUnit in Result.Units)
                     {
-                        this.Dispatcher.Invoke(new Action(() =>
+                        if (GetUnit.Key == NewUnit.Key)
                         {
-                            ExecuteBtn.Content = "Executing...";
-                        }));
-                        bool CanSleep = false;
-
-                        var GetResult = NIMApp.WorkWin.ActiveTab.Mod.P_Translator.Translate(NewUnit,default,false);
-
-                        this.Dispatcher.Invoke(new Action(() =>
-                        {
-                            FinalText.Text = GetResult.GetFrist().Translated;
-                            ExecuteBtn.Content = "Execute";
-                        }));
-
-                        CloudDBCache.ClearCloudCache(-525);
-
-                    }).Start();
+                            FinalText.Text = GetUnit.Translated;
+                            break;
+                        }
+                    }
                 }
                 else
                 {
-                    MessageBox.Show("Both source and target languages ​​must be set.");
+                    Output.Text = "Translation failed.";
                 }
-            }
+
+                ExecuteBtn.Content = "Execute";
+
+                CloudDBCache.ClearCloudCache(-525);
+            });
         }
 
         private void DeleteSelectItem(object sender, MouseButtonEventArgs e)
@@ -970,15 +980,15 @@ namespace NIM
 
             //Results are capped at 100,000 rows via LIMIT to prevent memory exhaustion, as databases may scale to GB/TB levels. This tool is intended for SQL-proficient users to manually execute conditional queries for specific records or perform bulk modifications across multiple entries using custom SQL logic.
             //Select * From AdvancedDictionary Where Source Like '%[pagebreak]%' or  Source Like '%<font' (I just threw this together to match the content of all the books.) - > Compared to using regular expressions for pattern matching, utilizing the `LIKE` and `GLOB` commands in SQL operates directly at the database engine level, enabling millisecond-level query performance.
-            var translator = _Owner?.ActiveTab?.Mod?.P_Translator;
+
 
             string sourceLangCode = "";
             string targetLangCode = "";
 
-            if (translator != null)
+            if (!TranslatorHub.IsNull())
             {
-                sourceLangCode = translator.From.Code;
-                targetLangCode = translator.To.Code;
+                sourceLangCode = EngineDispatcher.GetFrom().Code;
+                targetLangCode = EngineDispatcher.GetTo().Code;
             }
 
             NIMApp.OpenDataBaseView(
@@ -1005,10 +1015,10 @@ namespace NIM
 
                     if (Lang != null)
                     {
-                        _Owner.ActiveTab.Mod.P_Translator.From = Lang;
+                        EngineDispatcher.SetFrom(Lang);
                     }
 
-                    SFrom.SelectedValue = _Owner.ActiveTab.Mod.P_Translator.From?.ToString();
+                    SFrom.SelectedValue = Lang?.Name;
                 }
             }
           

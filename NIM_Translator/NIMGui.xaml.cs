@@ -13,7 +13,6 @@ using System.Windows.Shapes;
 using NIM.FileManagement;
 using NIM.ApplicationLayer;
 using NIM.SkyrimManagement;
-using NIM.TranslateManage;
 using NIM.UIManage;
 using NIM.UIManagement;
 using NIM.Controls;
@@ -28,6 +27,7 @@ using NIM.ModParser;
 using NIM.UIManagement.Main;
 using NIMEngine.Game;
 using NIMEngine.Unit;
+using NIM.EngineApi;
 
 namespace NIM
 {
@@ -58,7 +58,7 @@ namespace NIM
             {
                 NIMApp.Init(this);
 
-                TranslatorInterface.Init();
+                EngineDispatcher.Init();
 
                 InfoPage = new PageSwitcher(this, InFoPages);
                 MainPage = new PageSwitcher(this, Views);
@@ -144,7 +144,7 @@ namespace NIM
             {
                 if (ActiveTab.TransListView.RealLines.Count > 0)
                 {
-                    TranslateConfigView.SFrom.SelectedValue = TranslatorInterface.GetFrom().Name;
+                    TranslateConfigView.SFrom.SelectedValue = EngineDispatcher.GetFrom().Name;
                 }
                 else
                 {
@@ -446,7 +446,7 @@ namespace NIM
                             PageIndex = 1;
                             StopLexGlowLoop();
 
-                            if (ActiveTab?.Mod?.CurrentStateControl == StateControl.Run)
+                            if (ActiveTab?.Mod?.StateControlCode == StateControl.Run)
                             {
                                 YDChart.Start();
                             }
