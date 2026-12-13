@@ -216,6 +216,8 @@ namespace NIM.EngineApi
 
             GetFromAndTo(out P_Language From, out P_Language To);
 
+            if (FileUniqueKey <= 0) return;
+
             if (Action == LinkAction.Get || Action == LinkAction.Set)
             {
                 //History Synchronization
