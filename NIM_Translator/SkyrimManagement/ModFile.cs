@@ -649,118 +649,123 @@ namespace NIM.SkyrimManagement
 
         public List<string> HeadKeys = new List<string>();
 
+        private readonly object PrepareLock = new object();
+
         public int PrepareID = 0;
         public void Prepare()
         {
-            var GetID = NIM_Engine.GetFileUniqueKey();
-
-            if (PrepareID == GetID)
+            lock (PrepareLock)
             {
-                return;
-            }
+                var GetID = NIM_Engine.GetFileUniqueKey();
 
-            PrepareID = GetID;
-
-            if (TranslatorHub.IsDefault())
-            {
-                Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
-                List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
-
-                if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.Name(), BaseUnits)).IsSuccess)
+                if (PrepareID == GetID)
                 {
-                    Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
-                    {
-                        return MultiWindowController.CheckLinks(this, Keys, CurrentKey, UnitsDict);
-                    };
-
-                    ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
-                    bool PrepareSuccess = false;
-
-                    EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
-                    {
-                        PrepareSuccess = IsSuccess;
-                        PrepareDone.Set();
-                    });
-
-                    if (PreparingTrd != null)
-                    {
-                        try
-                        {
-                            PreparingTrd.Abort();
-                        }
-                        catch { }
-                        PreparingTrd = null;
-                    }
-
-                    PreparingTrd = new Thread(() =>
-                    {
-                        try
-                        {
-                            while (Win.DataLoading == true)
-                            {
-                                Thread.Sleep(1000);
-                            }
-
-                            SetTransBarTittle("Preparing Translation Units...");
-
-                            while (!PrepareDone.Wait(1000))
-                            {
-                                TranslatorHub.TryGetBucketPercent(out double Percent);
-                                SetTransBarTittle("Analyzing Words(" + Percent + "%)...");
-                            }
-
-                            if (!PrepareSuccess)
-                            {
-                                SetTransBarTittle("Prepare failed.");
-                                this.DialNodeCache.Clear();
-                                PreparingTrd = null;
-                                return;
-                            }
-
-                            TranslatorHub.TryGetBucketHeads(out List<string> Keys);
-
-                            ListView.Parent.Dispatcher.Invoke(new Action(() =>
-                            {
-                                for (int ir = 0; ir < ListView.VisibleRows.Count; ir++)
-                                {
-                                    if (Keys.Contains(RowStyleWin.GetKey(ListView.VisibleRows[ir].View)))
-                                    {
-                                        RowStyleWin.MarkHead(ListView.VisibleRows[ir].View, true);
-                                        break;
-                                    }
-                                }
-                            }));
-
-                            TranslatorHub.TryGetBucketHeads(out List<string> HKeys);
-                            if (HKeys == null)
-                            {
-                                HeadKeys = new List<string>();
-                            }
-                            else
-                            {
-                                HeadKeys = HKeys;
-                            }
-
-                            this.DialNodeCache.Clear();
-                            PreparingComplete = true;
-
-                            PreparingTrd = null;
-                        }
-                        catch
-                        {
-                            this.DialNodeCache.Clear();
-                            PreparingComplete = false;
-
-                            PreparingTrd = null;
-                        }
-                    });
-
-                    PreparingTrd.Start();
+                    return;
                 }
-            }
-            else
-            {
-                PreparingComplete = true;
+
+                PrepareID = GetID;
+
+                if (TranslatorHub.IsDefault())
+                {
+                    Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
+                    List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
+
+                    if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.Name(), BaseUnits)).IsSuccess)
+                    {
+                        Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
+                        {
+                            return MultiWindowController.CheckLinks(this, Keys, CurrentKey, UnitsDict);
+                        };
+
+                        ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
+                        bool PrepareSuccess = false;
+
+                        EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
+                        {
+                            PrepareSuccess = IsSuccess;
+                            PrepareDone.Set();
+                        });
+
+                        if (PreparingTrd != null)
+                        {
+                            try
+                            {
+                                PreparingTrd.Abort();
+                            }
+                            catch { }
+                            PreparingTrd = null;
+                        }
+
+                        PreparingTrd = new Thread(() =>
+                        {
+                            try
+                            {
+                                while (Win.DataLoading == true)
+                                {
+                                    Thread.Sleep(1000);
+                                }
+
+                                SetTransBarTittle("Preparing Translation Units...");
+
+                                while (!PrepareDone.Wait(1000))
+                                {
+                                    TranslatorHub.TryGetBucketPercent(out double Percent);
+                                    SetTransBarTittle("Analyzing Words(" + Percent + "%)...");
+                                }
+
+                                if (!PrepareSuccess)
+                                {
+                                    SetTransBarTittle("Prepare failed.");
+                                    this.DialNodeCache.Clear();
+                                    PreparingTrd = null;
+                                    return;
+                                }
+
+                                TranslatorHub.TryGetBucketHeads(out List<string> Keys);
+
+                                ListView.Parent.Dispatcher.Invoke(new Action(() =>
+                                {
+                                    for (int ir = 0; ir < ListView.VisibleRows.Count; ir++)
+                                    {
+                                        if (Keys.Contains(RowStyleWin.GetKey(ListView.VisibleRows[ir].View)))
+                                        {
+                                            RowStyleWin.MarkHead(ListView.VisibleRows[ir].View, true);
+                                            break;
+                                        }
+                                    }
+                                }));
+
+                                TranslatorHub.TryGetBucketHeads(out List<string> HKeys);
+                                if (HKeys == null)
+                                {
+                                    HeadKeys = new List<string>();
+                                }
+                                else
+                                {
+                                    HeadKeys = HKeys;
+                                }
+
+                                this.DialNodeCache.Clear();
+                                PreparingComplete = true;
+
+                                PreparingTrd = null;
+                            }
+                            catch
+                            {
+                                this.DialNodeCache.Clear();
+                                PreparingComplete = false;
+
+                                PreparingTrd = null;
+                            }
+                        });
+
+                        PreparingTrd.Start();
+                    }
+                }
+                else
+                {
+                    PreparingComplete = true;
+                }
             }
         }
 
