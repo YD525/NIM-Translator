@@ -289,7 +289,10 @@ namespace NIM.EngineApi
                         }
                     }
                 }
+            }
 
+            if (Action == LinkAction.Set)
+            {
                 //Data Synchronization
                 {
                     if (Current != null)
