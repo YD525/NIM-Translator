@@ -75,7 +75,7 @@ namespace NIM
 
                                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
 
-                                    Link[GetRow.Key] = new P_String(GetRow.Translated, 1, GenRangeID);
+                                    Link[GetRow.Key] = new P_String(GetRow.Translated, P_StringType.User, GenRangeID);
 
                                     GetRow.SyncUI(_Owner.TransListView);
                                 }
@@ -110,7 +110,7 @@ namespace NIM
                                     GetRow.Translated = GetNewTrans;
 
                                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
-                                    Link[GetRow.Key] = new P_String(GetRow.Translated, 1, GenRangeID);
+                                    Link[GetRow.Key] = new P_String(GetRow.Translated, P_StringType.User, GenRangeID);
 
                                     GetRow.SyncUI(_Owner.TransListView);
                                 }

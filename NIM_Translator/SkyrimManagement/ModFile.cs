@@ -145,72 +145,78 @@ namespace NIM.SkyrimManagement
 
             EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
-            SetLink.OnValueChanged += new Action<string, P_String, P_String>((Key, Previous, Current) =>
+            SetLink.OnValueChanged += new Action<LinkAction, string, P_String, P_String>((Action, Key, Previous, Current) =>
             {
-                if (Current.Type == 1)
+                if (Action == LinkAction.Get || Action == LinkAction.Set)
                 {
-                    string ToCode = "";
-
-                    if (To != "")
+                    if (Current != null)
                     {
-                        ToCode = To.Code;
-                    }
-
-                    int ID = 0;
-                    if (Previous == null)
-                    {
-                        if (this.ListView != null)
+                        if (Current.Type == (int)P_StringType.User)
                         {
-                            bool IsCloud = false;
-                            FakeGrid GetRow = this.ListView.KeyToFakeGrid(Key);
-                            if (GetRow != null)
+                            string ToCode = "";
+
+                            if (To != "")
                             {
-                                GetRow.SyncData(this, ref IsCloud);
+                                ToCode = To.Code;
+                            }
+
+                            int ID = 0;
+                            if (Previous == null)
+                            {
+                                if (this.ListView != null)
+                                {
+                                    bool IsCloud = false;
+                                    FakeGrid GetRow = this.ListView.KeyToFakeGrid(Key);
+                                    if (GetRow != null)
+                                    {
+                                        GetRow.SyncData(this, ref IsCloud);
 
 
 
+                                        ID = HistoryDBCache.AddHistory(
+                                        new HistoryItem(FileUniqueKey, Key, ToCode,
+                                        GetRow.Translated,
+                                        0,
+                                        DateTime.Now,
+                                        ""
+                                        ));
+
+                                        HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey,
+                                            To, Key, GetRow.Translated, out int TargetID);
+                                        if (TargetID > 0)
+                                        {
+                                            HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //We need to prevent system-translated data from polluting the history. However, we need a way to save the previous record translated by the system.
                                 ID = HistoryDBCache.AddHistory(
-                                new HistoryItem(FileUniqueKey, Key, ToCode,
-                                GetRow.Translated,
-                                0,
-                                DateTime.Now,
-                                ""
-                                ));
+                                  new HistoryItem(FileUniqueKey, Key, ToCode,
+                                  Previous.String,
+                                  0,
+                                  DateTime.Now,
+                                  ""
+                                  ));
 
-                                HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey,
-                                    To, Key, GetRow.Translated, out int TargetID);
+                                HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey, To, Key, Previous.String, out int TargetID);
                                 if (TargetID > 0)
                                 {
                                     HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
                                 }
                             }
+
+                            ID = HistoryDBCache.AddHistory(
+                            new HistoryItem(FileUniqueKey, Key, ToCode,
+                            Current.String,
+                            0,
+                            DateTime.Now,
+                            Current.RangeID
+                            ));
                         }
                     }
-                    else
-                    {
-                        //We need to prevent system-translated data from polluting the history. However, we need a way to save the previous record translated by the system.
-                        ID = HistoryDBCache.AddHistory(
-                          new HistoryItem(FileUniqueKey, Key, ToCode,
-                          Previous.String,
-                          0,
-                          DateTime.Now,
-                          ""
-                          ));
-
-                        HistoryDBCache.CheckPreviousHistoryItem(ID, FileUniqueKey, To, Key, Previous.String, out int TargetID);
-                        if (TargetID > 0)
-                        {
-                            HistoryDBCache.DeleteHistory(FileUniqueKey, TargetID);
-                        }
-                    }
-
-                    ID = HistoryDBCache.AddHistory(
-                    new HistoryItem(FileUniqueKey, Key, ToCode,
-                    Current.String,
-                    0,
-                    DateTime.Now,
-                    Current.RangeID
-                    ));
                 }
             });
 
@@ -311,7 +317,7 @@ namespace NIM.SkyrimManagement
                         {
                             if (Value.String.Length > 0)
                             {
-                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), 1);
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, true), P_StringType.System);
                             }
                         }));
                     }
@@ -322,7 +328,7 @@ namespace NIM.SkyrimManagement
                         {
                             if (Value.String.Length > 0)
                             {
-                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), 1);
+                                Link[Key] = new P_String(TranslationPreprocessor.ToFullWidthSymbols(Value.String, false), P_StringType.System);
                             }
                         }));
                     }
@@ -486,7 +492,7 @@ namespace NIM.SkyrimManagement
                         }
 
                         var Link = LinkRef;
-                        Link[GetKey] = new P_String(GetTransText, 1);
+                        Link[GetKey] = new P_String(GetTransText, P_StringType.App);
                     }
                 }
             }
@@ -625,7 +631,7 @@ namespace NIM.SkyrimManagement
                         HasAddAIMemory = true;
 
                         var Link = LinkRef;
-                        Link[Row.Key] = new P_String(GetTrans.Value, 1);
+                        Link[Row.Key] = new P_String(GetTrans.Value, P_StringType.App);
 
                         var GetFakeGrid = ListView.KeyToFakeGrid(Row.Key);
                         if (GetFakeGrid != null)
@@ -849,7 +855,7 @@ namespace NIM.SkyrimManagement
                 }
             }
 
-            LinkRef[Item.Key] = new P_String(Item.Translated, 1);
+            LinkRef[Item.Key] = new P_String(Item.Translated, P_StringType.System);
         }
 
         public Thread TranslationTrd = null;

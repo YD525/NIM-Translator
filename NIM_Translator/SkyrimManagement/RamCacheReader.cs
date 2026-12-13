@@ -29,7 +29,7 @@ namespace NIM.SkyrimManagement
                     {
                         foreach (var Get in RamLines)
                         {
-                            this.LinkRef.Add(Get.Key,new P_String(Get.Translated,1));
+                            this.LinkRef.Add(Get.Key,new P_String(Get.Translated, P_StringType.App));
                         }
                     }
                 }

@@ -384,7 +384,7 @@ namespace NIM
 
                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
 
-                    Link[HistoryItem.Key] = new P_String(HistoryItem.CurrentText, 1, HistoryItem.RangeID);
+                    Link[HistoryItem.Key] = new P_String(HistoryItem.CurrentText, P_StringType.System, HistoryItem.RangeID);
 
                     for (int i = 0; i < NIMApp.WorkWin.ActiveTab.TransListView.Rows; i++)
                     {
