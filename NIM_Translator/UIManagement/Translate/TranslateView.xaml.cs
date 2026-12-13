@@ -1006,7 +1006,7 @@ namespace NIM.UIManagement
 
                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
                     var Link = LinkRef;
-                    Link[GetKey] = new P_String(GetTransText,1);
+                    Link[GetKey] = new P_String(GetTransText,P_StringType.App);
                 }
             }
         }
@@ -1083,7 +1083,7 @@ namespace NIM.UIManagement
                                 {
                                     if (RealLines[i].Source != RealLines[i].Translated)
                                     {
-                                        TranslatorHub.SetLink(RealLines[i].Key,new P_String(RealLines[i].Translated,1));
+                                        TranslatorHub.SetLink(RealLines[i].Key,new P_String(RealLines[i].Translated,P_StringType.App));
                                     }
                                 }
 
@@ -1297,7 +1297,7 @@ namespace NIM.UIManagement
 
                 TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
                 var Link = LinkRef;
-                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated,1);
+                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated,P_StringType.System);
 
                 TransListView.RealLines[i].SyncUI(TransListView);
             }
@@ -1567,7 +1567,7 @@ namespace NIM.UIManagement
                     string NewText = "";
 
                     NewText = GetHistoryItem.CurrentText;
-                    Link[GetHistoryItem.Key] = new P_String(GetHistoryItem.CurrentText, 1, GetHistoryItem.RangeID);
+                    Link[GetHistoryItem.Key] = new P_String(GetHistoryItem.CurrentText, P_StringType.System, GetHistoryItem.RangeID);
 
                     Row.Translated = NewText;
 
@@ -1635,13 +1635,13 @@ namespace NIM.UIManagement
                             {
                                 LocalDBCache.DeleteCache(NIM_Engine.GetFileUniqueKey(), GetGrid.Key, To);
 
-                                Link[GetGrid.Key] = new P_String(GetGrid.Translated,1);
+                                Link[GetGrid.Key] = new P_String(GetGrid.Translated,P_StringType.User);
 
 
                             }
                             else
                             {
-                                Link[GetGrid.Key] = new P_String(GetGrid.Translated, 1);
+                                Link[GetGrid.Key] = new P_String(GetGrid.Translated, P_StringType.User);
                             }
                         }
                         catch { }

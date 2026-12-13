@@ -102,7 +102,7 @@ namespace NIM
 
                         TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
 
-                        Link[Key] = new P_String(Result,1);
+                        Link[Key] = new P_String(Result,P_StringType.System);
 
                         ConvertAllBtn.Dispatcher.Invoke(new Action(() => {
                             _Owner.TransListView.RealLines[i].SyncData(_Owner.Mod, ref IsCloud);

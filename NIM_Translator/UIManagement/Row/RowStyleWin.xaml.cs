@@ -393,7 +393,7 @@ namespace NIM.UIManagement
                 {
                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
 
-                    Link[Key] = new P_String(Text, 1);
+                    Link[Key] = new P_String(Text, P_StringType.User);
 
                     bool IsCloud = false;
                     Target.SyncData(NIMApp.WorkWin.ActiveTab.Mod, ref IsCloud);

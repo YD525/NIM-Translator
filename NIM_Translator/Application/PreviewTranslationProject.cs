@@ -183,7 +183,7 @@ namespace NIM.ApplicationLayer
                 {
                     if (GetUnit.Key == Entry.Key)
                     {
-                        LinkRef[GetUnit.Key] = new P_String(GetUnit.Translated, 1);
+                        LinkRef[GetUnit.Key] = new P_String(GetUnit.Translated, P_StringType.User);
                         return GetUnit.Translated;
                     }
                 }
