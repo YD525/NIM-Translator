@@ -147,8 +147,6 @@ namespace NIM.SkyrimManagement
             EngineDispatcher.CurrentListView = this.ListView;
             SetLink.OnValueChanged -= EngineDispatcher.LinkEvent;
             SetLink.OnValueChanged += EngineDispatcher.LinkEvent;
-
-            Prepare();
         }
         public void SetListView(YDListView ListView)
         {
@@ -650,8 +648,19 @@ namespace NIM.SkyrimManagement
         }
 
         public List<string> HeadKeys = new List<string>();
-        private void Prepare()
+
+        public int PrepareID = 0;
+        public void Prepare()
         {
+            var GetID = NIM_Engine.GetFileUniqueKey();
+
+            if (PrepareID == GetID)
+            {
+                return;
+            }
+
+            PrepareID = GetID;
+
             if (TranslatorHub.IsDefault())
             {
                 Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();

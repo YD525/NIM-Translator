@@ -13,6 +13,7 @@ using NIM.ModParser;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
 using NIM.EngineApi;
+using System.Runtime.InteropServices;
 
 namespace NIM.ApplicationLayer
 {
@@ -129,6 +130,7 @@ namespace NIM.ApplicationLayer
 
             EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
+            _modFile.Prepare();
             _modFile.SetProtectedPatterns();
 
             string Emotion = string.Empty;
