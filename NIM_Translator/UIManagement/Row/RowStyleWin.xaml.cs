@@ -382,7 +382,7 @@ namespace NIM.UIManagement
                 NIMApp.WorkWin.ActiveTab == null) return;
             try
             {
-                string OriginalText = RTB.Text;
+                string Text = RTB.Text;
 
                 // Get Key And Target Grid
                 string Key = P_Convert.ObjToStr(RTB.Tag);
@@ -391,6 +391,10 @@ namespace NIM.UIManagement
                 // Update Translation Data And History Cache
                 if (Target != null)
                 {
+                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+
+                    Link[Key] = new P_String(Text, 1);
+
                     bool IsCloud = false;
                     Target.SyncData(NIMApp.WorkWin.ActiveTab.Mod, ref IsCloud);
 
