@@ -12,6 +12,8 @@ using NIMEngine.Memory;
 using NIMEngine.Translate;
 using NIM.ModParser;
 using NIM.EngineApi;
+using NIMEngine;
+using NIMEngine.Engine.Translate;
 
 namespace NIM
 {
@@ -379,6 +381,10 @@ namespace NIM
                     string NewText = HistoryItem.CurrentText;
 
                     Row.Translated = NewText;
+
+                    TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
+
+                    Link[HistoryItem.Key] = new P_String(HistoryItem.CurrentText, 1, HistoryItem.RangeID);
 
                     for (int i = 0; i < NIMApp.WorkWin.ActiveTab.TransListView.Rows; i++)
                     {
