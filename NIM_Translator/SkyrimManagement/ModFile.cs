@@ -187,7 +187,7 @@ namespace NIM.SkyrimManagement
         {
             if (File.Exists(this.Path))
             {
-                Close();
+                Close(false);
 
                 this.OriginalDictionaryReader.ReadDictionary(this.FileName);
 
@@ -353,9 +353,12 @@ namespace NIM.SkyrimManagement
                 }
             }
         }
-        public void Close()
+        public void Close(bool ClearLoadFile = true)
         {
-            NIM_Engine.ClearLoadFile();
+            if (ClearLoadFile)
+            {
+                NIM_Engine.ClearLoadFile();
+            }
 
             EngineDispatcher.CurrentMod = null;
 
@@ -445,7 +448,7 @@ namespace NIM.SkyrimManagement
         {
             if (Win != null)
             {
-                Win.Dispatcher.Invoke(new Action(() =>
+                Win.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     Win.TransProcess.Content = Log;
                 }));
@@ -667,50 +670,54 @@ namespace NIM.SkyrimManagement
 
                 if (TranslatorHub.IsDefault())
                 {
-                    Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
-                    List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
-
-                    if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.Name(), BaseUnits)).IsSuccess)
+                    if (PreparingTrd != null)
                     {
-                        Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
+                        try
                         {
-                            return MultiWindowController.CheckLinks(this, Keys, CurrentKey, UnitsDict);
-                        };
+                            PreparingTrd.Abort();
+                        }
+                        catch { }
+                        PreparingTrd = null;
+                    }
 
-                        ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
-                        bool PrepareSuccess = false;
-
-                        EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
+                    PreparingTrd = new Thread(() =>
+                    {
+                        while (Win.DataLoading == true)
                         {
-                            PrepareSuccess = IsSuccess;
-                            PrepareDone.Set();
-                        });
-
-                        if (PreparingTrd != null)
-                        {
-                            try
-                            {
-                                PreparingTrd.Abort();
-                            }
-                            catch { }
-                            PreparingTrd = null;
+                            Thread.Sleep(1000);
                         }
 
-                        PreparingTrd = new Thread(() =>
+                        Dictionary<string, BaseUnit> UnitsDict = new Dictionary<string, BaseUnit>();
+                        List<BaseUnit> BaseUnits = GetCanUseUnits(ref UnitsDict);
+
+                        if (TranslatorHub.Execute(TranslatorCommand.Init, P_Params.Set(TranslatorHub.Name(), BaseUnits)).IsSuccess)
                         {
+                            Func<List<string>, string, List<string>> AnalyzeExternalLinks = (Keys, CurrentKey) =>
+                            {
+                                return MultiWindowController.CheckLinks(this, Keys, CurrentKey, UnitsDict);
+                            };
+
+                            ManualResetEventSlim PrepareDone = new ManualResetEventSlim(false);
+                            bool PrepareSuccess = false;
+
+                            EngineDispatcher.PrepareAsync(AnalyzeExternalLinks, IsSuccess =>
+                            {
+                                PrepareSuccess = IsSuccess;
+                                PrepareDone.Set();
+                            });
+
                             try
                             {
-                                while (Win.DataLoading == true)
-                                {
-                                    Thread.Sleep(1000);
-                                }
-
                                 SetTransBarTittle("Preparing Translation Units...");
 
-                                while (!PrepareDone.Wait(1000))
+                                double SetPercent = 0;
+                                while (SetPercent != 100)
                                 {
                                     TranslatorHub.TryGetBucketPercent(out double Percent);
                                     SetTransBarTittle("Analyzing Words(" + Percent + "%)...");
+                                    SetPercent = Percent;
+
+                                    Thread.Sleep(100);
                                 }
 
                                 if (!PrepareSuccess)
@@ -757,10 +764,11 @@ namespace NIM.SkyrimManagement
 
                                 PreparingTrd = null;
                             }
-                        });
+                        }
+                    });
 
-                        PreparingTrd.Start();
-                    }
+                    PreparingTrd.Start();
+
                 }
                 else
                 {
