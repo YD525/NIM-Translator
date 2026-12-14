@@ -10,9 +10,9 @@
 
     <Grid>
 
-        <!--<Image x:Name="Backdrop"
-               Source="C:\Users\52508\Downloads\Dreamy Stained-Glass Rose Cathedral.png"
-               Stretch="Fill"/>-->
+        <Image x:Name="Backdrop"
+               Source="/pic/Dreamy Stained-Glass Rose Cathedral.jpg"
+               Stretch="Fill"/>
 
         
         <StackPanel Orientation="Vertical" Margin="0 10 0 10">
