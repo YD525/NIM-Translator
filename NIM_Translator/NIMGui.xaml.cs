@@ -54,6 +54,7 @@ namespace NIM
         public TranslateConfig TranslateConfigView = null;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            new TestWin().Show();
             try
             {
                 NIMApp.Init(this);
