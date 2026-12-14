@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:NIM"
         xmlns:controls="clr-namespace:NIM.Controls"
         mc:Ignorable="d"
-        Title="TestWin" Height="850" Width="1200">
+        Title="TestWin" Height="850" Width="1200" Style="{DynamicResource DefWin}">
 
     <!--
     The main UI still gets hand-polished by YD525 himself. Otherwise, where's the handmade feel?
@@ -14,9 +14,13 @@
     That said, YD525 would much rather be writing logic than UI.
      -->
     <Grid>
-        <Image x:Name="MainBackground" Source="/pic/Dreamy Stained-Glass Rose Cathedral.jpg" Stretch="UniformToFill" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="0"/>
+        <Border IsHitTestVisible="False" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9">
+            <Border.Background>
+                <ImageBrush x:Name="MainBackground" ImageSource="/pic/Dreamy Stained-Glass Rose Cathedral.jpg" Stretch="UniformToFill"/>
+            </Border.Background>
+        </Border>
 
-        <Grid Panel.ZIndex="999" VerticalAlignment="Top" Width="150" Height="50" HorizontalAlignment="Right" Background="Black">
+        <Grid Panel.ZIndex="999" VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="50" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" Background="Transparent">
             <StackPanel Orientation="Horizontal">
             </StackPanel>
         </Grid>
@@ -27,7 +31,9 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Background="#FFECACFD">
+            <Grid Grid.Column="0">
+                <Border Name="NavBackground" CornerRadius="9 0 0 9"  Background="#FFECACFD">
+                </Border>
             </Grid>
 
             <Grid Grid.Column="1">
