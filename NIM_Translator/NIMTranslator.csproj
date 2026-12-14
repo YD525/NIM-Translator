@@ -518,6 +518,7 @@
       <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Resource Include="Pic\Dreamy Stained-Glass Rose Cathedral.jpg" />
     <None Include="ThirdParty\AvalonEdit\LICENSE.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
