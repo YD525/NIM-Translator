@@ -14,10 +14,7 @@
     That said, YD525 would much rather be writing logic than UI.
      -->
     <Grid>
-        <Grid.Background>
-            <ImageBrush ImageSource="/pic/Dreamy Stained-Glass Rose Cathedral.jpg"
-                    Stretch="UniformToFill"/>
-        </Grid.Background>
+        <Image x:Name="MainBackground" Source="/pic/Dreamy Stained-Glass Rose Cathedral.jpg" Stretch="UniformToFill" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="0"/>
 
         <Grid Panel.ZIndex="999" VerticalAlignment="Top" Width="150" Height="50" HorizontalAlignment="Right" Background="Black">
             <StackPanel Orientation="Horizontal">
@@ -38,12 +35,24 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="1*"/>
                         <RowDefinition Height="1*"/>
+                        <RowDefinition Height="1*"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
-
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1*"/>
                         </Grid.ColumnDefinitions>
+
+                        <controls:GlassPanel Grid.Column="1" Margin="20" ThemeColor="#FFECACFD" TitleColor="#FFECACFD" ShowFlare="False" IsAnimated="True" AnimationFps="60" SubTitleColor="#FFC79BFF" 
+                                             RibbonLength="0.8"
+RibbonColors="#FFECACFD,#FFECACFD,#FFECACFD"
+Icon="M20,2 L38,12 L38,33 L20,43 L2,33 L2,12 Z M2,12 L20,22 L38,12 M20,22 L20,43"
+Title="AAA" SubTitle="AAAAAAAAAAAAAAAAAAAAA"
+Ribbon="Wave" GlassOpacity="0.5" GlowRadius="22" GlowOpacity="0.75">
+
+                            <TextBlock Text="Ready" FontSize="14" VerticalAlignment="Top"/>
+                        </controls:GlassPanel>
                     </Grid>
                 </Grid>
                
@@ -55,17 +64,7 @@
                     </Grid>
 
 
-                    <controls:GlassPanel Width="620" Height="250" ThemeColor="#FFECACFD" TitleColor="#FFECACFD" ShowFlare="False" IsAnimated="True" AnimationFps="60" 
-             SubTitleColor="#FFC79BFF"
-             RibbonLength="0.8"
-             RibbonColors="#FFECACFD,#FFECACFD,#FFECACFD"
-             Icon="M20,2 L38,12 L38,33 L20,43 L2,33 L2,12 Z M2,12 L20,22 L38,12 M20,22 L20,43"
-             Title="AAA" SubTitle="AAAAAAAAAAAAAAAAAAAAA"
-             Ribbon="Wave" GlassOpacity="0.5" GlowRadius="22" GlowOpacity="0.75"
-             BlurSource="{Binding ElementName=Backdrop}">
-
-                        <TextBlock Text="Ready" FontSize="14" VerticalAlignment="Top"/>
-                    </controls:GlassPanel>
+                 
 
                     <!--<controls:GlassPanel Width="620" Height="250" ThemeColor="#FF128F25" TitleColor="#FF128F25" ShowFlare="True" IsAnimated="True" AnimationFps="60" Margin="0 10 0 0"
    SubTitleColor="White"
