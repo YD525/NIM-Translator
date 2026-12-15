@@ -149,6 +149,9 @@
     <Compile Include="Controls\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\LeftNav.xaml.cs">
+      <DependentUpon>LeftNav.xaml</DependentUpon>
+    </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
     <Compile Include="FileManagement\ZipHelper.cs" />
     <Compile Include="ModParser\ModReader.cs" />
@@ -289,6 +292,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\GlassPanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\LeftNav.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
