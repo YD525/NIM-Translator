@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 
 namespace NIM.CompositeMainWindow
@@ -167,6 +169,20 @@ namespace NIM.CompositeMainWindow
             if (E.ButtonState == MouseButtonState.Pressed)
                 DragMove();
         }
+
+        protected override void OnSourceInitialized(EventArgs Args)
+        {
+            base.OnSourceInitialized(Args);
+
+            IntPtr Handle = new WindowInteropHelper(this).Handle;
+            SetWindowLong(Handle, GWL_EXSTYLE, GetWindowLong(Handle, GWL_EXSTYLE) | WS_EX_TRANSPARENT);
+        }
+
+        private const int GWL_EXSTYLE = -20;
+        private const int WS_EX_TRANSPARENT = 0x00000020;
+
+        [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr Handle, int Index);
+        [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr Handle, int Index, int Value);
 
         protected override void OnClosed(EventArgs E)
         {
