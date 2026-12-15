@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
         xmlns:controls="clr-namespace:NIM.Controls"
+        xmlns:preview="clr-namespace:NIM.UIManagement.Preview"
         mc:Ignorable="d"
         Title="TestWin" Height="850" Width="1200" Style="{DynamicResource DefWin}">
 
@@ -31,7 +32,30 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <controls:LeftNav Logo="/pic/Dreamy Stained-Glass Rose Cathedral.jpg" HeaderText="NIM" x:Name="NavBar" Grid.Column="0" NavBackground="#FFECACFD" CornerRadius="9 0 0 9"/>
+            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="#FFECACFD" CornerRadius="9 0 0 9" UnselectedOpacity="0.7">
+                <controls:LeftNav.NavItems>
+                    <controls:LeftNavItem Key="TransHub" Title="TransHub" Page="{x:Reference MainPage}">
+                        <Viewbox Width="18" Height="18" Stretch="Uniform">
+                            <preview:PreviewIcon Icon="Translate" FontSize="20" Foreground="White"/>
+                        </Viewbox>
+                    </controls:LeftNavItem>
+                    <controls:LeftNavItem Key="Settings" Title="Settings" Page="{x:Reference SettingPage}">
+                        <Viewbox Width="18" Height="18" Stretch="Uniform">
+                            <preview:PreviewIcon Icon="Settings" FontSize="20" Foreground="White"/>
+                        </Viewbox>
+                    </controls:LeftNavItem>
+                    <controls:LeftNavItem Key="InFo" Title="About" Page="{x:Reference InFoPage}">
+                        <Viewbox Width="18" Height="18" Stretch="Uniform">
+                            <preview:PreviewIcon Icon="Information" FontSize="20" Foreground="White"/>
+                        </Viewbox>
+                    </controls:LeftNavItem>
+                    <controls:LeftNavItem Key="DashBoard" Title="DashBoard" Page="{x:Reference ChartPage}">
+                        <Viewbox Width="18" Height="18" Stretch="Uniform">
+                            <preview:PreviewIcon Icon="Review" FontSize="20" Foreground="White"/>
+                        </Viewbox>
+                    </controls:LeftNavItem>
+                </controls:LeftNav.NavItems>
+            </controls:LeftNav>
 
             <Grid Grid.Column="1" ClipToBounds="True">
                 <Grid x:Name="MainPage" Tag="Main">
