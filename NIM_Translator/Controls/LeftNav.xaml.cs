@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Shapes;
 
 namespace NIM.Controls
 {
@@ -47,6 +47,21 @@ namespace NIM.Controls
     }
 
     /// <summary>
+    /// Navigation item declared in XAML. The child element is the icon.
+    /// </summary>
+    [ContentProperty("Icon")]
+    public class LeftNavItem
+    {
+        public string Key { get; set; }
+        public string Title { get; set; }
+
+        /// <summary>Page to show, e.g. Page="{x:Reference MainPage}".</summary>
+        public FrameworkElement Page { get; set; }
+
+        public Viewbox Icon { get; set; }
+    }
+
+    /// <summary>
     /// Vertical icon navigation bar with built-in page transitions.
     /// </summary>
     public partial class LeftNav : UserControl
@@ -64,7 +79,7 @@ namespace NIM.Controls
             public FrameworkElement Page;
             public Grid Highlight;
             public Grid Indicator;
-            public Path Icon;
+            public Viewbox Icon;
             public bool HasLoaded;
         }
 
@@ -72,6 +87,14 @@ namespace NIM.Controls
         private readonly PageSwitcher _Switcher = new PageSwitcher();
         private NavItem _Current;
         private bool _IsExpanded;
+        private bool _XamlItemsAdded;
+        private readonly List<LeftNavItem> _NavItems = new List<LeftNavItem>();
+
+        /// <summary>Items declared in XAML.</summary>
+        public List<LeftNavItem> NavItems
+        {
+            get { return _NavItems; }
+        }
 
         public static readonly DependencyProperty NavBackgroundProperty =
             DependencyProperty.Register("NavBackground", typeof(Brush), typeof(LeftNav));
@@ -92,6 +115,10 @@ namespace NIM.Controls
 
         public static readonly DependencyProperty HeaderTextProperty =
             DependencyProperty.Register("HeaderText", typeof(string), typeof(LeftNav), new PropertyMetadata("NIM"));
+
+        public static readonly DependencyProperty UnselectedOpacityProperty =
+            DependencyProperty.Register("UnselectedOpacity", typeof(double), typeof(LeftNav),
+                new PropertyMetadata(0.6, OnUnselectedOpacityChanged));
 
         // Animated width of the control.
         private static readonly DependencyProperty NavWidthProperty =
@@ -140,6 +167,13 @@ namespace NIM.Controls
             set { SetValue(HeaderTextProperty, value); }
         }
 
+        /// <summary>Icon opacity of items that are not selected (0 - 1). Default 0.6.</summary>
+        public double UnselectedOpacity
+        {
+            get { return (double)GetValue(UnselectedOpacityProperty); }
+            set { SetValue(UnselectedOpacityProperty, value); }
+        }
+
         /// <summary>Width of the expanded navigation bar.</summary>
         public double ExpandedWidth { get; set; }
 
@@ -179,6 +213,27 @@ namespace NIM.Controls
             Width = NarrowWidth;
             SetResourceReference(NavBackgroundProperty, "MenuBackgroundBrush");
             SetResourceReference(SelectedBrushProperty, "MenuSelectionBrush");
+
+            Loaded += LeftNav_Loaded;
+        }
+
+        private void LeftNav_Loaded(object Sender, RoutedEventArgs E)
+        {
+            AddXamlItems();
+
+            // Select the first item when nothing has been selected yet.
+            if (_Current == null && _Items.Count > 0)
+                Navigate(_Items[0].Key);
+        }
+
+        // Delayed until first use, so x:Reference to the pages is already resolved.
+        private void AddXamlItems()
+        {
+            if (_XamlItemsAdded) return;
+            _XamlItemsAdded = true;
+
+            foreach (var Item in _NavItems)
+                AddNav(Item.Key, Item.Title, Item.Icon, Item.Page);
         }
 
         /// <summary>
@@ -186,12 +241,14 @@ namespace NIM.Controls
         /// </summary>
         /// <param name="Key">Unique key of the item.</param>
         /// <param name="Title">Text shown when expanded, and as tooltip when narrow.</param>
-        /// <param name="IconData">Path geometry string of the icon.</param>
+        /// <param name="Icon">Icon of the item. One Viewbox per item, its size is kept.</param>
         /// <param name="Page">Page displayed by this item.</param>
-        /// <param name="IconSize">Width and height of the icon.</param>
-        public void AddNav(string Key, string Title, string IconData, FrameworkElement Page, double IconSize = 18)
+        public void AddNav(string Key, string Title, Viewbox Icon, FrameworkElement Page)
         {
+            AddXamlItems();
+
             if (string.IsNullOrEmpty(Key)) throw new ArgumentException("Key is required.", "Key");
+            if (Icon == null) throw new ArgumentNullException("Icon");
             if (Page == null) throw new ArgumentNullException("Page");
             if (FindItem(Key) != null) throw new ArgumentException("Duplicate key: " + Key, "Key");
 
@@ -209,15 +266,9 @@ namespace NIM.Controls
             };
             Indicator.SetResourceReference(Panel.BackgroundProperty, "ForegroundBrush");
 
-            var Icon = new Path
-            {
-                Data = Geometry.Parse(IconData),
-                Width = IconSize,
-                Height = IconSize,
-                Stretch = Stretch.Uniform,
-                Opacity = 0.6
-            };
-            Icon.SetResourceReference(Shape.FillProperty, "ForegroundBrush");
+            Icon.HorizontalAlignment = HorizontalAlignment.Center;
+            Icon.VerticalAlignment = VerticalAlignment.Center;
+            Icon.Opacity = UnselectedOpacity;
 
             var Text = new TextBlock
             {
@@ -283,6 +334,11 @@ namespace NIM.Controls
             ((LeftNav)Sender).LogoBrush.ImageSource = (ImageSource)E.NewValue;
         }
 
+        private static void OnUnselectedOpacityChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
+        {
+            ((LeftNav)Sender).UpdateSelection();
+        }
+
         private void Header_MouseLeftButtonDown(object Sender, MouseButtonEventArgs E)
         {
             var Host = Window.GetWindow(this);
@@ -341,6 +397,8 @@ namespace NIM.Controls
         /// </summary>
         public void Navigate(string Key)
         {
+            AddXamlItems();
+
             var Item = FindItem(Key);
             if (Item == null || Item == _Current) return;
 
@@ -362,7 +420,7 @@ namespace NIM.Controls
                 bool Selected = Item == _Current;
                 Item.Highlight.Visibility = Selected ? Visibility.Visible : Visibility.Hidden;
                 Item.Indicator.Visibility = Selected ? Visibility.Visible : Visibility.Hidden;
-                Item.Icon.Opacity = Selected ? 1.0 : 0.6;
+                Item.Icon.Opacity = Selected ? 1.0 : UnselectedOpacity;
             }
         }
 
