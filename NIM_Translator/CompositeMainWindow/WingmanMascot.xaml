@@ -10,13 +10,12 @@
         Background="Transparent"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        SizeToContent="WidthAndHeight"
-        Topmost="True">
+        SizeToContent="WidthAndHeight">
     <Grid Background="Transparent"
           MouseLeftButtonDown="Mascot_MouseLeftButtonDown">
         <Image x:Name="MascotImage"
-       Stretch="Uniform"
-       VerticalAlignment="Bottom"
-       SnapsToDevicePixels="True"/>
+               Stretch="Uniform"
+               VerticalAlignment="Bottom"
+               SnapsToDevicePixels="True"/>
     </Grid>
 </Window>
