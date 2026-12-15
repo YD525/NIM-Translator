@@ -88,7 +88,7 @@ namespace NIM.CompositeMainWindow
         {
             if (_IsClosed) return;
 
-            if (_Host.IsVisible)
+            if (_Host.IsVisible && _Host.WindowState == WindowState.Normal)
             {
                 if (!IsVisible) Show();
                 ApplySize();
