@@ -129,6 +129,14 @@ namespace NIM.Controls
             DependencyProperty.Register("IconBrush", typeof(Brush), typeof(LeftNav),
                 new PropertyMetadata(null, OnIconBrushChanged));
 
+        public static readonly DependencyProperty IconTextBrushProperty =
+            DependencyProperty.Register("IconTextBrush", typeof(Brush), typeof(LeftNav),
+                new PropertyMetadata(null, OnIconTextBrushChanged));
+
+        public static readonly DependencyProperty ToggleBrushProperty =
+            DependencyProperty.Register("ToggleBrush", typeof(Brush), typeof(LeftNav),
+                new PropertyMetadata(null, OnToggleBrushChanged));
+
         // Animated width of the control.
         private static readonly DependencyProperty NavWidthProperty =
             DependencyProperty.Register("NavWidth", typeof(double), typeof(LeftNav),
@@ -191,6 +199,20 @@ namespace NIM.Controls
         {
             get { return (Brush)GetValue(IconBrushProperty); }
             set { SetValue(IconBrushProperty, value); }
+        }
+
+        /// <summary>Color of the title text of all items. Null restores ForegroundBrush.</summary>
+        public Brush IconTextBrush
+        {
+            get { return (Brush)GetValue(IconTextBrushProperty); }
+            set { SetValue(IconTextBrushProperty, value); }
+        }
+
+        /// <summary>Color of the expand / collapse button. Null restores ForegroundBrush.</summary>
+        public Brush ToggleBrush
+        {
+            get { return (Brush)GetValue(ToggleBrushProperty); }
+            set { SetValue(ToggleBrushProperty, value); }
         }
 
         /// <summary>Width of the expanded navigation bar.</summary>
@@ -365,6 +387,58 @@ namespace NIM.Controls
             Nav.RestoreIconBrush();
             foreach (var Item in Nav._Items)
                 Nav.ApplyIconBrush(Item.Icon);
+        }
+
+        private static void OnIconTextBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
+        {
+            var Nav = (LeftNav)Sender;
+            Brush Value = (Brush)E.NewValue;
+
+            foreach (var Item in Nav._Items)
+            {
+                var Root = Item.Button.Child as Grid;
+                if (Root == null) continue;
+
+                foreach (var Child in Root.Children)
+                {
+                    var Text = Child as TextBlock;
+                    if (Text == null) continue;
+
+                    if (Value == null)
+                        Text.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundBrush");
+                    else
+                        Text.SetValue(TextBlock.ForegroundProperty, Value);
+                }
+            }
+        }
+
+        private static void OnToggleBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
+        {
+            var Nav = (LeftNav)Sender;
+            Brush Value = (Brush)E.NewValue;
+
+            var Border = Nav.Content as Border;
+            if (Border == null) return;
+
+            var Content = Border.Child as Grid;
+            if (Content == null) return;
+
+            foreach (var Child in Content.Children)
+            {
+                var Toggle = Child as Grid;
+                if (Toggle == null || Toggle.VerticalAlignment != VerticalAlignment.Bottom) continue;
+
+                foreach (var Element in Toggle.Children)
+                {
+                    var Shape = Element as Shape;
+                    if (Shape == null) continue;
+
+                    if (Value == null)
+                        Shape.SetResourceReference(Shape.StrokeProperty, "ForegroundBrush");
+                    else
+                        Shape.SetValue(Shape.StrokeProperty, Value);
+                }
+            }
         }
 
         private void ApplyIconBrush(DependencyObject Node)
