@@ -353,13 +353,13 @@ namespace NIM
         {
             if (CanExit)
             {
-                NIMApp.CloseAny();
+                NIMApp.CloseAll();
             }
         }
 
         private void Close_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            NIMApp.CloseAny();
+            NIMApp.CloseAll();
         }
 
         #endregion

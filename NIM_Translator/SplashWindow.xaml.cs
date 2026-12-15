@@ -31,7 +31,7 @@ namespace NIM
         {
             if (!_startupSucceeded)
             {
-                NIMApp.CloseAny();
+                NIMApp.CloseAll();
             }
         }
 

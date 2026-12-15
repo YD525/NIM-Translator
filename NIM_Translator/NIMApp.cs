@@ -103,7 +103,7 @@ namespace NIM
             }
         }
 
-        public static void CloseAny()
+        public static void CloseAll()
         {
             NIM_Engine.SaveConfig();
             NIMApp.SelfSetting.SaveConfig();

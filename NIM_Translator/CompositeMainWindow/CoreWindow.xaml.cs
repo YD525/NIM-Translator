@@ -44,11 +44,30 @@ namespace NIM.CompositeMainWindow
                 catch { }
             }
         }
+
+        private void WindowButtons_Click(object sender, string Key)
+        {
+            if (Key == "Minimize")
+            {
+                WindowState = WindowState.Minimized;
+            }
+            else
+            if (Key == "Maximize")
+            {
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            }
+            else
+            if (Key == "Close")
+            {
+                NIMApp.CloseAll();
+            }
+        }
+      
         #endregion
 
         #region Win Events
 
-     
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             InitNav();
@@ -58,7 +77,7 @@ namespace NIM.CompositeMainWindow
             var GetPanelColor = new SolidColorBrush(Color.FromRgb(237, 237, 237)); //#FFEDEDED
 
             InitUI();
-
+            SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)),new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)),null,new SolidColorBrush(Color.FromRgb(40, 40, 40)));
             SetWinBorderColor(GetColor);
             SetNavColor(GetColor, GetIcoColor);
             SetBackground(GetPanelColor);
@@ -73,7 +92,10 @@ namespace NIM.CompositeMainWindow
             NavBar.PageLoaded += NavBar_PageLoaded;
             NavBar.ExpandChanged += NavBar_ExpandChanged;
             NavBar.NavWidthChanged += NavBar_NavWidthChanged;
+
+            WindowButtons.Click += WindowButtons_Click;
         }
+
         private void NavBar_PageLoaded(object sender, NavPageEventArgs e)
         {
             switch (e.Key)
@@ -109,7 +131,6 @@ namespace NIM.CompositeMainWindow
         private void NavBar_NavWidthChanged(object sender, NavWidthEventArgs e)
         {
             NavColumn.Width = new GridLength(e.Width);
-            WinHead.Margin = new Thickness(e.Width, 0, 0, 0);
         }
         #endregion
 
@@ -145,12 +166,50 @@ namespace NIM.CompositeMainWindow
             _Wingman_Mascot.SetExpression("Normal");
         }
 
+        public void SetWinControlColor(SolidColorBrush SetIconColor, SolidColorBrush SetHoverColor = null, SolidColorBrush SetBackgroundColor = null, SolidColorBrush SetHoverIconColor = null)
+        {
+            if (SetIconColor == null) return;
+
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var c = SetIconColor.Color;
+
+                this.WindowButtons.IconBrush = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+
+                if (SetHoverIconColor != null)
+                {
+                    var h = SetHoverIconColor.Color;
+                    this.WindowButtons.HoverIconBrush = new SolidColorBrush(Color.FromRgb(h.R, h.G, h.B));
+                }
+                else
+                    this.WindowButtons.HoverIconBrush = null;
+
+                this.WindowButtons.ButtonBackground = SetBackgroundColor ?? Brushes.Transparent;
+
+                if (SetHoverColor == null)
+                    SetHoverColor = new SolidColorBrush(Color.FromArgb(34, c.R, c.G, c.B));
+
+                this.WindowButtons.SelectionBrush = SetHoverColor;
+            }));
+        }
+
+        public void SetWinOpacity(double Opacity)
+        {
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                this.MainBackground.Opacity = Opacity;
+            }));
+        }
+
         public void SetWinBorderColor(SolidColorBrush Color)
         {
-            _Wingman_Border.ThemeColor = Color;
-            _Wingman_Border.GlowColor = _Wingman_Border.ThemeColor;
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _Wingman_Border.ThemeColor = Color;
+                _Wingman_Border.GlowColor = _Wingman_Border.ThemeColor;
+            }));
         }
-        public void SetDarkness(double Darkness)
+        public void SetWinDarkness(double Darkness)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -243,6 +302,6 @@ namespace NIM.CompositeMainWindow
             }));
         }
 
-        #endregion 
+        #endregion
     }
 }

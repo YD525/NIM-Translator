@@ -7,16 +7,50 @@
         xmlns:controls="clr-namespace:NIM.Controls"
         xmlns:preview="clr-namespace:NIM.UIManagement.Preview"
         mc:Ignorable="d"
-        Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen">
+        Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen" AllowsTransparency="True">
     <Grid>
-        <Border Name="MainBackground" IsHitTestVisible="False" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF262626">
-          
+
+
+        <Grid Height="32" Background="Transparent" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" VerticalAlignment="Top" Panel.ZIndex="100">
+
+        </Grid>
+
+        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF262626">
         </Border>
 
-        <Grid x:Name="WinHead" Panel.ZIndex="999" VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="50" Margin="39 0 0 0" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" Background="Transparent">
-            <StackPanel Orientation="Horizontal">
-            </StackPanel>
-        </Grid>
+        <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
+            <controls:WindowControlButtons.ButtonItems>
+                <!--<controls:WindowButtonItem Key="Node">
+                    <Viewbox Stretch="None">
+                        <Canvas Width="15" Height="20">
+
+                            <Line X1="2" Y1="4" X2="18" Y2="4" Stroke="White" StrokeThickness="1.2"/>
+                            <Line X1="2" Y1="10" X2="18" Y2="10" Stroke="White" StrokeThickness="1.2"/>
+                            <Line X1="2" Y1="16" X2="18" Y2="16" Stroke="White" StrokeThickness="1.2"/>
+
+                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="8.5" Canvas.Top="2.5"/>
+                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="12.5" Canvas.Top="8.5"/>
+                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="5.5" Canvas.Top="14.5"/>
+                        </Canvas>
+                    </Viewbox>
+                </controls:WindowButtonItem>-->
+                <controls:WindowButtonItem Key="Minimize">
+                    <Canvas Width="10" Height="10">
+                        <Path Data="M0,5 L10,5" Stroke="White" StrokeThickness="1"/>
+                    </Canvas>
+                </controls:WindowButtonItem>
+                <controls:WindowButtonItem Key="Maximize">
+                    <Canvas Width="10" Height="10">
+                        <Path Data="M0,0 L10,0 L10,10 L0,10 Z" Stroke="White" StrokeThickness="1"/>
+                    </Canvas>
+                </controls:WindowButtonItem>
+                <controls:WindowButtonItem Key="Close">
+                    <Canvas Width="10" Height="10">
+                        <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="White" StrokeThickness="1"/>
+                    </Canvas>
+                </controls:WindowButtonItem>
+            </controls:WindowControlButtons.ButtonItems>
+        </controls:WindowControlButtons>
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -24,7 +58,7 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="Black" CornerRadius="9 0 0 9" UnselectedOpacity="0.7">
+            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="Black" CornerRadius="9 0 0 9" UnselectedOpacity="0.7" Panel.ZIndex="101">
                 <controls:LeftNav.NavItems>
                     <controls:LeftNavItem Key="TransHub" Title="TransHub" Page="{x:Reference MainPage}">
                         <Viewbox Width="18" Height="18" Stretch="Uniform">
@@ -50,9 +84,9 @@
             </controls:LeftNav>
 
             <Grid Grid.Column="1" IsHitTestVisible="False">
-                <Border CornerRadius="0 9 9 0" Background="Black" Opacity="0.0" Name="DimOverlay" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Panel.ZIndex="999"></Border>
+                <Border CornerRadius="0 9 9 0" Background="Black" Opacity="0.0" Name="DimOverlay" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Panel.ZIndex="99"></Border>
             </Grid>
-            
+
             <Grid Grid.Column="1" ClipToBounds="True">
                 <Grid x:Name="MainPage" Tag="Main">
                     <Grid>
@@ -71,11 +105,11 @@
                     </Grid>
 
                     <TextBlock Text="Main" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    
+
                     <StackPanel Orientation="Vertical" Margin="0 10 0 10" Panel.ZIndex="9">
                         <Grid Width="25" Height="25" Background="#FF575757" Panel.ZIndex="2">
                         </Grid>
-                     
+
                     </StackPanel>
                 </Grid>
 

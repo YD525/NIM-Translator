@@ -161,6 +161,9 @@
     <Compile Include="Controls\LeftNav.xaml.cs">
       <DependentUpon>LeftNav.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\WindowControlButtons.xaml.cs">
+      <DependentUpon>WindowControlButtons.xaml</DependentUpon>
+    </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
     <Compile Include="FileManagement\ZipHelper.cs" />
     <Compile Include="ModParser\ModReader.cs" />
@@ -314,6 +317,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\LeftNav.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\WindowControlButtons.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
