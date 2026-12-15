@@ -114,7 +114,7 @@ namespace NIM.Controls
                 new PropertyMetadata(null, OnLogoChanged));
 
         public static readonly DependencyProperty HeaderTextProperty =
-            DependencyProperty.Register("HeaderText", typeof(string), typeof(LeftNav), new PropertyMetadata("NIM"));
+            DependencyProperty.Register("HeaderText", typeof(string), typeof(LeftNav), new PropertyMetadata(string.Empty));
 
         public static readonly DependencyProperty UnselectedOpacityProperty =
             DependencyProperty.Register("UnselectedOpacity", typeof(double), typeof(LeftNav),
