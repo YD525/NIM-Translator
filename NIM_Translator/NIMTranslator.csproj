@@ -146,6 +146,12 @@
     <Compile Include="ChooseLayout.xaml.cs">
       <DependentUpon>ChooseLayout.xaml</DependentUpon>
     </Compile>
+    <Compile Include="CompositeMainWindow\CoreWindow.xaml.cs">
+      <DependentUpon>CoreWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="CompositeMainWindow\WingmanBorder.xaml.cs">
+      <DependentUpon>WingmanBorder.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
@@ -163,9 +169,6 @@
     <Compile Include="ModParser\PexReader.cs" />
     <Compile Include="ModParser\ReaderBase.cs" />
     <Compile Include="ModParser\XmlReader.cs" />
-    <Compile Include="TestWin.xaml.cs">
-      <DependentUpon>TestWin.xaml</DependentUpon>
-    </Compile>
     <Compile Include="UIManagement\Main\CGView.xaml.cs">
       <DependentUpon>CGView.xaml</DependentUpon>
     </Compile>
@@ -291,15 +294,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="CompositeMainWindow\CoreWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="CompositeMainWindow\WingmanBorder.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\GlassPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\LeftNav.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="TestWin.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
