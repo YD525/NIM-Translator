@@ -19,8 +19,7 @@ namespace NIM.CompositeMainWindow
         }
 
         #region WinControl
-
-        public bool IsLeftMouseDown = false;
+        private bool IsLeftMouseDown = false;
         private void WinHead_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed)
@@ -42,19 +41,34 @@ namespace NIM.CompositeMainWindow
                 catch { }
             }
         }
-
         #endregion
 
         #region Win Events
+
+        private WingmanBorder _Wingman_Border;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             InitNav();
-            SetBackground(@"\Pic\Dreamy Stained-Glass Rose Cathedral.jpg");
+
+            var GetColor = new SolidColorBrush(Colors.Green);
+
+            InitUI();
+
+            SetBackground(GetColor);
+            SetWinBorderColor(GetColor);
+            SetNavColor(GetColor);
         }
 
+        
         #endregion
 
         #region LeftNav
+        private void InitNav()
+        {
+            NavBar.PageLoaded += NavBar_PageLoaded;
+            NavBar.ExpandChanged += NavBar_ExpandChanged;
+            NavBar.NavWidthChanged += NavBar_NavWidthChanged;
+        }
         private void NavBar_PageLoaded(object sender, NavPageEventArgs e)
         {
             switch (e.Key)
@@ -89,16 +103,33 @@ namespace NIM.CompositeMainWindow
             NavColumn.Width = new GridLength(e.Width);
             WinHead.Margin = new Thickness(e.Width, 0, 0, 0);
         }
-        private void InitNav()
-        {
-            NavBar.PageLoaded += NavBar_PageLoaded;
-            NavBar.ExpandChanged += NavBar_ExpandChanged;
-            NavBar.NavWidthChanged += NavBar_NavWidthChanged;
-        }
-
         #endregion
 
         #region UI API
+
+        public void InitUI()
+        {
+            _Wingman_Border = WingmanBorder.Attach(this);
+
+            _Wingman_Border.CornerRadius = 9;
+            _Wingman_Border.LineThickness = 2;
+
+            _Wingman_Border.GlowRadius = 13;
+            _Wingman_Border.GlowOpacity = 0.75;
+            _Wingman_Border.BaseOpacity = 0.35;
+
+            _Wingman_Border.IsAnimated = true;
+            _Wingman_Border.AnimationFps = 60;
+            _Wingman_Border.LapSeconds = 4;
+            _Wingman_Border.TailLength = 0.25;
+            _Wingman_Border.CometCount = 2;
+        }
+
+        public void SetWinBorderColor(SolidColorBrush Color)
+        {
+            _Wingman_Border.ThemeColor = Color;
+            _Wingman_Border.GlowColor = _Wingman_Border.ThemeColor;
+        }
 
         public void SetDarkness(double Darkness)
         {
@@ -107,7 +138,7 @@ namespace NIM.CompositeMainWindow
                 DimOverlay.Opacity = Darkness;
             }));
         }
-        public void ChangeThemeColor(SolidColorBrush Color)
+        public void SetNavColor(SolidColorBrush Color)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
             {
