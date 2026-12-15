@@ -143,7 +143,31 @@ namespace NIM.CompositeMainWindow
                 DimOverlay.Opacity = Darkness;
             }));
         }
-        public void SetNavColor(SolidColorBrush Color, SolidColorBrush IcoColor = null)
+
+        public void SetNavColor(SolidColorBrush SetColor, SolidColorBrush IcoColor)
+        {
+            if (IcoColor == null)
+            {
+                SetNavColor(SetColor, null, null, null);
+                return;
+            }
+
+            Color MainColor = IcoColor.Color;
+
+            var TextColor = new SolidColorBrush(Color.FromRgb(
+                (byte)(MainColor.R + (255 - MainColor.R) * 0.30),
+                (byte)(MainColor.G + (255 - MainColor.G) * 0.30),
+                (byte)(MainColor.B + (255 - MainColor.B) * 0.30)));
+
+            var ToggleColor = new SolidColorBrush(Color.FromRgb(
+                (byte)(MainColor.R + (255 - MainColor.R) * 0.50),
+                (byte)(MainColor.G + (255 - MainColor.G) * 0.50),
+                (byte)(MainColor.B + (255 - MainColor.B) * 0.50)));
+
+            SetNavColor(SetColor, IcoColor, TextColor, ToggleColor);
+        }
+
+        public void SetNavColor(SolidColorBrush Color, SolidColorBrush IcoColor,SolidColorBrush TextColor, SolidColorBrush ToggleColor)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -152,6 +176,14 @@ namespace NIM.CompositeMainWindow
                 if (IcoColor != null)
                 {
                     NavBar.IconBrush = IcoColor;
+                }
+                if (TextColor != null)
+                {
+                    NavBar.IconTextBrush = TextColor;
+                }
+                if (ToggleColor != null)
+                {
+                    NavBar.ToggleBrush = ToggleColor;
                 }
             }));
         }
