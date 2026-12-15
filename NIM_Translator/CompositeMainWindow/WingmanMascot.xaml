@@ -10,6 +10,7 @@
         Background="Transparent"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
+        IsHitTestVisible="False"
         SizeToContent="WidthAndHeight">
     <Grid Background="Transparent"
           MouseLeftButtonDown="Mascot_MouseLeftButtonDown">
