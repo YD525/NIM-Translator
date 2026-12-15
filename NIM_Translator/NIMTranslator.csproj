@@ -152,6 +152,9 @@
     <Compile Include="CompositeMainWindow\WingmanBorder.xaml.cs">
       <DependentUpon>WingmanBorder.xaml</DependentUpon>
     </Compile>
+    <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
+      <DependentUpon>WingmanMascot.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
@@ -299,6 +302,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="CompositeMainWindow\WingmanBorder.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="CompositeMainWindow\WingmanMascot.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

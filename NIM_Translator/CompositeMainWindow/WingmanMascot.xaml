@@ -1,0 +1,22 @@
+﻿<Window x:Class="NIM.CompositeMainWindow.WingmanMascot"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="WingmanMascot"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        Topmost="True">
+    <Grid Background="Transparent"
+          MouseLeftButtonDown="Mascot_MouseLeftButtonDown">
+        <Image x:Name="MascotImage"
+       Stretch="Uniform"
+       VerticalAlignment="Bottom"
+       SnapsToDevicePixels="True"/>
+    </Grid>
+</Window>

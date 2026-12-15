@@ -19,6 +19,9 @@ namespace NIM.CompositeMainWindow
         }
 
         #region WinControl
+        private WingmanMascot _Wingman_Mascot;
+        private WingmanBorder _Wingman_Border;
+
         private bool IsLeftMouseDown = false;
         private void WinHead_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -45,7 +48,7 @@ namespace NIM.CompositeMainWindow
 
         #region Win Events
 
-        private WingmanBorder _Wingman_Border;
+     
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             InitNav();
@@ -128,6 +131,18 @@ namespace NIM.CompositeMainWindow
             _Wingman_Border.LapSeconds = 4;
             _Wingman_Border.TailLength = 0.25;
             _Wingman_Border.CometCount = 2;
+
+            _Wingman_Mascot = WingmanMascot.Attach(this);
+            _Wingman_Mascot.Align = MascotAlign.Left;
+
+            // Put the mascot PNG images here, e.g. x:\xxx\Test.png
+            _Wingman_Mascot.Register("Normal", "C:\\Users\\52508\\Desktop\\Another\\Test.png");
+
+            //_Wingman_Mascot.Register("Smile", "Images/smile.png");
+            //_Wingman_Mascot.Register("Angry", "Images/angry.png");
+            //_Wingman_Mascot.Register("Think", "Images/think.png");
+
+            _Wingman_Mascot.SetExpression("Normal");
         }
 
         public void SetWinBorderColor(SolidColorBrush Color)
@@ -135,7 +150,6 @@ namespace NIM.CompositeMainWindow
             _Wingman_Border.ThemeColor = Color;
             _Wingman_Border.GlowColor = _Wingman_Border.ThemeColor;
         }
-
         public void SetDarkness(double Darkness)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
@@ -143,7 +157,6 @@ namespace NIM.CompositeMainWindow
                 DimOverlay.Opacity = Darkness;
             }));
         }
-
         public void SetNavColor(SolidColorBrush SetColor, SolidColorBrush IcoColor)
         {
             if (IcoColor == null)
@@ -166,7 +179,6 @@ namespace NIM.CompositeMainWindow
 
             SetNavColor(SetColor, IcoColor, TextColor, ToggleColor);
         }
-
         public void SetNavColor(SolidColorBrush Color, SolidColorBrush IcoColor,SolidColorBrush TextColor, SolidColorBrush ToggleColor)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
