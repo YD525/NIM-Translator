@@ -7,9 +7,9 @@
         xmlns:controls="clr-namespace:NIM.Controls"
         xmlns:preview="clr-namespace:NIM.UIManagement.Preview"
         mc:Ignorable="d"
-        Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded">
+        Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen">
     <Grid>
-        <Border Name="MainBackground" IsHitTestVisible="False" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="White">
+        <Border Name="MainBackground" IsHitTestVisible="False" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF262626">
           
         </Border>
 
@@ -24,7 +24,7 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="#FF3AB2EA" CornerRadius="9 0 0 9" UnselectedOpacity="0.7">
+            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="Black" CornerRadius="9 0 0 9" UnselectedOpacity="0.7">
                 <controls:LeftNav.NavItems>
                     <controls:LeftNavItem Key="TransHub" Title="TransHub" Page="{x:Reference MainPage}">
                         <Viewbox Width="18" Height="18" Stretch="Uniform">
@@ -70,9 +70,12 @@
                         </Grid>
                     </Grid>
 
+                    <TextBlock Text="Main" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    
                     <StackPanel Orientation="Vertical" Margin="0 10 0 10" Panel.ZIndex="9">
-                        <Grid Width="50" Height="50" Background="#FFE7FC5C" Panel.ZIndex="2">
+                        <Grid Width="25" Height="25" Background="#FFE7FC5C" Panel.ZIndex="2">
                         </Grid>
+                     
                     </StackPanel>
                 </Grid>
 

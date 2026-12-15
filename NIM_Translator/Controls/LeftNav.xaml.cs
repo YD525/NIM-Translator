@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 
 namespace NIM.Controls
 {
@@ -90,6 +91,10 @@ namespace NIM.Controls
         private bool _XamlItemsAdded;
         private readonly List<LeftNavItem> _NavItems = new List<LeftNavItem>();
 
+        // Original local values of icon elements, so IconBrush = null can put them back
+        private readonly Dictionary<DependencyObject, Dictionary<DependencyProperty, object>> _IconOriginals =
+            new Dictionary<DependencyObject, Dictionary<DependencyProperty, object>>();
+
         /// <summary>Items declared in XAML.</summary>
         public List<LeftNavItem> NavItems
         {
@@ -119,6 +124,10 @@ namespace NIM.Controls
         public static readonly DependencyProperty UnselectedOpacityProperty =
             DependencyProperty.Register("UnselectedOpacity", typeof(double), typeof(LeftNav),
                 new PropertyMetadata(0.6, OnUnselectedOpacityChanged));
+
+        public static readonly DependencyProperty IconBrushProperty =
+            DependencyProperty.Register("IconBrush", typeof(Brush), typeof(LeftNav),
+                new PropertyMetadata(null, OnIconBrushChanged));
 
         // Animated width of the control.
         private static readonly DependencyProperty NavWidthProperty =
@@ -172,6 +181,16 @@ namespace NIM.Controls
         {
             get { return (double)GetValue(UnselectedOpacityProperty); }
             set { SetValue(UnselectedOpacityProperty, value); }
+        }
+
+        /// <summary>
+        /// Color of all item icons (Path Fill/Stroke, or Foreground of icon controls).
+        /// Null (default) leaves every icon with its own color untouched.
+        /// </summary>
+        public Brush IconBrush
+        {
+            get { return (Brush)GetValue(IconBrushProperty); }
+            set { SetValue(IconBrushProperty, value); }
         }
 
         /// <summary>Width of the expanded navigation bar.</summary>
@@ -270,6 +289,10 @@ namespace NIM.Controls
             Icon.VerticalAlignment = VerticalAlignment.Center;
             Icon.Opacity = UnselectedOpacity;
 
+            // Visual children may not exist yet, so apply again once the icon is loaded
+            ApplyIconBrush(Icon);
+            Icon.Loaded += (s, e) => ApplyIconBrush(Icon);
+
             var Text = new TextBlock
             {
                 Text = Title,
@@ -332,6 +355,95 @@ namespace NIM.Controls
         private static void OnLogoChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
         {
             ((LeftNav)Sender).LogoBrush.ImageSource = (ImageSource)E.NewValue;
+        }
+
+        private static void OnIconBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
+        {
+            var Nav = (LeftNav)Sender;
+
+            // Restore first, so the original values are captured fresh for the new brush
+            Nav.RestoreIconBrush();
+            foreach (var Item in Nav._Items)
+                Nav.ApplyIconBrush(Item.Icon);
+        }
+
+        private void ApplyIconBrush(DependencyObject Node)
+        {
+            Brush Value = IconBrush;
+            if (Value == null || Node == null) return;
+
+            OverrideIconColor(Node, Value);
+
+            if (Node is Visual && VisualTreeHelper.GetChildrenCount(Node) > 0)
+            {
+                int Count = VisualTreeHelper.GetChildrenCount(Node);
+                for (int Index = 0; Index < Count; Index++)
+                    ApplyIconBrush(VisualTreeHelper.GetChild(Node, Index));
+            }
+            else
+            {
+                foreach (object Child in LogicalTreeHelper.GetChildren(Node))
+                {
+                    var ChildObject = Child as DependencyObject;
+                    if (ChildObject != null) ApplyIconBrush(ChildObject);
+                }
+            }
+        }
+
+        private void OverrideIconColor(DependencyObject Node, Brush Value)
+        {
+            var Shape = Node as Shape;
+            if (Shape != null)
+            {
+                bool HasFill = Shape.Fill != null;
+                bool HasStroke = Shape.Stroke != null;
+
+                // Outline-only paths keep an empty fill
+                if (HasFill || !HasStroke) SetIconProperty(Shape, Shape.FillProperty, Value);
+                if (HasStroke) SetIconProperty(Shape, Shape.StrokeProperty, Value);
+            }
+            else if (Node is Control)
+                SetIconProperty(Node, Control.ForegroundProperty, Value);
+            else if (Node is TextBlock)
+                SetIconProperty(Node, TextBlock.ForegroundProperty, Value);
+        }
+
+        private void SetIconProperty(DependencyObject Node, DependencyProperty Property, Brush Value)
+        {
+            Dictionary<DependencyProperty, object> Saved;
+            if (!_IconOriginals.TryGetValue(Node, out Saved))
+            {
+                Saved = new Dictionary<DependencyProperty, object>();
+                _IconOriginals[Node] = Saved;
+            }
+
+            if (!Saved.ContainsKey(Property))
+                Saved[Property] = Node.ReadLocalValue(Property);
+
+            Node.SetValue(Property, Value);
+        }
+
+        private void RestoreIconBrush()
+        {
+            foreach (var Entry in _IconOriginals)
+            {
+                foreach (var Saved in Entry.Value)
+                {
+                    try
+                    {
+                        if (Saved.Value == DependencyProperty.UnsetValue)
+                            Entry.Key.ClearValue(Saved.Key);
+                        else
+                            Entry.Key.SetValue(Saved.Key, Saved.Value);
+                    }
+                    catch
+                    {
+                        // Binding-like originals cannot always be set back as values
+                        Entry.Key.ClearValue(Saved.Key);
+                    }
+                }
+            }
+            _IconOriginals.Clear();
         }
 
         private static void OnUnselectedOpacityChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)

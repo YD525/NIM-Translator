@@ -50,16 +50,18 @@ namespace NIM.CompositeMainWindow
         {
             InitNav();
 
-            var GetColor = new SolidColorBrush(Colors.Green);
+            var GetColor = new SolidColorBrush(Colors.White);
+            var GetIcoColor = new SolidColorBrush(Colors.Black);
+            var GetPanelColor = new SolidColorBrush(Color.FromRgb(237, 237, 237)); //#FFEDEDED
 
             InitUI();
 
-            SetBackground(GetColor);
             SetWinBorderColor(GetColor);
-            SetNavColor(GetColor);
+            SetNavColor(GetColor, GetIcoColor);
+            SetBackground(GetPanelColor);
         }
 
-        
+
         #endregion
 
         #region LeftNav
@@ -74,24 +76,27 @@ namespace NIM.CompositeMainWindow
             switch (e.Key)
             {
                 case "TransHub":
+                    {
+
+                    }
                     break;
 
                 case "Settings":
-                    if (e.IsFirstLoad)
                     {
-                        // Load settings here
+
                     }
                     break;
 
                 case "InFo":
-                    if (e.IsFirstLoad)
                     {
-                        // Init the About page here
+
                     }
                     break;
 
                 case "DashBoard":
-                    // Refresh charts here
+                    {
+
+                    }
                     break;
             }
         }
@@ -138,11 +143,16 @@ namespace NIM.CompositeMainWindow
                 DimOverlay.Opacity = Darkness;
             }));
         }
-        public void SetNavColor(SolidColorBrush Color)
+        public void SetNavColor(SolidColorBrush Color, SolidColorBrush IcoColor = null)
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
             {
                 NavBar.NavBackground = Color;
+
+                if (IcoColor != null)
+                {
+                    NavBar.IconBrush = IcoColor;
+                }
             }));
         }
         public void SetBackground(SolidColorBrush Color)
