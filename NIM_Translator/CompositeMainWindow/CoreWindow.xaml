@@ -72,7 +72,7 @@
                 </controls:LeftNav.Headers>
 
                 <controls:LeftNav.NavItems>
-                    <controls:LeftNavItem Key="TransHub" Title="TransHub" Page="{x:Reference MainPage}">
+                    <controls:LeftNavItem Key="Workspace" Title="Workspace" Page="{x:Reference MainPage}">
                         <Viewbox Width="18" Height="18" Stretch="Uniform">
                             <preview:PreviewIcon Icon="Translate" FontSize="20" Foreground="White"/>
                         </Viewbox>
