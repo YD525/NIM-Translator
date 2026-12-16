@@ -82,14 +82,14 @@
                             <preview:PreviewIcon Icon="Settings" FontSize="20" Foreground="White"/>
                         </Viewbox>
                     </controls:LeftNavItem>
-                    <controls:LeftNavItem Key="InFo" Title="About" Page="{x:Reference InFoPage}">
-                        <Viewbox Width="18" Height="18" Stretch="Uniform">
-                            <preview:PreviewIcon Icon="Information" FontSize="20" Foreground="White"/>
-                        </Viewbox>
-                    </controls:LeftNavItem>
                     <controls:LeftNavItem Key="DashBoard" Title="DashBoard" Page="{x:Reference ChartPage}">
                         <Viewbox Width="18" Height="18" Stretch="Uniform">
                             <preview:PreviewIcon Icon="Review" FontSize="20" Foreground="White"/>
+                        </Viewbox>
+                    </controls:LeftNavItem>
+                    <controls:LeftNavItem Key="InFo" Title="About" Page="{x:Reference InFoPage}">
+                        <Viewbox Width="18" Height="18" Stretch="Uniform">
+                            <preview:PreviewIcon Icon="Information" FontSize="20" Foreground="White"/>
                         </Viewbox>
                     </controls:LeftNavItem>
                 </controls:LeftNav.NavItems>
