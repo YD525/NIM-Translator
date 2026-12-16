@@ -87,7 +87,7 @@
     <!-- Node Type Colors -->
     <Color x:Key="NodeCloudColor">#FF4FC3F7</Color>
     <Color x:Key="NodeLocalColor">#FF187FAD</Color>
-    <Color x:Key="NodeInteractiveColor">White</Color>
+    <Color x:Key="NodeInteractiveColor">#FF4FC3F7</Color>
     <Color x:Key="NodeTraditionalColor">#FFFFE699</Color>
 
     <SolidColorBrush x:Key="NodeCloudBrush" Color="{DynamicResource NodeCloudColor}"/>

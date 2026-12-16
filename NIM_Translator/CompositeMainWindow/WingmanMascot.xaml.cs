@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -124,12 +125,33 @@ namespace NIM.CompositeMainWindow
             if (Name == null || !_Expressions.TryGetValue(Name, out Path))
                 throw new ArgumentException("Unregistered expression: " + Name, "Name");
 
-            var Bitmap = new BitmapImage();
-            Bitmap.BeginInit();
-            Bitmap.UriSource = new Uri(Path, UriKind.RelativeOrAbsolute);
-            Bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            Bitmap.EndInit();
-            Bitmap.Freeze();
+            Uri Uri = new Uri(Path, UriKind.RelativeOrAbsolute);
+            BitmapImage Bitmap = null;
+
+            if (File.Exists(Path))
+            {
+                Bitmap = new BitmapImage(new Uri(Path, UriKind.Absolute));
+            }
+            else
+            {
+                try
+                {
+                    var StreamInfo = Application.GetResourceStream(Uri);
+
+                    if (StreamInfo != null)
+                    {
+                        Bitmap = new BitmapImage();
+                        Bitmap.BeginInit();
+                        Bitmap.StreamSource = StreamInfo.Stream;
+                        Bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                        Bitmap.EndInit();
+                        Bitmap.Freeze();
+
+                        StreamInfo.Stream.Dispose();
+                    }
+                }
+                catch { }
+            }
 
             MascotImage.Source = Bitmap;
             ApplySize();

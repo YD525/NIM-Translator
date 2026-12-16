@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -61,18 +60,23 @@ namespace NIM.Controls
         public PlatformConfig Config { get; private set; }
         public GroupVM Group { get; private set; }
 
-        private static SolidColorBrush GetNodeBrush(int type)
+        /// <summary>Node type colors are the only colors read straight from the theme.</summary>
+        private static Color GetNodeColor(int type)
         {
-            if (Application.Current == null) return null;
+            string key = null;
 
-            string Key = null;
+            if (type == P_Node.CloudAI) key = "NodeCloudColor";
+            else if (type == P_Node.LocalAI) key = "NodeLocalColor";
+            else if (type == P_Node.Traditional) key = "NodeTraditionalColor";
+            else if (type == P_Node.Interactive) key = "NodeInteractiveColor";
 
-            if (type == P_Node.CloudAI) Key = "NodeCloudBrush";
-            else if (type == P_Node.LocalAI) Key = "NodeLocalBrush";
-            else if (type == P_Node.Traditional) Key = "NodeTraditionalBrush";
-            else if (type == P_Node.Interactive) Key = "NodeInteractiveBrush";
+            if (key != null && Application.Current != null)
+            {
+                object res = Application.Current.TryFindResource(key);
+                if (res is Color) return (Color)res;
+            }
 
-            return Key != null ? Application.Current.FindResource(Key) as SolidColorBrush : null;
+            return Colors.Gray;
         }
 
         private static Color HighlightOf(Color color)
@@ -91,7 +95,7 @@ namespace NIM.Controls
             Group = group;
             _onEnableChanged = onEnableChanged;
 
-            Color Accent = GetNodeBrush(group.Type).Color;
+            Color Accent = GetNodeColor(group.Type);
             Color Highlight = HighlightOf(Accent);
 
             _lit = Make(Accent);
@@ -154,7 +158,6 @@ namespace NIM.Controls
         public Brush GlowBrush { get { return _isLit ? _glow : Clear; } }
         public Brush RowBrush { get { return _isLit ? _row : Clear; } }
         public Brush BarBrush { get { return Config.Enable ? _lit : Clear; } }
-        public Brush NameBrush { get { return Config.Enable ? UIHelper.GetBrush(UI_Brush.ForegroundColor) : UIHelper.GetBrush(UI_Brush.DescriptionColor); } }
 
         private void RaiseAll()
         {
@@ -163,7 +166,6 @@ namespace NIM.Controls
             Raise("GlowBrush");
             Raise("RowBrush");
             Raise("BarBrush");
-            Raise("NameBrush");
         }
 
         private void RaiseLight()
@@ -236,6 +238,104 @@ namespace NIM.Controls
     // =====================================================================
     public partial class NodeView : UserControl
     {
+        // ---- color properties ---------------------------------------------
+
+        private static DependencyProperty RegisterBrush(string name)
+        {
+            return DependencyProperty.Register(name, typeof(Brush), typeof(NodeView), new PropertyMetadata(null));
+        }
+
+        // row
+        public static readonly DependencyProperty RowBackgroundProperty = RegisterBrush("RowBackground");
+        public static readonly DependencyProperty RowHoverBackgroundProperty = RegisterBrush("RowHoverBackground");
+        public static readonly DependencyProperty RowBorderBrushProperty = RegisterBrush("RowBorderBrush");
+        public static readonly DependencyProperty NameForegroundProperty = RegisterBrush("NameForeground");
+        public static readonly DependencyProperty DisabledNameForegroundProperty = RegisterBrush("DisabledNameForeground");
+        public static readonly DependencyProperty SubTextForegroundProperty = RegisterBrush("SubTextForeground");
+        public static readonly DependencyProperty LedStrokeProperty = RegisterBrush("LedStroke");
+
+        // group header
+        public static readonly DependencyProperty HeaderBackgroundProperty = RegisterBrush("HeaderBackground");
+        public static readonly DependencyProperty HeaderBorderBrushProperty = RegisterBrush("HeaderBorderBrush");
+        public static readonly DependencyProperty HeaderForegroundProperty = RegisterBrush("HeaderForeground");
+        public static readonly DependencyProperty ChevronForegroundProperty = RegisterBrush("ChevronForeground");
+        public static readonly DependencyProperty PillBackgroundProperty = RegisterBrush("PillBackground");
+        public static readonly DependencyProperty PillBorderBrushProperty = RegisterBrush("PillBorderBrush");
+        public static readonly DependencyProperty PillForegroundProperty = RegisterBrush("PillForeground");
+
+        // switch
+        public static readonly DependencyProperty SwitchBackgroundProperty = RegisterBrush("SwitchBackground");
+        public static readonly DependencyProperty SwitchBorderBrushProperty = RegisterBrush("SwitchBorderBrush");
+        public static readonly DependencyProperty SwitchThumbBrushProperty = RegisterBrush("SwitchThumbBrush");
+        public static readonly DependencyProperty SwitchCheckedBackgroundProperty = RegisterBrush("SwitchCheckedBackground");
+        public static readonly DependencyProperty SwitchAccentBrushProperty = RegisterBrush("SwitchAccentBrush");
+
+        // scrollbar
+        public static readonly DependencyProperty ScrollBarBackgroundProperty = RegisterBrush("ScrollBarBackground");
+        public static readonly DependencyProperty ScrollThumbBrushProperty = RegisterBrush("ScrollThumbBrush");
+        public static readonly DependencyProperty ScrollThumbHoverBrushProperty = RegisterBrush("ScrollThumbHoverBrush");
+        public static readonly DependencyProperty ScrollThumbDragBrushProperty = RegisterBrush("ScrollThumbDragBrush");
+
+        public Brush RowBackground { get { return (Brush)GetValue(RowBackgroundProperty); } set { SetValue(RowBackgroundProperty, value); } }
+        public Brush RowHoverBackground { get { return (Brush)GetValue(RowHoverBackgroundProperty); } set { SetValue(RowHoverBackgroundProperty, value); } }
+        public Brush RowBorderBrush { get { return (Brush)GetValue(RowBorderBrushProperty); } set { SetValue(RowBorderBrushProperty, value); } }
+        public Brush NameForeground { get { return (Brush)GetValue(NameForegroundProperty); } set { SetValue(NameForegroundProperty, value); } }
+        public Brush DisabledNameForeground { get { return (Brush)GetValue(DisabledNameForegroundProperty); } set { SetValue(DisabledNameForegroundProperty, value); } }
+        public Brush SubTextForeground { get { return (Brush)GetValue(SubTextForegroundProperty); } set { SetValue(SubTextForegroundProperty, value); } }
+        public Brush LedStroke { get { return (Brush)GetValue(LedStrokeProperty); } set { SetValue(LedStrokeProperty, value); } }
+
+        public Brush HeaderBackground { get { return (Brush)GetValue(HeaderBackgroundProperty); } set { SetValue(HeaderBackgroundProperty, value); } }
+        public Brush HeaderBorderBrush { get { return (Brush)GetValue(HeaderBorderBrushProperty); } set { SetValue(HeaderBorderBrushProperty, value); } }
+        public Brush HeaderForeground { get { return (Brush)GetValue(HeaderForegroundProperty); } set { SetValue(HeaderForegroundProperty, value); } }
+        public Brush ChevronForeground { get { return (Brush)GetValue(ChevronForegroundProperty); } set { SetValue(ChevronForegroundProperty, value); } }
+        public Brush PillBackground { get { return (Brush)GetValue(PillBackgroundProperty); } set { SetValue(PillBackgroundProperty, value); } }
+        public Brush PillBorderBrush { get { return (Brush)GetValue(PillBorderBrushProperty); } set { SetValue(PillBorderBrushProperty, value); } }
+        public Brush PillForeground { get { return (Brush)GetValue(PillForegroundProperty); } set { SetValue(PillForegroundProperty, value); } }
+
+        public Brush SwitchBackground { get { return (Brush)GetValue(SwitchBackgroundProperty); } set { SetValue(SwitchBackgroundProperty, value); } }
+        public Brush SwitchBorderBrush { get { return (Brush)GetValue(SwitchBorderBrushProperty); } set { SetValue(SwitchBorderBrushProperty, value); } }
+        public Brush SwitchThumbBrush { get { return (Brush)GetValue(SwitchThumbBrushProperty); } set { SetValue(SwitchThumbBrushProperty, value); } }
+        public Brush SwitchCheckedBackground { get { return (Brush)GetValue(SwitchCheckedBackgroundProperty); } set { SetValue(SwitchCheckedBackgroundProperty, value); } }
+        public Brush SwitchAccentBrush { get { return (Brush)GetValue(SwitchAccentBrushProperty); } set { SetValue(SwitchAccentBrushProperty, value); } }
+
+        public Brush ScrollBarBackground { get { return (Brush)GetValue(ScrollBarBackgroundProperty); } set { SetValue(ScrollBarBackgroundProperty, value); } }
+        public Brush ScrollThumbBrush { get { return (Brush)GetValue(ScrollThumbBrushProperty); } set { SetValue(ScrollThumbBrushProperty, value); } }
+        public Brush ScrollThumbHoverBrush { get { return (Brush)GetValue(ScrollThumbHoverBrushProperty); } set { SetValue(ScrollThumbHoverBrushProperty, value); } }
+        public Brush ScrollThumbDragBrush { get { return (Brush)GetValue(ScrollThumbDragBrushProperty); } set { SetValue(ScrollThumbDragBrushProperty, value); } }
+
+        /// <summary>Defaults follow the theme; setting a property on the control overrides them.</summary>
+        private void ApplyDefaultBrushes()
+        {
+            SetResourceReference(RowBackgroundProperty, "NodeRowBackgroundBrush");
+            SetResourceReference(RowHoverBackgroundProperty, "NodeRowHoverBrush");
+            SetResourceReference(RowBorderBrushProperty, "BackgroundABrush");
+            SetResourceReference(NameForegroundProperty, "ForegroundBrush");
+            SetResourceReference(DisabledNameForegroundProperty, "DescriptionBrush");
+            SetResourceReference(SubTextForegroundProperty, "DescriptionBrush");
+            SetResourceReference(LedStrokeProperty, "ControlBorderBrush");
+
+            SetResourceReference(HeaderBackgroundProperty, "HeaderBrush");
+            SetResourceReference(HeaderBorderBrushProperty, "BorderBrush");
+            SetResourceReference(HeaderForegroundProperty, "ForegroundBrush");
+            SetResourceReference(ChevronForegroundProperty, "DescriptionBrush");
+            SetResourceReference(PillBackgroundProperty, "BackgroundABrush");
+            SetResourceReference(PillBorderBrushProperty, "ControlBorderBrush");
+            SetResourceReference(PillForegroundProperty, "ForegroundBrush");
+
+            SetResourceReference(SwitchBackgroundProperty, "BackgroundBrush");
+            SetResourceReference(SwitchBorderBrushProperty, "ControlBorderBrush");
+            SetResourceReference(SwitchThumbBrushProperty, "DescriptionBrush");
+            SetResourceReference(SwitchCheckedBackgroundProperty, "SelectedBackgroundBrush");
+            SetResourceReference(SwitchAccentBrushProperty, "PrimaryBrush");
+
+            SetResourceReference(ScrollBarBackgroundProperty, "BackgroundBrush");
+            SetResourceReference(ScrollThumbBrushProperty, "DescriptionBrush");
+            SetResourceReference(ScrollThumbHoverBrushProperty, "ForegroundBrush");
+            SetResourceReference(ScrollThumbDragBrushProperty, "PrimaryBrush");
+        }
+
+        // ---- events -------------------------------------------------------
+
         /// <summary>Raised after the user flips a node's switch. Config.Enable is already updated; persist it here.</summary>
         public event EventHandler<NodeEventArgs> NodeEnableChanged;
         /// <summary>Raised when the user clicks a node row (not the switch).</summary>
@@ -255,6 +355,7 @@ namespace NIM.Controls
         public NodeView()
         {
             InitializeComponent();
+            ApplyDefaultBrushes();
             GroupList.ItemsSource = _groups;
         }
 
@@ -288,7 +389,7 @@ namespace NIM.Controls
             Rebuild();
         }
 
-        /// <summary>Rebuild from the last list passed to SetNodes.</summary>
+        /// <summary>Rebuild from the last list passed to SetNodes. Call after changing node type colors.</summary>
         public void Refresh()
         {
             Rebuild();
@@ -359,6 +460,23 @@ namespace NIM.Controls
             if (g == null) return;
             g.IsExpanded = !g.IsExpanded;
             _expanded[g.Type] = g.IsExpanded;
+        }
+
+        private bool _testBlinkAll;
+
+        public async void TestBlinkAll()
+        {
+            if (_testBlinkAll) { _testBlinkAll = false; return; }
+            _testBlinkAll = true;
+
+            while (_testBlinkAll)
+            {
+                foreach (var Item in _map.Values)
+                {
+                    Item.Blink(800);
+                }
+                await Task.Delay(1000);
+            }
         }
     }
 }

@@ -31,6 +31,29 @@ namespace NIM.Controls
     }
 
     /// <summary>
+    /// Data passed to the NavClicked event.
+    /// </summary>
+    public class NavClickEventArgs : EventArgs
+    {
+        public string Key { get; private set; }
+        public string Title { get; private set; }
+
+        /// <summary>True for a header, false for a normal page item.</summary>
+        public bool IsHeader { get; private set; }
+
+        /// <summary>Headers only: true when this click opened the side panel.</summary>
+        public bool IsOpen { get; private set; }
+
+        public NavClickEventArgs(string Key, string Title, bool IsHeader, bool IsOpen)
+        {
+            this.Key = Key;
+            this.Title = Title;
+            this.IsHeader = IsHeader;
+            this.IsOpen = IsOpen;
+        }
+    }
+
+    /// <summary>
     /// Data passed to the ExpandChanged and NavWidthChanged events.
     /// </summary>
     public class NavWidthEventArgs : EventArgs
@@ -59,37 +82,103 @@ namespace NIM.Controls
         /// <summary>Page to show, e.g. Page="{x:Reference MainPage}".</summary>
         public FrameworkElement Page { get; set; }
 
-        public Viewbox Icon { get; set; }
+        public FrameworkElement Icon { get; set; }
+    }
+
+    /// <summary>
+    /// Special navigation entry declared in XAML. It opens a side panel to the right.
+    /// The child element is the panel content and is entirely up to the host.
+    /// </summary>
+    [ContentProperty("Content")]
+    public class LeftNavHeader
+    {
+        /// <summary>Unique key of the header. Title is used when empty.</summary>
+        public string Key { get; set; }
+        public string Title { get; set; }
+        public FrameworkElement Icon { get; set; }
+
+        /// <summary>Panel content, declared inline. x:Name and events work as usual.</summary>
+        public FrameworkElement Content { get; set; }
+
+        /// <summary>Width of the side panel. Not set = LeftNav.SubPanelWidth.</summary>
+        public double PanelWidth { get; set; }
+
+        /// <summary>True = the side panel starts open.</summary>
+        public bool IsOpen { get; set; }
+
+        public LeftNavHeader()
+        {
+            PanelWidth = double.NaN;
+        }
     }
 
     /// <summary>
     /// Vertical icon navigation bar with built-in page transitions.
+    /// Built in code on purpose: a UserControl with its own XAML would not allow
+    /// x:Name on the header content declared by the host (error MC3093).
     /// </summary>
-    public partial class LeftNav : UserControl
+    public class LeftNav : UserControl
     {
         public const double NarrowWidth = 39;
         private const double ItemHeight = 42;
         private const double IndicatorWidth = 3;
+        private const double LogoAreaHeight = 50;
+        private const double NoLogoTopMargin = 25;
+        private const double GroupGap = 8;
+        private const double DefaultSubPanelWidth = 160;
         private const int ExpandDurationMs = 250;
 
-        private class NavItem
+        // Visual parts shared by items and group headers.
+        private class NavRow
         {
             public string Key;
             public string Title;
             public Border Button;
-            public FrameworkElement Page;
             public Grid Highlight;
             public Grid Indicator;
-            public Viewbox Icon;
+            public FrameworkElement Icon;
+            public TextBlock Text;
+        }
+
+        private class NavItem : NavRow
+        {
+            public FrameworkElement Page;
             public bool HasLoaded;
         }
 
+        private class NavGroup : NavRow
+        {
+            public Border Host;
+            public double PanelWidth;
+            public Path Arrow;
+            public RotateTransform ArrowRotate;
+            public bool IsOpen;
+        }
+
         private readonly List<NavItem> _Items = new List<NavItem>();
+        private readonly List<NavGroup> _Groups = new List<NavGroup>();
         private readonly PageSwitcher _Switcher = new PageSwitcher();
         private NavItem _Current;
         private bool _IsExpanded;
         private bool _XamlItemsAdded;
+        private double _SubPanelWidth;
+
+        // Visual parts, created by BuildVisuals.
+        private ColumnDefinition BarColumn;
+        private Grid TopArea;
+        private Ellipse LogoImage;
+        private ImageBrush LogoBrush;
+        private TextBlock HeaderBlock;
+        private Grid BodyGrid;
+        private StackPanel NavPanel;
+        private ScrollViewer HeaderScroll;
+        private StackPanel HeaderPanel;
+        private Ellipse ToggleCircle;
+        private Path ToggleArrow;
+        private Grid SubContent;
+        private Grid SubHost;
         private readonly List<LeftNavItem> _NavItems = new List<LeftNavItem>();
+        private readonly List<LeftNavHeader> _Headers = new List<LeftNavHeader>();
 
         // Original local values of icon elements, so IconBrush = null can put them back
         private readonly Dictionary<DependencyObject, Dictionary<DependencyProperty, object>> _IconOriginals =
@@ -99,6 +188,12 @@ namespace NIM.Controls
         public List<LeftNavItem> NavItems
         {
             get { return _NavItems; }
+        }
+
+        /// <summary>Special entries declared in XAML, shown below the logo.</summary>
+        public List<LeftNavHeader> Headers
+        {
+            get { return _Headers; }
         }
 
         public static readonly DependencyProperty NavBackgroundProperty =
@@ -141,6 +236,11 @@ namespace NIM.Controls
         private static readonly DependencyProperty NavWidthProperty =
             DependencyProperty.Register("NavWidth", typeof(double), typeof(LeftNav),
                 new PropertyMetadata(NarrowWidth, OnNavWidthChanged));
+
+        // Animated width of the side panel.
+        private static readonly DependencyProperty SubWidthProperty =
+            DependencyProperty.Register("SubWidth", typeof(double), typeof(LeftNav),
+                new PropertyMetadata(0.0, OnNavWidthChanged));
 
         /// <summary>Background of the navigation bar. Defaults to MenuBackgroundBrush.</summary>
         public Brush NavBackground
@@ -218,10 +318,24 @@ namespace NIM.Controls
         /// <summary>Width of the expanded navigation bar.</summary>
         public double ExpandedWidth { get; set; }
 
+        /// <summary>Default width of the side panel, for headers without PanelWidth.</summary>
+        public double SubPanelWidth
+        {
+            get { return _SubPanelWidth; }
+            set
+            {
+                _SubPanelWidth = value;
+                AnimateSubPanel();
+            }
+        }
+
         /// <summary>Raised once when expanding or collapsing starts. Width is the target width.</summary>
         public event EventHandler<NavWidthEventArgs> ExpandChanged;
 
-        /// <summary>Raised on every animation frame so the host can resize its container.</summary>
+        /// <summary>
+        /// Raised on every animation frame so the host can resize its container.
+        /// Width includes the side panel.
+        /// </summary>
         public event EventHandler<NavWidthEventArgs> NavWidthChanged;
 
         public bool IsExpanded
@@ -229,6 +343,12 @@ namespace NIM.Controls
             get { return _IsExpanded; }
             set { SetExpanded(value); }
         }
+
+        /// <summary>
+        /// Raised on every user click on an item or header, also when it is already selected.
+        /// Calling Navigate or SetHeaderOpen from code does not raise it.
+        /// </summary>
+        public event EventHandler<NavClickEventArgs> NavClicked;
 
         /// <summary>Raised after the page transition has finished.</summary>
         public event EventHandler<NavPageEventArgs> PageLoaded;
@@ -248,14 +368,145 @@ namespace NIM.Controls
 
         public LeftNav()
         {
-            InitializeComponent();
+            BuildVisuals();
 
             ExpandedWidth = 160;
+            SubPanelWidth = DefaultSubPanelWidth;
             Width = NarrowWidth;
             SetResourceReference(NavBackgroundProperty, "MenuBackgroundBrush");
             SetResourceReference(SelectedBrushProperty, "MenuSelectionBrush");
 
+            UpdateTopArea();
+            BodyGrid.SizeChanged += (s, e) => ArrangeNav();
+            NavPanel.SizeChanged += (s, e) => ArrangeNav();
+            HeaderPanel.SizeChanged += (s, e) => ArrangeNav();
+
             Loaded += LeftNav_Loaded;
+        }
+
+        private void BuildVisuals()
+        {
+            HorizontalAlignment = HorizontalAlignment.Left;
+            ClipToBounds = true;
+
+            var Root = new Border();
+            Root.SetBinding(Border.BackgroundProperty, new Binding("NavBackground") { Source = this });
+            Root.SetBinding(Border.CornerRadiusProperty, new Binding("CornerRadius") { Source = this });
+
+            var Layout = new Grid();
+            BarColumn = new ColumnDefinition { Width = new GridLength(NarrowWidth) };
+            Layout.ColumnDefinitions.Add(BarColumn);
+            Layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            Layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            // Top area: logo when narrow, text when expanded. Also drags the window.
+            TopArea = new Grid { Height = LogoAreaHeight, Background = Brushes.Transparent };
+            TopArea.MouseLeftButtonDown += Header_MouseLeftButtonDown;
+
+            LogoBrush = new ImageBrush { Stretch = Stretch.UniformToFill };
+            LogoImage = new Ellipse
+            {
+                Width = 26,
+                Height = 26,
+                Margin = new Thickness(6.5, 0, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Fill = LogoBrush
+            };
+            RenderOptions.SetBitmapScalingMode(LogoImage, BitmapScalingMode.HighQuality);
+
+            HeaderBlock = new TextBlock
+            {
+                FontSize = 18,
+                FontWeight = FontWeights.SemiBold,
+                Opacity = 0,
+                Margin = new Thickness(8, 0, 8, 0),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            HeaderBlock.SetBinding(TextBlock.TextProperty, new Binding("HeaderText") { Source = this });
+            HeaderBlock.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundBrush");
+
+            TopArea.Children.Add(LogoImage);
+            TopArea.Children.Add(HeaderBlock);
+
+            // Items are centered until the headers push them down.
+            BodyGrid = new Grid { ClipToBounds = true };
+            Grid.SetRow(BodyGrid, 1);
+
+            NavPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
+            HeaderPanel = new StackPanel();
+            HeaderScroll = new ScrollViewer
+            {
+                VerticalAlignment = VerticalAlignment.Top,
+                Focusable = false,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = HeaderPanel
+            };
+
+            BodyGrid.Children.Add(NavPanel);
+            BodyGrid.Children.Add(HeaderScroll);
+
+            // Expand / collapse button
+            var Toggle = new Grid
+            {
+                Width = 39,
+                Height = 39,
+                Margin = new Thickness(0, 0, 0, 10),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Background = Brushes.Transparent,
+                Cursor = Cursors.Hand
+            };
+            Grid.SetRow(Toggle, 2);
+            Toggle.MouseLeftButtonDown += Toggle_MouseLeftButtonDown;
+
+            ToggleCircle = new Ellipse { Width = 24, Height = 24, StrokeThickness = 1.5, Opacity = 0.8 };
+            ToggleCircle.SetResourceReference(Shape.StrokeProperty, "ForegroundBrush");
+
+            ToggleArrow = new Path
+            {
+                Data = Geometry.Parse("M0,0 L4,4.5 L0,9"),
+                StrokeThickness = 1.8,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            ToggleArrow.SetResourceReference(Shape.StrokeProperty, "ForegroundBrush");
+
+            Toggle.Children.Add(ToggleCircle);
+            Toggle.Children.Add(ToggleArrow);
+
+            // Side panel of the headers, stretches to the right.
+            var SubPanel = new Border { ClipToBounds = true };
+            Grid.SetColumn(SubPanel, 1);
+            Grid.SetRowSpan(SubPanel, 3);
+
+            var Divider = new Rectangle
+            {
+                Width = 1,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Opacity = 0.1
+            };
+            Divider.SetResourceReference(Shape.FillProperty, "ForegroundBrush");
+
+            SubHost = new Grid { Margin = new Thickness(1, 0, 0, 0) };
+            SubContent = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
+            SubContent.Children.Add(Divider);
+            SubContent.Children.Add(SubHost);
+            SubPanel.Child = SubContent;
+
+            Layout.Children.Add(TopArea);
+            Layout.Children.Add(BodyGrid);
+            Layout.Children.Add(Toggle);
+            Layout.Children.Add(SubPanel);
+
+            Root.Child = Layout;
+            Content = Root;
         }
 
         private void LeftNav_Loaded(object Sender, RoutedEventArgs E)
@@ -273,6 +524,14 @@ namespace NIM.Controls
             if (_XamlItemsAdded) return;
             _XamlItemsAdded = true;
 
+            foreach (var Header in _Headers)
+            {
+                string HeaderKey = string.IsNullOrEmpty(Header.Key) ? Header.Title : Header.Key;
+                AddHeader(HeaderKey, Header.Title, Header.Icon, Header.Content, Header.PanelWidth);
+
+                if (Header.IsOpen) SetHeaderOpen(HeaderKey, true);
+            }
+
             foreach (var Item in _NavItems)
                 AddNav(Item.Key, Item.Title, Item.Icon, Item.Page);
         }
@@ -282,9 +541,9 @@ namespace NIM.Controls
         /// </summary>
         /// <param name="Key">Unique key of the item.</param>
         /// <param name="Title">Text shown when expanded, and as tooltip when narrow.</param>
-        /// <param name="Icon">Icon of the item. One Viewbox per item, its size is kept.</param>
+        /// <param name="Icon">Icon of the item. One element per item, its size is kept.</param>
         /// <param name="Page">Page displayed by this item.</param>
-        public void AddNav(string Key, string Title, Viewbox Icon, FrameworkElement Page)
+        public void AddNav(string Key, string Title, FrameworkElement Icon, FrameworkElement Page)
         {
             AddXamlItems();
 
@@ -293,11 +552,114 @@ namespace NIM.Controls
             if (Page == null) throw new ArgumentNullException("Page");
             if (FindItem(Key) != null) throw new ArgumentException("Duplicate key: " + Key, "Key");
 
-            var Highlight = new Grid { Visibility = Visibility.Hidden };
-            Highlight.SetBinding(Panel.BackgroundProperty, new Binding("SelectedBrush") { Source = this });
-            Highlight.SetBinding(OpacityProperty, new Binding("SelectedOpacity") { Source = this });
+            var Item = new NavItem { Key = Key, Title = Title, Icon = Icon, Page = Page };
+            BuildRow(Item);
 
-            var Indicator = new Grid
+            // Picking a normal item closes the side panel.
+            Item.Button.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                CloseHeader();
+                Navigate(Item.Key);
+                RaiseNavClicked(Item, false, false);
+            };
+
+            _Items.Add(Item);
+            _Switcher.Add(Page);
+            NavPanel.Children.Add(Item.Button);
+            UpdateSelection();
+        }
+
+        /// <summary>
+        /// Adds a special entry below the logo that opens a side panel.
+        /// </summary>
+        /// <param name="Content">Anything to show in the panel. LeftNav only hosts it.</param>
+        /// <param name="PanelWidth">NaN = SubPanelWidth.</param>
+        public void AddHeader(string Key, string Title, FrameworkElement Icon, FrameworkElement Content,
+            double PanelWidth = double.NaN)
+        {
+            AddXamlItems();
+
+            if (string.IsNullOrEmpty(Key)) throw new ArgumentException("Key is required.", "Key");
+            if (Icon == null) throw new ArgumentNullException("Icon");
+            if (FindGroup(Key) != null) throw new ArgumentException("Duplicate key: " + Key, "Key");
+
+            var Group = new NavGroup { Key = Key, Title = Title, Icon = Icon, PanelWidth = PanelWidth };
+            BuildRow(Group);
+
+            // ">" closed, turned to "<" when open. Clipped away while the bar is narrow.
+            Group.ArrowRotate = new RotateTransform(0);
+            Group.Arrow = new Path
+            {
+                Data = Geometry.Parse("M0,0 L3.5,3.5 L0,7"),
+                StrokeThickness = 1.4,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 10, 0),
+                Opacity = 0.7,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = Group.ArrowRotate
+            };
+            ApplyTextBrush(Group.Arrow, Shape.StrokeProperty);
+            Grid.SetColumn(Group.Arrow, 1);
+            ((Grid)Group.Button.Child).Children.Add(Group.Arrow);
+            Group.Text.Margin = new Thickness(4, 0, 22, 0);
+
+            Group.Host = new Border { Visibility = Visibility.Collapsed };
+            if (Content != null)
+            {
+                Detach(Content);
+                Content.Visibility = Visibility.Visible;
+                Group.Host.Child = Content;
+            }
+
+            Group.Button.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                SetGroupOpen(Group, !Group.IsOpen);
+                RaiseNavClicked(Group, true, Group.IsOpen);
+            };
+
+            _Groups.Add(Group);
+            HeaderPanel.Children.Add(Group.Button);
+            SubHost.Children.Add(Group.Host);
+            UpdateSelection();
+        }
+
+        // An element declared elsewhere in the window has to leave its parent first.
+        private static void Detach(FrameworkElement Element)
+        {
+            var Parent = Element.Parent;
+            if (Parent == null) return;
+
+            if (Parent is Panel)
+                ((Panel)Parent).Children.Remove(Element);
+            else if (Parent is Decorator)
+                ((Decorator)Parent).Child = null;
+            else if (Parent is ContentControl)
+                ((ContentControl)Parent).Content = null;
+            else
+                throw new InvalidOperationException("Panel content cannot be moved out of " + Parent.GetType().Name);
+        }
+
+        /// <summary>Opens or closes the side panel of a header.</summary>
+        public void SetHeaderOpen(string HeaderKey, bool Open)
+        {
+            AddXamlItems();
+
+            var Group = FindGroup(HeaderKey);
+            if (Group != null) SetGroupOpen(Group, Open);
+        }
+
+        // Builds highlight, indicator, icon column and title of one row.
+        private void BuildRow(NavRow Row)
+        {
+            Row.Highlight = new Grid { Visibility = Visibility.Hidden };
+            Row.Highlight.SetBinding(Panel.BackgroundProperty, new Binding("SelectedBrush") { Source = this });
+            Row.Highlight.SetBinding(OpacityProperty, new Binding("SelectedOpacity") { Source = this });
+
+            Row.Indicator = new Grid
             {
                 Width = IndicatorWidth,
                 Height = 20,
@@ -305,8 +667,9 @@ namespace NIM.Controls
                 VerticalAlignment = VerticalAlignment.Center,
                 Visibility = Visibility.Hidden
             };
-            Indicator.SetResourceReference(Panel.BackgroundProperty, "ForegroundBrush");
+            Row.Indicator.SetResourceReference(Panel.BackgroundProperty, "ForegroundBrush");
 
+            var Icon = Row.Icon;
             Icon.HorizontalAlignment = HorizontalAlignment.Center;
             Icon.VerticalAlignment = VerticalAlignment.Center;
             Icon.Opacity = UnselectedOpacity;
@@ -315,31 +678,31 @@ namespace NIM.Controls
             ApplyIconBrush(Icon);
             Icon.Loaded += (s, e) => ApplyIconBrush(Icon);
 
-            var Text = new TextBlock
+            Row.Text = new TextBlock
             {
-                Text = Title,
+                Text = Row.Title,
                 FontSize = 13,
                 Margin = new Thickness(4, 0, 8, 0),
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
-            Text.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundBrush");
+            ApplyTextBrush(Row.Text, TextBlock.ForegroundProperty);
 
             // Fixed icon column, so icons do not move while expanding.
             var Root = new Grid();
             Root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(NarrowWidth) });
             Root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            Grid.SetColumnSpan(Highlight, 2);
-            Grid.SetColumnSpan(Indicator, 2);
-            Grid.SetColumn(Text, 1);
+            Grid.SetColumnSpan(Row.Highlight, 2);
+            Grid.SetColumnSpan(Row.Indicator, 2);
+            Grid.SetColumn(Row.Text, 1);
 
-            Root.Children.Add(Highlight);
-            Root.Children.Add(Indicator);
+            Root.Children.Add(Row.Highlight);
+            Root.Children.Add(Row.Indicator);
             Root.Children.Add(Icon);
-            Root.Children.Add(Text);
+            Root.Children.Add(Row.Text);
 
-            var Button = new Border
+            Row.Button = new Border
             {
                 // Local values override MenuBlockStyle, so the item always fills the bar.
                 Width = double.NaN,
@@ -350,33 +713,116 @@ namespace NIM.Controls
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 Background = Brushes.Transparent,
                 Cursor = Cursors.Hand,
-                ToolTip = IsExpanded ? null : Title,
+                ToolTip = IsExpanded ? null : Row.Title,
                 ClipToBounds = true,
                 Child = Root
             };
-            Button.SetResourceReference(StyleProperty, "MenuBlockStyle");
+            Row.Button.SetResourceReference(StyleProperty, "MenuBlockStyle");
+        }
 
-            var Item = new NavItem
+        // Only one side panel is open at a time.
+        private void SetGroupOpen(NavGroup Group, bool Open)
+        {
+            if (Group.IsOpen == Open) return;
+
+            if (Open)
             {
-                Key = Key,
-                Title = Title,
-                Button = Button,
-                Page = Page,
-                Highlight = Highlight,
-                Indicator = Indicator,
-                Icon = Icon
+                foreach (var Other in _Groups)
+                {
+                    SetArrow(Other, false);
+                    Other.Host.Visibility = Visibility.Collapsed;
+                }
+                Group.Host.Visibility = Visibility.Visible;
+            }
+
+            // The content stays visible while closing, the panel clips it.
+            SetArrow(Group, Open);
+            AnimateSubPanel();
+            UpdateSelection();
+        }
+
+        private void SetArrow(NavGroup Group, bool Open)
+        {
+            if (Group.IsOpen == Open) return;
+            Group.IsOpen = Open;
+            Group.ArrowRotate.BeginAnimation(RotateTransform.AngleProperty, CreateEase(Open ? 180 : 0));
+        }
+
+        /// <summary>Closes the side panel.</summary>
+        public void CloseHeader()
+        {
+            var Group = _Groups.Find(Item => Item.IsOpen);
+            if (Group != null) SetGroupOpen(Group, false);
+        }
+
+        private void AnimateSubPanel()
+        {
+            var Group = _Groups.Find(Item => Item.IsOpen);
+            double Target = 0;
+
+            if (Group != null)
+            {
+                Target = double.IsNaN(Group.PanelWidth) ? SubPanelWidth : Group.PanelWidth;
+
+                // The content keeps its full width, so it does not reflow while stretching.
+                SubContent.Width = Target;
+            }
+
+            BeginAnimation(SubWidthProperty, CreateEase(Target));
+        }
+
+        // Same motion for the bar width, side panel and arrow.
+        private static DoubleAnimation CreateEase(double Target)
+        {
+            return new DoubleAnimation(Target, TimeSpan.FromMilliseconds(ExpandDurationMs))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
             };
+        }
 
-            Button.PreviewMouseLeftButtonDown += (s, e) => Navigate(Item.Key);
+        // Top level items stay centered in the control until the headers push them down.
+        // When space runs out, the header area scrolls with the mouse wheel.
+        private void ArrangeNav()
+        {
+            double Body = BodyGrid.ActualHeight;
+            if (Body <= 0) return;
 
-            _Items.Add(Item);
-            _Switcher.Add(Page);
-            NavPanel.Children.Add(Button);
+            double NavHeight = NavPanel.ActualHeight;
+            double GroupBottom = 0;
+
+            if (_Groups.Count > 0)
+            {
+                double Limit = Math.Max(ItemHeight, Body - NavHeight - GroupGap);
+                HeaderScroll.MaxHeight = Limit;
+                GroupBottom = Math.Min(HeaderPanel.ActualHeight, Limit) + GroupGap;
+            }
+
+            double Centered = (ActualHeight - NavHeight) / 2 - TopArea.ActualHeight;
+            var Margin = new Thickness(0, Math.Max(GroupBottom, Math.Max(0, Centered)), 0, 0);
+
+            if (NavPanel.Margin != Margin) NavPanel.Margin = Margin;
+        }
+
+        // Without a logo the groups take its place, 25px from the top.
+        private void UpdateTopArea()
+        {
+            TopArea.Height = Logo == null ? NoLogoTopMargin : LogoAreaHeight;
         }
 
         private static void OnLogoChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
         {
-            ((LeftNav)Sender).LogoBrush.ImageSource = (ImageSource)E.NewValue;
+            var Nav = (LeftNav)Sender;
+            Nav.LogoBrush.ImageSource = (ImageSource)E.NewValue;
+            Nav.UpdateTopArea();
+        }
+
+        private IEnumerable<NavRow> AllRows()
+        {
+            foreach (var Group in _Groups)
+                yield return Group;
+
+            foreach (var Item in _Items)
+                yield return Item;
         }
 
         private static void OnIconBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
@@ -385,31 +831,27 @@ namespace NIM.Controls
 
             // Restore first, so the original values are captured fresh for the new brush
             Nav.RestoreIconBrush();
-            foreach (var Item in Nav._Items)
-                Nav.ApplyIconBrush(Item.Icon);
+            foreach (var Row in Nav.AllRows())
+                Nav.ApplyIconBrush(Row.Icon);
+        }
+
+        private void ApplyTextBrush(FrameworkElement Element, DependencyProperty Property)
+        {
+            if (IconTextBrush == null)
+                Element.SetResourceReference(Property, "ForegroundBrush");
+            else
+                Element.SetValue(Property, IconTextBrush);
         }
 
         private static void OnIconTextBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
         {
             var Nav = (LeftNav)Sender;
-            Brush Value = (Brush)E.NewValue;
 
-            foreach (var Item in Nav._Items)
-            {
-                var Root = Item.Button.Child as Grid;
-                if (Root == null) continue;
+            foreach (var Row in Nav.AllRows())
+                Nav.ApplyTextBrush(Row.Text, TextBlock.ForegroundProperty);
 
-                foreach (var Child in Root.Children)
-                {
-                    var Text = Child as TextBlock;
-                    if (Text == null) continue;
-
-                    if (Value == null)
-                        Text.SetResourceReference(TextBlock.ForegroundProperty, "ForegroundBrush");
-                    else
-                        Text.SetValue(TextBlock.ForegroundProperty, Value);
-                }
-            }
+            foreach (var Group in Nav._Groups)
+                Nav.ApplyTextBrush(Group.Arrow, Shape.StrokeProperty);
         }
 
         private static void OnToggleBrushChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
@@ -417,27 +859,12 @@ namespace NIM.Controls
             var Nav = (LeftNav)Sender;
             Brush Value = (Brush)E.NewValue;
 
-            var Border = Nav.Content as Border;
-            if (Border == null) return;
-
-            var Content = Border.Child as Grid;
-            if (Content == null) return;
-
-            foreach (var Child in Content.Children)
+            foreach (Shape Element in new Shape[] { Nav.ToggleCircle, Nav.ToggleArrow })
             {
-                var Toggle = Child as Grid;
-                if (Toggle == null || Toggle.VerticalAlignment != VerticalAlignment.Bottom) continue;
-
-                foreach (var Element in Toggle.Children)
-                {
-                    var Shape = Element as Shape;
-                    if (Shape == null) continue;
-
-                    if (Value == null)
-                        Shape.SetResourceReference(Shape.StrokeProperty, "ForegroundBrush");
-                    else
-                        Shape.SetValue(Shape.StrokeProperty, Value);
-                }
+                if (Value == null)
+                    Element.SetResourceReference(Shape.StrokeProperty, "ForegroundBrush");
+                else
+                    Element.Stroke = Value;
             }
         }
 
@@ -546,8 +973,8 @@ namespace NIM.Controls
             // ">" expands, "<" collapses.
             ToggleArrow.Data = Geometry.Parse(Expanded ? "M4,0 L0,4.5 L4,9" : "M0,0 L4,4.5 L0,9");
 
-            foreach (var Item in _Items)
-                Item.Button.ToolTip = Expanded ? null : Item.Title;
+            foreach (var Row in AllRows())
+                Row.Button.ToolTip = Expanded ? null : Row.Title;
 
             // Cross-fade between logo and header text.
             var FadeDuration = TimeSpan.FromMilliseconds(ExpandDurationMs);
@@ -558,28 +985,27 @@ namespace NIM.Controls
 
             var Handler = ExpandChanged;
             if (Handler != null)
-                Handler(this, new NavWidthEventArgs(Expanded, Target));
+                Handler(this, new NavWidthEventArgs(Expanded, Target + (double)GetValue(SubWidthProperty)));
 
-            var Anim = new DoubleAnimation(Target, TimeSpan.FromMilliseconds(ExpandDurationMs))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-            };
-            BeginAnimation(NavWidthProperty, Anim);
+            BeginAnimation(NavWidthProperty, CreateEase(Target));
         }
 
         private static void OnNavWidthChanged(DependencyObject Sender, DependencyPropertyChangedEventArgs E)
         {
             var Nav = (LeftNav)Sender;
-            double Value = (double)E.NewValue;
-            Nav.Width = Value;
+            double BarWidth = (double)Nav.GetValue(NavWidthProperty);
+
+            Nav.BarColumn.Width = new GridLength(BarWidth);
+            Nav.Width = BarWidth + (double)Nav.GetValue(SubWidthProperty);
 
             var Handler = Nav.NavWidthChanged;
             if (Handler != null)
-                Handler(Nav, new NavWidthEventArgs(Nav.IsExpanded, Value));
+                Handler(Nav, new NavWidthEventArgs(Nav.IsExpanded, Nav.Width));
         }
 
         /// <summary>
-        /// Selects an item and switches to its page.
+        /// Selects an item and switches to its page. The side panel is left as it is,
+        /// so controls inside the panel can call this.
         /// </summary>
         public void Navigate(string Key)
         {
@@ -599,15 +1025,36 @@ namespace NIM.Controls
             return _Items.Find(Item => Item.Key == Key);
         }
 
+        private NavGroup FindGroup(string Key)
+        {
+            return _Groups.Find(Group => Group.Key == Key);
+        }
+
         private void UpdateSelection()
         {
             foreach (var Item in _Items)
             {
                 bool Selected = Item == _Current;
-                Item.Highlight.Visibility = Selected ? Visibility.Visible : Visibility.Hidden;
-                Item.Indicator.Visibility = Selected ? Visibility.Visible : Visibility.Hidden;
-                Item.Icon.Opacity = Selected ? 1.0 : UnselectedOpacity;
+                SetRowState(Item, Selected, Selected);
             }
+
+            // Headers are special entries: no highlight and no indicator.
+            foreach (var Group in _Groups)
+                SetRowState(Group, false, Group.IsOpen);
+        }
+
+        private void SetRowState(NavRow Row, bool Marked, bool Bright)
+        {
+            Row.Highlight.Visibility = Marked ? Visibility.Visible : Visibility.Hidden;
+            Row.Indicator.Visibility = Marked ? Visibility.Visible : Visibility.Hidden;
+            Row.Icon.Opacity = Bright ? 1.0 : UnselectedOpacity;
+        }
+
+        private void RaiseNavClicked(NavRow Row, bool IsHeader, bool IsOpen)
+        {
+            var Handler = NavClicked;
+            if (Handler != null)
+                Handler(this, new NavClickEventArgs(Row.Key, Row.Title, IsHeader, IsOpen));
         }
 
         private void RaisePageLoaded(NavItem Item)
