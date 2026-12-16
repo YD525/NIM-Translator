@@ -1,10 +1,13 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NIM.Controls;
+using NIMEngine;
 
 namespace NIM.CompositeMainWindow
 {
@@ -81,6 +84,9 @@ namespace NIM.CompositeMainWindow
             SetWinBorderColor(GetColor);
             SetNavColor(GetColor, GetIcoColor);
             SetBackground(GetPanelColor);
+            SetNodeColor(Color.FromRgb(237, 237, 237),Color.FromRgb(79, 195, 247));
+
+            NodeViewCtrl.TestBlinkAll();
         }
 
 
@@ -280,28 +286,175 @@ namespace NIM.CompositeMainWindow
         {
             this.Dispatcher.BeginInvoke(new Action(() =>
             {
-                var Uri = new Uri(Any, UriKind.RelativeOrAbsolute);
-                var StreamInfo = Application.GetResourceStream(Uri);
-                if (StreamInfo != null)
-                {
-                    var Bitmap = new BitmapImage();
-                    Bitmap.BeginInit();
-                    Bitmap.StreamSource = StreamInfo.Stream;
-                    Bitmap.EndInit();
-                    MainBackground.Background = new ImageBrush
-                    {
-                        ImageSource = Bitmap,
-                        Stretch = Stretch
-                    };
-                }
-                else
                 if (File.Exists(Any))
                 {
-                    SetBackground(new Uri(Any, UriKind.RelativeOrAbsolute));
+                    SetBackground(new Uri(Any, UriKind.Absolute), Stretch);
+                }
+                else
+                {
+                    try
+                    {
+                        Uri Uri = new Uri(Any, UriKind.RelativeOrAbsolute);
+                        var StreamInfo = Application.GetResourceStream(Uri);
+
+                        if (StreamInfo != null)
+                        {
+                            var Bitmap = new BitmapImage();
+                            Bitmap.BeginInit();
+                            Bitmap.StreamSource = StreamInfo.Stream;
+                            Bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                            Bitmap.EndInit();
+                            Bitmap.Freeze();
+
+                            StreamInfo.Stream.Dispose();
+
+                            MainBackground.Background = new ImageBrush
+                            {
+                                ImageSource = Bitmap,
+                                Stretch = Stretch
+                            };
+                        }
+                    }
+                    catch { }
                 }
             }));
         }
 
+        
+        public void SetNodeColor(Color ThemeColor, Color SelectionColor)
+        {
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Func<Color, Color, double, Color> Mix = (A, B, Amount) =>
+                {
+                    if (Amount < 0.0) Amount = 0.0;
+                    else if (Amount > 1.0) Amount = 1.0;
+
+                    return Color.FromRgb(
+                        (byte)(A.R + (B.R - A.R) * Amount),
+                        (byte)(A.G + (B.G - A.G) * Amount),
+                        (byte)(A.B + (B.B - A.B) * Amount));
+                };
+
+                Func<Color, SolidColorBrush> MakeBrush = C =>
+                {
+                    var B = new SolidColorBrush(C);
+                    B.Freeze();
+                    return B;
+                };
+
+                // Compute luminance: values below 128 are treated as dark theme, otherwise light theme
+                double Luminance = ThemeColor.R * 0.299 + ThemeColor.G * 0.587 + ThemeColor.B * 0.114;
+                bool IsDark = Luminance < 128.0;
+
+                byte LumaByte = (byte)Luminance;
+                Color NeutralBase = Color.FromRgb(LumaByte, LumaByte, LumaByte);
+                Color DominantBase = Mix(ThemeColor, NeutralBase, 0.15);
+
+                Color SurfaceMain, HeaderBg, PillBg;
+                Color BorderSoft, BorderStrong;
+                Color TextPrimary, TextSecondary;
+                Color HoverBg, CheckedBg;
+
+                if (IsDark)
+                {
+                    // Invert for dark theme: lift surfaces and borders toward light tones
+                    SurfaceMain = Mix(DominantBase, Colors.White, 0.04);
+                    HeaderBg = Mix(DominantBase, Colors.White, 0.08);
+                    PillBg = Mix(DominantBase, Colors.White, 0.12);
+
+                    BorderSoft = Mix(DominantBase, Colors.White, 0.16);
+                    BorderStrong = Mix(DominantBase, Colors.White, 0.28);
+
+                    TextPrimary = Mix(Colors.White, NeutralBase, 0.15);
+                    TextSecondary = Mix(Colors.White, NeutralBase, 0.50);
+
+                    HoverBg = Mix(SurfaceMain, Colors.White, 0.06);
+                    CheckedBg = Mix(SurfaceMain, SelectionColor, 0.22);
+                }
+                else
+                {
+                    // Light theme: keep primary color dominant and reserve SelectionColor for selection state
+                    SurfaceMain = Mix(DominantBase, Colors.White, 0.65);
+                    HeaderBg = Mix(DominantBase, Colors.White, 0.72);
+                    PillBg = Mix(DominantBase, Colors.White, 0.55);
+
+                    BorderSoft = Mix(DominantBase, Colors.Black, 0.14);
+                    BorderStrong = Mix(DominantBase, Colors.Black, 0.26);
+
+                    TextPrimary = Mix(Colors.Black, NeutralBase, 0.16);
+                    TextSecondary = Mix(Colors.Black, NeutralBase, 0.50);
+
+                    HoverBg = Mix(SurfaceMain, Colors.Black, 0.04);
+                    CheckedBg = Mix(SurfaceMain, SelectionColor, 0.18);
+                }
+
+                Brush BrText = MakeBrush(TextPrimary);
+                Brush BrSecondary = MakeBrush(TextSecondary);
+                Brush BrSelection = MakeBrush(SelectionColor);
+
+                // Node rows
+                NodeViewCtrl.RowBackground = MakeBrush(SurfaceMain);
+                NodeViewCtrl.RowHoverBackground = MakeBrush(HoverBg);
+                NodeViewCtrl.RowBorderBrush = MakeBrush(BorderSoft);
+
+                NodeViewCtrl.NameForeground = BrText;
+                NodeViewCtrl.DisabledNameForeground = BrSecondary;
+                NodeViewCtrl.SubTextForeground = BrSecondary;
+
+                // Group headers
+                NodeViewCtrl.HeaderBackground = MakeBrush(HeaderBg);
+                NodeViewCtrl.HeaderBorderBrush = MakeBrush(BorderSoft);
+                NodeViewCtrl.HeaderForeground = BrText;
+                NodeViewCtrl.ChevronForeground = BrSecondary;
+
+                // Count pill
+                NodeViewCtrl.PillBackground = MakeBrush(PillBg);
+                NodeViewCtrl.PillBorderBrush = MakeBrush(BorderStrong);
+                NodeViewCtrl.PillForeground = BrText;
+
+                // Switch
+                NodeViewCtrl.SwitchBackground = MakeBrush(PillBg);
+                NodeViewCtrl.SwitchBorderBrush = MakeBrush(BorderStrong);
+                NodeViewCtrl.SwitchThumbBrush = BrSecondary;
+                NodeViewCtrl.SwitchCheckedBackground = MakeBrush(CheckedBg);
+                NodeViewCtrl.SwitchAccentBrush = BrSelection;
+
+                // Scrollbar
+                NodeViewCtrl.ScrollBarBackground = Brushes.Transparent;
+                NodeViewCtrl.ScrollThumbBrush = MakeBrush(BorderStrong);
+                NodeViewCtrl.ScrollThumbHoverBrush = BrSecondary;
+                NodeViewCtrl.ScrollThumbDragBrush = BrText;
+            }));
+        }
         #endregion
+
+        private static int NodeViewInit = 0;
+
+        private void NavBar_NavClicked(object sender, NavClickEventArgs e)
+        {
+            switch (e.Key)
+            {
+                case "Nodes":
+                    if (e.IsOpen)
+                    {
+                        if (NodeViewInit == 0)
+                        {
+                            NodeViewCtrl.NodeEnableChanged += (Sender, Node) =>
+                            {
+                                NIM_Engine.Config.PlatformConfigs[Node.Config.Name].Enable = Node.Enable;
+                                NIM_Engine.SaveConfig();
+                            };
+
+                            NodeViewInit++;
+                        }  
+
+                        NodeViewCtrl.SetNodes(NIM_Engine.Config.PlatformConfigs.Values.ToList());
+                    }
+                    break;
+                case "Settings":
+                    break;
+            }
+        }
     }
 }
