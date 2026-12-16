@@ -163,7 +163,7 @@ namespace NIM.CompositeMainWindow
             _Wingman_Mascot.Align = MascotAlign.Left;
 
             // Put the mascot PNG images here, e.g. x:\xxx\Test.png
-            _Wingman_Mascot.Register("Normal", "C:\\Users\\52508\\Desktop\\Another\\Test.png");
+            _Wingman_Mascot.Register("Normal", "\\Pic\\CG.png");
 
             //_Wingman_Mascot.Register("Smile", "Images/smile.png");
             //_Wingman_Mascot.Register("Angry", "Images/angry.png");
