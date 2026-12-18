@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
+        xmlns:controls="clr-namespace:NIM.Controls"
         xmlns:localization="clr-namespace:NIM.UIManagement.Localization"
         mc:Ignorable="d"
         Title="Lex" Height="230" Width="340" WindowStyle="None" AllowsTransparency="True" Background="Transparent" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Closing="Window_Closing" Loaded="Window_Loaded">
@@ -15,7 +16,7 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border Margin="5" CornerRadius="8" Background="{DynamicResource BackgroundBrush}" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown">
+    <Border Margin="5" CornerRadius="9" Background="{DynamicResource BackgroundBrush}" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="30"/>
@@ -23,9 +24,15 @@
                 <RowDefinition Height="10"/>
             </Grid.RowDefinitions>
 
-            <Border Style="{DynamicResource BlockButton}" Grid.Column="6" PreviewMouseDown="Close_PreviewMouseDown" Grid.Row="0" HorizontalAlignment="Right" Margin="0 0 10 0" Cursor="Hand">
-                <ContentControl Style="{DynamicResource CloseIconStyle}" Grid.Column="3"/>
-            </Border>
+            <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
+                <controls:WindowControlButtons.ButtonItems>
+                    <controls:WindowButtonItem Key="Close">
+                        <Canvas Width="10" Height="10">
+                            <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
+                        </Canvas>
+                    </controls:WindowButtonItem>
+                </controls:WindowControlButtons.ButtonItems>
+            </controls:WindowControlButtons>
 
             <StackPanel x:Name="LoadingPanel" Orientation="Vertical" VerticalAlignment="Center" Grid.Row="0" Grid.RowSpan="2">
 
