@@ -364,8 +364,8 @@ namespace NIM
                     HistoryDBCache.SelectID(this.FileUniqueKey,ID);
 
                     var Row = NIMApp.WorkWin.ActiveTab.TransListView.KeyToFakeGrid(HistoryItem.Key);
-                    bool IsCloud = false;
-                    Row.SyncData(NIMApp.WorkWin.ActiveTab.Mod, ref IsCloud);
+ 
+                    Row.SyncData(NIMApp.WorkWin.ActiveTab.Mod, out bool IsCloud);
 
                     var To = EngineDispatcher.GetTo();
 

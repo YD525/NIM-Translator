@@ -220,25 +220,6 @@ namespace NIM.UIManage
             return new FakeGrid(AutoHeight, Type, Key, SourceText, TransText, Score);
         }
 
-        public static Grid CreateLine(ModFile File, FakeGrid Item)
-        {
-            bool IsModify = false;
-            if (Item.RealSource.Length > 0)
-            {
-                if (Item.RealSource != Item.Source)
-                {
-                    IsModify = true;
-                }
-            }
-            return CreateLine(File,IsModify, Item.Height, Item.Type, Item.Key, Item.Source, Item.Translated,"",Item.Score);
-        }
-
-        public static Grid CreateLine(ModFile Mod,bool IsModify,double Height, string Type, string Key, string SourceText, string TransText, string Emotion, double Score)
-        {
-            Grid MainGrid = NIMApp.RowStyleWin.CreateLine(Mod, IsModify,Height, new BaseUnit(NIM_Engine.GetFileUniqueKey(), Key, Type, SourceText, TransText, Emotion, Score));
-            return MainGrid;
-        }
-
         public static void SyncFromStringsFile(ModFile Mod, YDListView View)
         {
             if (Mod.EspReader == null)

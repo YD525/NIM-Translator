@@ -1,24 +1,48 @@
 ﻿using System.Windows.Controls;
 using System.Windows;
-using NIM.UIManage;
-using System.Windows.Media;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
-using NIM.UIManagement;
 using System.Threading;
 using System.Collections.Generic;
 using System;
 using System.Linq;
-using ICSharpCode.AvalonEdit;
-using NIMEngine.Translate;
 using NIMEngine.Additional;
 using NIMEngine.Common;
 using NIM.SkyrimManagement;
 using NIMEngine.Engine.Translate;
+using NIM.Controls;
 
 public class FakeGrid
 {
-    public double Height { get; set; } = 0;
+    // Height is lazy: starts as a cheap estimate, becomes exact once the row is about to be realized.
+    private double _Height = double.NaN;
+    private bool _Measured = false;
+
+    public double Height
+    {
+        get
+        {
+            if (double.IsNaN(_Height))
+            {
+                _Height = TranslateRow.EstimateHeight(Source);
+            }
+            return _Height;
+        }
+        set
+        {
+            _Height = value;
+            _Measured = true;
+        }
+    }
+
+    public bool IsMeasured { get { return _Measured; } }
+
+    public void InvalidateHeight()
+    {
+        _Height = double.NaN;
+        _Measured = false;
+    }
+
     public string Type { get; set; } = "";
     public string Key { get; set; } = "";
     public string Source { get; set; } = "";
@@ -28,14 +52,20 @@ public class FakeGrid
 
     public double Score { get; set; } = 0;
 
-    public FakeGrid(double Height, string Type, string Key, string Source, string Translated, double Score)
+    public FakeGrid(string Type, string Key, string Source, string Translated, double Score)
     {
-        this.Height = Height;
         this.Type = Type;
         this.Key = Key;
         this.Source = Source;
         this.Translated = Translated;
         this.Score = Score;
+    }
+
+    // Old signature kept for compatibility: an explicit height counts as already measured.
+    public FakeGrid(double Height, string Type, string Key, string Source, string Translated, double Score)
+        : this(Type, Key, Source, Translated, Score)
+    {
+        this.Height = Height;
     }
 
     public string GetRealSource()
@@ -54,29 +84,19 @@ public class FakeGrid
 
     public void SyncUI(YDListView ListViewHandle)
     {
-        for (int i = 0; i < ListViewHandle.VisibleRows.Count; i++)
+        VisibleGrid Row = ListViewHandle.FindVisibleRow(this.Key);
+        if (Row == null)
+            return;
+
+        ListViewHandle.Parent.Dispatcher.Invoke(new Action(() =>
         {
-            bool CanExit = false;
-
-            if (RowStyleWin.GetKey(ListViewHandle.VisibleRows[i].View).Equals(this.Key))
-            {
-                ListViewHandle.Parent.Dispatcher.Invoke(new Action(() =>
-                {
-                    RowStyleWin.SetOriginal(ListViewHandle.VisibleRows[i].View, this.Source);
-                    RowStyleWin.SetTranslated(ListViewHandle.VisibleRows[i].View, this.Translated);
-
-                    CanExit = true;
-                }));
-            }
-
-            if (CanExit)
-            {
-                break;
-            }
-        }
+            Row.View.SetOriginal(this.Source);
+            Row.View.SetTranslated(this.Translated);
+        }));
     }
 
-    public void SyncData(ModFile Mod, ref bool IsCloud)
+    // Applies (or reverts) the original-text dictionary. Returns true if the dictionary overrides this line.
+    public bool ApplyDictionary(ModFile Mod)
     {
         bool FromDictionary = false;
 
@@ -107,6 +127,18 @@ public class FakeGrid
             }
         }
 
+        return FromDictionary;
+    }
+
+    public void SyncData(ModFile Mod,out bool IsCloud)
+    {
+        if (this.Key == "D1A0A")
+        { 
+        
+        }
+
+        ApplyDictionary(Mod);
+
         IsCloud = false;
         var QueryResult = TranslatorHub.DB_QueryData(this.Key, this.Type, this.Source, false);
 
@@ -117,15 +149,31 @@ public class FakeGrid
         }
     }
 
+    // Everything a row needs before it is shown. Returns true if the dictionary overrides the source.
+    public bool Prepare(ModFile Mod)
+    {
+        bool FromDictionary = ApplyDictionary(Mod);
+
+        bool QueryAdvanced = this.RealSource.Length > 0 &&
+                             this.RealSource != this.Source &&
+                             this.Source.Length > 0;
+
+        var QueryResult = TranslatorHub.DB_QueryData(this.Key, this.Type, this.Source, QueryAdvanced);
+
+        if (QueryResult != null && !string.IsNullOrEmpty(QueryResult.TransText))
+        {
+            this.Translated = QueryResult.TransText;
+        }
+
+        return FromDictionary;
+    }
+
     public void SetFontColor(YDListView ListViewHandle, int R, int G, int B)
     {
-        for (int i = 0; i < ListViewHandle.VisibleRows.Count; i++)
+        VisibleGrid Row = ListViewHandle.FindVisibleRow(this.Key);
+        if (Row != null)
         {
-            if (RowStyleWin.GetKey(ListViewHandle.VisibleRows[i].View).Equals(this.Key))
-            {
-                RowStyleWin.SetColor(ListViewHandle.VisibleRows[i].View, R, G, B);
-                break;
-            }
+            Row.View.SetFontColor(R, G, B);
         }
     }
 }
@@ -133,14 +181,15 @@ public class FakeGrid
 public class VisibleGrid
 {
     public FakeGrid Data;
-    public Grid View;
+    public TranslateRow View;
 
-    public VisibleGrid(FakeGrid Data, Grid View)
+    public VisibleGrid(FakeGrid Data, TranslateRow View)
     {
         this.Data = Data;
         this.View = View;
     }
 }
+
 public class YDListView
 {
     public Grid Parent = null;
@@ -151,7 +200,7 @@ public class YDListView
 
     public List<FakeGrid> RealLines = new List<FakeGrid>();
 
-    // NOTE: This list is never mutated in place anymore, it is always replaced
+    // NOTE: This list is never mutated in place, it is always replaced
     // by a fresh list, so other threads enumerating the old one stay safe.
     public List<VisibleGrid> VisibleRows = new List<VisibleGrid>();
 
@@ -160,8 +209,7 @@ public class YDListView
     public bool CanSet = true;
 
     public int SelectLineID = 0;
-    public Border LastSelectBorder = null;
-    public ColumnDefinition LastSetColorCol = null;
+    public TranslateRow LastSelectRow = null;
 
     public bool IsSearchBox = false;
 
@@ -176,65 +224,51 @@ public class YDListView
 
     public delegate void LineSelected(string Key);
     public LineSelected LineSelectedEvent = null;
-    public void SetSelectLine(Grid MainGrid, bool UPDate)
+
+    public void SetSelectLine(TranslateRow Row, bool UPDate)
     {
-        if (LastSelectBorder != null)
+        if (LastSelectRow != null && !ReferenceEquals(LastSelectRow, Row))
         {
-            LastSelectBorder.BorderBrush = new SolidColorBrush((Color)Application.Current.Resources["LineANormal"]);
-        }
-        if (LastSetColorCol != null)
-        {
-            LastSetColorCol.Width = new GridLength(0, GridUnitType.Pixel);
+            LastSelectRow.SetSelected(false);
         }
 
-        SelectLineID = P_Convert.ObjToInt(MainGrid.Tag);
+        SelectLineID = P_Convert.ObjToInt(Row.Tag);
 
-        Border MainBorder = (Border)MainGrid.Children[0];
-
-        Grid GetChildGrid = (Grid)MainBorder.Child;
-
-        Grid GetTranslatedGrid = (Grid)GetChildGrid.Children[2];
-        TextEditor GetTranslated = (TextEditor)(((Border)GetTranslatedGrid.Children[0]).Child);
-
-        GetTranslatedGrid.ColumnDefinitions[1].Width = new GridLength(15, GridUnitType.Pixel);
+        Row.SetSelected(true);
 
         if (UPDate)
         {
-            GetTranslated.Focus();
-            string GetKey = RowStyleWin.GetKey(MainGrid);
-
-            LineSelectedEvent?.Invoke(GetKey);
-
-            //if (DeFine.GlobalLocalSetting.ShowCode && DeFine.WorkingWin.CurrentTransType == 3)
-            //{
-            //    string AutoValue = KeyToFakeGrid(GetKey).RealSource;
-
-            //    if (DeFine.WorkingWin.PexLinks.ContainsKey(GetKey))
-            //    {
-            //        if (AutoValue == "")
-            //        {
-            //            AutoValue = RowStyleWin.GetOriginal(MainGrid);
-            //        }
-            //    }
-
-            //    RowStyleWin.SelectLineFromIDE(DeFine.WorkingWin.PexLinks[GetKey], AutoValue);
-            //}
+            Row.FocusEditor();
+            LineSelectedEvent?.Invoke(Row.Key);
         }
 
-        MainBorder.BorderBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
-        LastSelectBorder = MainBorder;
-        LastSetColorCol = GetTranslatedGrid.ColumnDefinitions[1];
+        LastSelectRow = Row;
     }
 
-    private bool IsGridInViewport(Grid Grid)
+    private bool IsGridInViewport(TranslateRow Row)
     {
-        double GridTop = Canvas.GetTop(Grid);
-        double GridBottom = GridTop + Grid.ActualHeight;
+        double GridTop = Canvas.GetTop(Row);
+        double GridBottom = GridTop + Row.ActualHeight;
 
         double ViewTop = Scroll.VerticalOffset;
         double ViewBottom = ViewTop + Scroll.ViewportHeight;
 
         return GridTop >= ViewTop && GridBottom <= ViewBottom;
+    }
+
+    public VisibleGrid FindVisibleRow(string Key)
+    {
+        var Snapshot = VisibleRows;
+
+        for (int i = 0; i < Snapshot.Count; i++)
+        {
+            if (Snapshot[i].Data.Key.Equals(Key))
+            {
+                return Snapshot[i];
+            }
+        }
+
+        return null;
     }
 
     // ---------------------------------------------------------------
@@ -261,7 +295,6 @@ public class YDListView
         TopsCount = Count;
     }
 
-    // Same result as summing the heights of all rows before Index.
     private double GetOffset(int Index)
     {
         RebuildTops();
@@ -290,6 +323,62 @@ public class YDListView
         return Lo;
     }
 
+    private void GetVisibleRange(double ScrollTop, double ViewHeight, out int First, out int Last)
+    {
+        First = 0;
+        Last = -1;
+
+        if (TopsCount == 0)
+            return;
+
+        int FirstVisibleRow = FindRowAt(ScrollTop);
+        int LastVisibleRow = FindRowAt(ScrollTop + ViewHeight);
+
+        First = Math.Max(0, FirstVisibleRow - BufferRows);
+        Last = Math.Min(TopsCount - 1, LastVisibleRow + BufferRows);
+
+        bool IsNearBottom = ScrollTop + ViewHeight >= Tops[TopsCount] - 150;
+        if (IsNearBottom)
+        {
+            Last = TopsCount - 1;
+        }
+    }
+
+    // Replaces the estimated height of not-yet-measured rows with the real one.
+    // Returns true if any height actually changed.
+    private bool MeasureRange(int First, int Last)
+    {
+        bool Changed = false;
+
+        for (int I = First; I <= Last; I++)
+        {
+            FakeGrid Row = RealLines[I];
+            if (Row.IsMeasured)
+                continue;
+
+            double Old = Row.Height;
+            Row.Height = TranslateRow.MeasureHeight(Row.Source);
+
+            if (Math.Abs(Old - Row.Height) > 0.01)
+            {
+                Changed = true;
+            }
+        }
+
+        return Changed;
+    }
+
+    // Call after the window width / font changed so row heights are measured again.
+    public void InvalidateHeights()
+    {
+        for (int I = 0; I < RealLines.Count; I++)
+        {
+            RealLines[I].InvalidateHeight();
+        }
+
+        HotReload();
+    }
+
     // ---------------------------------------------------------------
     //  Keyboard navigation
     // ---------------------------------------------------------------
@@ -298,19 +387,19 @@ public class YDListView
     {
         var TargetLogicItem = RealLines[SelectLineID];
 
-        Grid MatchGrid = null;
+        TranslateRow MatchRow = null;
         foreach (var G in VisibleRows)
         {
-            if (RowStyleWin.GetKey(G.View).Equals(TargetLogicItem.Key))
+            if (G.View.Key.Equals(TargetLogicItem.Key))
             {
-                MatchGrid = G.View;
+                MatchRow = G.View;
                 break;
             }
         }
 
-        if (MatchGrid != null && IsGridInViewport(MatchGrid))
+        if (MatchRow != null && IsGridInViewport(MatchRow))
         {
-            SetSelectLine(MatchGrid, true);
+            SetSelectLine(MatchRow, true);
         }
         else
         {
@@ -322,7 +411,7 @@ public class YDListView
 
                 foreach (var G in VisibleRows)
                 {
-                    if (RowStyleWin.GetKey(G.View).Equals(TargetLogicItem.Key))
+                    if (G.View.Key.Equals(TargetLogicItem.Key))
                     {
                         SetSelectLine(G.View, true);
                         break;
@@ -419,8 +508,7 @@ public class YDListView
         UpdateTrd.Start();
     }
 
-    // Stops the background polling thread. Optional, the thread is a background
-    // thread and will not keep the process alive anyway.
+    // Stops the background polling thread. Optional, the thread is a background thread.
     public void Dispose()
     {
         Disposed = true;
@@ -453,7 +541,9 @@ public class YDListView
         this.SelectLineID = 0;
         this.CanSet = false;
         this.VisibleRows = new List<VisibleGrid>();
+        this.LastSelectRow = null;
         this.RealLines.Clear();
+        this.TopsCount = 0;
         this.MainCanvas.Children.Clear();
         this.MainCanvas.Height = 0;
         this.Scroll.ScrollToTop();
@@ -466,7 +556,6 @@ public class YDListView
     {
         CanUpDate = true;
     }
-
 
     public void UpdateVisibleRows(bool ForceUPDate = false)
     {
@@ -481,51 +570,60 @@ public class YDListView
         CanUpDate = false;
 
         RebuildTops();
-        int Count = TopsCount;
 
         double ScrollTop = this.Scroll.VerticalOffset;
-        double ScrollHeight = this.Scroll.ExtentHeight;
         double ViewHeight = this.Scroll.ViewportHeight;
 
-        int FirstIndex = 0;
-        int LastIndex = -1;
+        int FirstIndex;
+        int LastIndex;
+        GetVisibleRange(ScrollTop, ViewHeight, out FirstIndex, out LastIndex);
 
-        if (Count > 0)
+        // Rows are measured right before their controls are created.
+        if (MeasureRange(FirstIndex, LastIndex))
         {
-            int FirstVisibleRow = FindRowAt(ScrollTop);
-            int LastVisibleRow = FindRowAt(ScrollTop + ViewHeight);
+            // Keep the row at the top of the viewport where it is, even if rows above it changed height.
+            int Anchor = FindRowAt(ScrollTop);
+            double InsideAnchor = ScrollTop - Tops[Anchor];
 
-            FirstIndex = Math.Max(0, FirstVisibleRow - BufferRows);
-            LastIndex = Math.Min(Count - 1, LastVisibleRow + BufferRows);
+            RebuildTops();
+            MainCanvas.Height = Tops[TopsCount];
 
-            bool IsNearBottom = ScrollTop + ViewHeight >= ScrollHeight - 150;
-            if (IsNearBottom)
+            double NewTop = Tops[Anchor] + InsideAnchor;
+            if (Math.Abs(NewTop - ScrollTop) > 0.5)
             {
-                LastIndex = Count - 1;
+                MainCanvas.UpdateLayout();
+                Scroll.ScrollToVerticalOffset(NewTop);
+                ScrollTop = NewTop;
             }
+
+            GetVisibleRange(ScrollTop, ViewHeight, out FirstIndex, out LastIndex);
+        }
+        else
+        {
+            MainCanvas.Height = Tops[TopsCount];
         }
 
         for (int I = MainCanvas.Children.Count - 1; I >= 0; I--)
         {
-            FrameworkElement Fe = MainCanvas.Children[I] as FrameworkElement;
-            if (Fe != null && Fe.Tag is int)
+            TranslateRow Tr = MainCanvas.Children[I] as TranslateRow;
+            if (Tr != null && Tr.Tag is int)
             {
-                int RowIndex = (int)Fe.Tag;
+                int RowIndex = (int)Tr.Tag;
                 if (RowIndex < FirstIndex || RowIndex > LastIndex)
                 {
-                    Fe.PreviewMouseLeftButtonDown -= MainGrid_PreviewMouseLeftButtonDown;
+                    Tr.PreviewMouseLeftButtonDown -= MainGrid_PreviewMouseLeftButtonDown;
                     MainCanvas.Children.RemoveAt(I);
                 }
             }
         }
 
-        Dictionary<int, FrameworkElement> Existing = new Dictionary<int, FrameworkElement>();
+        Dictionary<int, TranslateRow> Existing = new Dictionary<int, TranslateRow>();
         foreach (UIElement Child in MainCanvas.Children)
         {
-            FrameworkElement Fe = Child as FrameworkElement;
-            if (Fe != null && Fe.Tag is int)
+            TranslateRow Tr = Child as TranslateRow;
+            if (Tr != null && Tr.Tag is int)
             {
-                Existing[(int)Fe.Tag] = Fe;
+                Existing[(int)Tr.Tag] = Tr;
             }
         }
 
@@ -534,42 +632,40 @@ public class YDListView
         for (int I = FirstIndex; I <= LastIndex; I++)
         {
             FakeGrid Row = RealLines[I];
-            Grid RowGrid = null;
-            FrameworkElement Found;
+            TranslateRow View;
 
-            if (Existing.TryGetValue(I, out Found))
+            if (Existing.TryGetValue(I, out View))
             {
                 double Top = Tops[I];
-                if (!(Math.Abs(Canvas.GetTop(Found) - Top) < 0.01))
+                if (!(Math.Abs(Canvas.GetTop(View) - Top) < 0.01))
                 {
-                    Canvas.SetTop(Found, Top);
+                    Canvas.SetTop(View, Top);
                 }
-
-                RowGrid = Found as Grid;
             }
             else
             {
-                RowGrid = UIHelper.CreateLine(FileRef, Row);
-                RowGrid.Tag = I;
-                try
+                View = new TranslateRow();
+                View.Bind(FileRef, Row);
+                View.Tag = I;
+
+                double W = this.Parent.ActualWidth - 15;
+                if (W > 0)
                 {
-                    RowGrid.Width = this.Parent.ActualWidth - 15;
+                    View.Width = W;
                 }
-                catch { }
-                RowGrid.PreviewMouseLeftButtonDown += MainGrid_PreviewMouseLeftButtonDown;
-                Canvas.SetTop(RowGrid, Tops[I]);
-                Canvas.SetLeft(RowGrid, 0);
-                MainCanvas.Children.Add(RowGrid);
+
+                View.PreviewMouseLeftButtonDown += MainGrid_PreviewMouseLeftButtonDown;
+                Canvas.SetTop(View, Tops[I]);
+                Canvas.SetLeft(View, 0);
+                MainCanvas.Children.Add(View);
+
                 if (I.Equals(SelectLineID))
                 {
-                    SetSelectLine(RowGrid, false);
+                    SetSelectLine(View, false);
                 }
             }
 
-            if (RowGrid != null)
-            {
-                NewVisible.Add(new VisibleGrid(Row, RowGrid));
-            }
+            NewVisible.Add(new VisibleGrid(Row, View));
         }
 
         VisibleRows = NewVisible;
@@ -583,13 +679,10 @@ public class YDListView
 
             for (int i = 0; i < Snapshot.Count; i++)
             {
-                bool RefCache = false;
-                Snapshot[i].Data.SyncData(Mod, ref RefCache);
+                Snapshot[i].Data.SyncData(Mod, out bool IsCloud);
 
-                Grid GetGrid = Snapshot[i].View;
-
-                RowStyleWin.SetOriginal(GetGrid, Snapshot[i].Data.Source);
-                RowStyleWin.SetTranslated(GetGrid, Snapshot[i].Data.Translated);
+                Snapshot[i].View.SetOriginal(Snapshot[i].Data.Source);
+                Snapshot[i].View.SetTranslated(Snapshot[i].Data.Translated);
             }
         }));
     }
@@ -603,6 +696,7 @@ public class YDListView
 
             this.RealLines.Add(Item);
 
+            // Estimated height only, UpdateVisibleRows corrects the extent as rows get measured.
             MainCanvas.Height += Item.Height;
 
             return this.RealLines.Count;
@@ -617,65 +711,58 @@ public class YDListView
             if (Offset < 0 || Offset >= RealLines.Count)
                 return;
 
-            // Record The Row To Be Deleted
             var deletedRow = RealLines[Offset];
             double removedHeight = deletedRow.Height;
 
-            // Remove Data Row
             RealLines.RemoveAt(Offset);
 
-            // Find The Corresponding UI Element In Canvas
-            FrameworkElement deletedElement = null;
+            TranslateRow deletedElement = null;
             for (int i = 0; i < MainCanvas.Children.Count; i++)
             {
-                if (MainCanvas.Children[i] is FrameworkElement fe && fe.Tag is int tag && tag == Offset)
+                TranslateRow Tr = MainCanvas.Children[i] as TranslateRow;
+                if (Tr != null && Tr.Tag is int && (int)Tr.Tag == Offset)
                 {
-                    deletedElement = fe;
+                    deletedElement = Tr;
                     break;
                 }
             }
 
             if (deletedElement != null)
             {
-                // Unsubscribe Events And Clear Child Elements
-                try { deletedElement.PreviewMouseLeftButtonDown -= MainGrid_PreviewMouseLeftButtonDown; } catch { }
-                if (deletedElement is Panel p) p.Children.Clear();
-
-                // Remove The Element From Canvas
+                deletedElement.PreviewMouseLeftButtonDown -= MainGrid_PreviewMouseLeftButtonDown;
                 MainCanvas.Children.Remove(deletedElement);
+
+                if (ReferenceEquals(LastSelectRow, deletedElement))
+                {
+                    LastSelectRow = null;
+                }
             }
 
-            // Adjust Remaining Elements' Tag And Position
+            // Shift tags and positions of the rows below the deleted one
             foreach (UIElement child in MainCanvas.Children)
             {
-                if (child is FrameworkElement fe && fe.Tag is int tag)
+                TranslateRow Tr = child as TranslateRow;
+                if (Tr != null && Tr.Tag is int)
                 {
-                    if (tag > Offset)
+                    int RowTag = (int)Tr.Tag;
+                    if (RowTag > Offset)
                     {
-                        // Update Tag Index
-                        fe.Tag = tag - 1;
-
-                        // Move Element Up To Fill The Gap
-                        double top = Canvas.GetTop(fe);
-                        Canvas.SetTop(fe, top - removedHeight);
+                        Tr.Tag = RowTag - 1;
+                        Canvas.SetTop(Tr, Canvas.GetTop(Tr) - removedHeight);
                     }
                 }
             }
 
-            // Drop The Deleted Row From VisibleRows (tags were already shifted above)
             VisibleRows = VisibleRows.Where(v => v.Data != deletedRow).ToList();
 
-            // Recalculate Canvas Height
-            MainCanvas.Height = RealLines.Sum(r => r.Height);
-
-            // Refresh Visible Area Without Clearing The Whole Canvas
+            // Also fixes the canvas height
             UpdateVisibleRows(true);
         }
     }
 
     private void MainGrid_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        SetSelectLine((Grid)sender, true);
+        SetSelectLine((TranslateRow)sender, true);
     }
 
     public void ChangeFontColor(int FileUniqueKey, int R, int G, int B)
@@ -714,17 +801,11 @@ public class YDListView
 
     public bool IsKeyInViewport(string Key)
     {
-        foreach (var Get in this.VisibleRows)
-        {
-            if (RowStyleWin.GetKey(Get.View).Equals(Key))
-            {
-                if (IsGridInViewport(Get.View))
-                {
-                    return true;
-                }
+        VisibleGrid Row = FindVisibleRow(Key);
 
-                break;
-            }
+        if (Row != null)
+        {
+            return IsGridInViewport(Row.View);
         }
 
         return false;
@@ -734,13 +815,11 @@ public class YDListView
     {
         Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
-            foreach (var Get in this.VisibleRows)
+            VisibleGrid Row = FindVisibleRow(Key);
+
+            if (Row != null)
             {
-                if (RowStyleWin.GetKey(Get.View).Equals(Key))
-                {
-                    SetSelectLine(Get.View, UPDate);
-                    break;
-                }
+                SetSelectLine(Row.View, UPDate);
             }
         }));
     }
@@ -817,13 +896,10 @@ public class YDListView
         {
             UpdateVisibleRows(true);
 
-            foreach (var vg in VisibleRows)
+            VisibleGrid Row = FindVisibleRow(Key);
+            if (Row != null)
             {
-                if (RowStyleWin.GetKey(vg.View).Equals(Key))
-                {
-                    SetSelectLine(vg.View, true);
-                    break;
-                }
+                SetSelectLine(Row.View, true);
             }
 
             SelectLineID = TargetIndex;

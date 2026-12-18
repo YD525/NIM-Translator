@@ -68,8 +68,6 @@ namespace NIM
             }
         }
 
-        public static RowStyleWin RowStyleWin = new RowStyleWin();
-
         public static DataBaseView DataBaseView = null;
 
         public static NIMGui WorkWin = null;
@@ -179,7 +177,6 @@ namespace NIM
 
                 ChartDataRef = new ChartData();
 
-                RowStyleWin.Hide();
                 SetSQLErrorReport();
             }
         }

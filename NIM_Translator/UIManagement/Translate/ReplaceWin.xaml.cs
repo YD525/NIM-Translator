@@ -64,8 +64,7 @@ namespace NIM
                             {
                                 var GetRow = _Owner.TransListView.RealLines[i];
 
-                                bool IsCloud = false;
-                                GetRow.SyncData(_Owner.Mod, ref IsCloud);
+                                GetRow.SyncData(_Owner.Mod, out bool IsCloud);
 
                                 if (GetRow.Source.Contains(SourceStr.Text))
                                 {
@@ -100,8 +99,7 @@ namespace NIM
                             {
                                 var GetRow = _Owner.TransListView.RealLines[i];
 
-                                bool IsCloud = false;
-                                GetRow.SyncData(_Owner.Mod,ref IsCloud);
+                                GetRow.SyncData(_Owner.Mod, out bool IsCloud);
 
                                 if (GetRow.Translated.Contains(SourceStr.Text))
                                 {
