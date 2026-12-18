@@ -119,9 +119,6 @@
     <Compile Include="..\NIM_Translator\Application\Generated\PreviewIconRegistry.g.cs">
       <Link>PreviewIconRegistry.g.cs</Link>
     </Compile>
-    <Compile Include="..\NIM_Translator\UIManagement\Preview\PreviewIcon.cs">
-      <Link>PreviewIcon.cs</Link>
-    </Compile>
     <Compile Include="..\NIM_Translator\Application\PreviewAdvancedToolsModel.cs">
       <Link>PreviewAdvancedToolsModel.cs</Link>
     </Compile>
@@ -149,6 +146,7 @@
     <Compile Include="..\NIM_Translator\Application\TranslationPresetService.cs">
       <Link>TranslationPresetService.cs</Link>
     </Compile>
+    <Compile Include="PreviewIcon.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
