@@ -9,10 +9,7 @@
         mc:Ignorable="d"
         Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen" AllowsTransparency="True">
     <Grid>
-
-
         <Grid Height="32" Background="Transparent" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" VerticalAlignment="Top" Panel.ZIndex="100">
-
         </Grid>
 
         <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF262626">
@@ -20,39 +17,25 @@
 
         <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
             <controls:WindowControlButtons.ButtonItems>
-                <!--<controls:WindowButtonItem Key="Node">
-                    <Viewbox Stretch="None">
-                        <Canvas Width="15" Height="20">
-
-                            <Line X1="2" Y1="4" X2="18" Y2="4" Stroke="White" StrokeThickness="1.2"/>
-                            <Line X1="2" Y1="10" X2="18" Y2="10" Stroke="White" StrokeThickness="1.2"/>
-                            <Line X1="2" Y1="16" X2="18" Y2="16" Stroke="White" StrokeThickness="1.2"/>
-
-                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="8.5" Canvas.Top="2.5"/>
-                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="12.5" Canvas.Top="8.5"/>
-                            <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="5.5" Canvas.Top="14.5"/>
-                        </Canvas>
-                    </Viewbox>
-                </controls:WindowButtonItem>-->
                 <controls:WindowButtonItem Key="Minimize">
                     <Canvas Width="10" Height="10">
-                        <Path Data="M0,5 L10,5" Stroke="White" StrokeThickness="1"/>
+                        <Path Style="{DynamicResource MinimizeIco}" Stroke="White" StrokeThickness="1"/>
                     </Canvas>
                 </controls:WindowButtonItem>
                 <controls:WindowButtonItem Key="Maximize">
                     <Canvas Width="10" Height="10">
-                        <Path Data="M0,0 L10,0 L10,10 L0,10 Z" Stroke="White" StrokeThickness="1"/>
+                        <Path Style="{DynamicResource MaximizeIco}" Stroke="White" StrokeThickness="1"/>
                     </Canvas>
                 </controls:WindowButtonItem>
                 <controls:WindowButtonItem Key="Close">
                     <Canvas Width="10" Height="10">
-                        <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="White" StrokeThickness="1"/>
+                        <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
                     </Canvas>
                 </controls:WindowButtonItem>
             </controls:WindowControlButtons.ButtonItems>
         </controls:WindowControlButtons>
 
-        <Grid>
+        <Grid Panel.ZIndex="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="NavColumn" Width="39"/>
                 <ColumnDefinition Width="1*"/>
@@ -138,8 +121,6 @@
                 </Grid>
             </Grid>
         </Grid>
-
-
     </Grid>
 </Window>
 

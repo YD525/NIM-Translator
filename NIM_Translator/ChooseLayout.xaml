@@ -15,7 +15,7 @@
                 <controls:WindowControlButtons.ButtonItems>
                     <controls:WindowButtonItem Key="Close">
                         <Canvas Width="10" Height="10">
-                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="White" StrokeThickness="1"/>
+                            <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
                         </Canvas>
                     </controls:WindowButtonItem>
                 </controls:WindowControlButtons.ButtonItems>
