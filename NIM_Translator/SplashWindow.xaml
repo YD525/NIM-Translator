@@ -107,7 +107,7 @@
                     </Label>
                 </StackPanel>
 
-                <!---->
+                <!--Try to consolidate these styles or limit their scope to the window level. If a user changes the theme color, it becomes difficult to manage the interaction between the two styles. Furthermore, a change to one style could trigger a ripple effect, inadvertently impacting multiple windows.-->
                     <!--<StackPanel x:Name="FailurePanel" Grid.Row="0" Grid.RowSpan="2" Margin="28,34,28,18"
                        VerticalAlignment="Center" Visibility="Collapsed">
                     <TextBlock FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
