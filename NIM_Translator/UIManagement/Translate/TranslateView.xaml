@@ -101,7 +101,7 @@
         <Grid Name="Mask" Background="{DynamicResource OverlayBrush}" Panel.ZIndex="98" Visibility="Collapsed" MouseDown="Mask_MouseDown"/>
 
         <Grid Name="ClearCacheView" Panel.ZIndex="99" Visibility="Collapsed">
-            <Border BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Width="270" Height="180" VerticalAlignment="Center">
+            <Border BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource BackgroundBrush}" Width="270" Height="180" VerticalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30"/>

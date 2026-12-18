@@ -2008,11 +2008,6 @@ namespace NIM.UIManagement
 
                                     }
 
-                                    while (Mod.PreparingTrd != null)
-                                    {
-                                        Thread.Sleep(100);
-                                    }
-
                                     ClearCacheRButton.Dispatcher.Invoke(new Action(() =>
                                     {
                                         ClearCacheRButton.Content = "Clear Cache";
