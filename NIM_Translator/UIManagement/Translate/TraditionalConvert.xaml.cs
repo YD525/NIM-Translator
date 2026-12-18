@@ -65,8 +65,7 @@ namespace NIM
 
                     string Source = _Owner.TransListView.RealLines[i].Source;
 
-                    bool IsCloud = false;
-                    _Owner.TransListView.RealLines[i].SyncData(this._Owner.Mod, ref IsCloud);
+                    _Owner.TransListView.RealLines[i].SyncData(this._Owner.Mod, out bool IsCloud);
 
                     if (_Owner.TransListView.RealLines[i].Translated.Length == 0)
                     {
@@ -83,9 +82,6 @@ namespace NIM
                     }
 
                     string Source = _Owner.TransListView.RealLines[i].Source;
-
-                    bool IsCloud = false;
-                    _Owner.TransListView.RealLines[i].SyncData(this._Owner.Mod,ref IsCloud);
 
                     if (_Owner.TransListView.RealLines[i].Translated.Length == 0)
                     {
@@ -105,7 +101,7 @@ namespace NIM
                         Link[Key] = new P_String(Result,P_StringType.System);
 
                         ConvertAllBtn.Dispatcher.Invoke(new Action(() => {
-                            _Owner.TransListView.RealLines[i].SyncData(_Owner.Mod, ref IsCloud);
+                            _Owner.TransListView.RealLines[i].SyncData(_Owner.Mod, out bool IsCloud);
                         }));
 
                         CloudDBCache.AddCache(NIM_Engine.GetFileUniqueKey(), Key, EngineDispatcher.GetTo(), Source, Result, "繁化姬");

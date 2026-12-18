@@ -159,6 +159,9 @@
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\LeftNav.cs" />
+    <Compile Include="Controls\TranslateRow.xaml.cs">
+      <DependentUpon>TranslateRow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
     </Compile>
@@ -230,9 +233,6 @@
     <Compile Include="UIManagement\LogHelper.cs" />
     <Compile Include="UIManagement\MultiWindowController.cs" />
     <Compile Include="UIManagement\PageSwitcher.cs" />
-    <Compile Include="UIManagement\Row\RowStyleWin.xaml.cs">
-      <DependentUpon>RowStyleWin.xaml</DependentUpon>
-    </Compile>
     <Compile Include="UIManagement\Translate\TranslateView.xaml.cs">
       <DependentUpon>TranslateView.xaml</DependentUpon>
     </Compile>
@@ -311,6 +311,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\GlassPanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\TranslateRow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -396,10 +400,6 @@
     <Page Include="UIManagement\Translate\TraditionalConvert.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="UIManagement\Row\RowStyleWin.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Page Include="UIManagement\Translate\TranslateView.xaml">
       <SubType>Designer</SubType>
@@ -554,6 +554,9 @@
     <None Include="ThirdParty\System.Data.SQLite\LICENSE.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="UIManagement\Row\" />
   </ItemGroup>
   <Target Name="EnsureReleaseDependencies" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(DependencyRoot)\EspReader.dll')" Text="EspReader.dll is missing. Run scripts\Restore-Dependencies.ps1 before building." />

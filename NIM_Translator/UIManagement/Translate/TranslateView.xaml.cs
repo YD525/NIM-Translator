@@ -453,8 +453,7 @@ namespace NIM.UIManagement
                         return;
                     }
 
-                    bool IsCloud = false;
-                    GridHandle.SyncData(Mod, ref IsCloud);
+                    GridHandle.SyncData(Mod, out bool IsCloud);
 
                     this.Dispatcher.Invoke(new Action(() =>
                     {
@@ -990,9 +989,7 @@ namespace NIM.UIManagement
             {
                 for (int i = 0; i < TransListView.Rows; i++)
                 {
-                    bool IsCloud = false;
-
-                    TransListView.RealLines[i].SyncData(Mod, ref IsCloud);
+                    TransListView.RealLines[i].SyncData(Mod, out bool IsCloud);
 
                     string GetKey = TransListView.RealLines[i].Key;
 
@@ -1091,8 +1088,7 @@ namespace NIM.UIManagement
 
                                 for (int i = 0; i < TransListView.Rows; i++)
                                 {
-                                    bool IsCloud = false;
-                                    TransListView.RealLines[i].SyncData(Mod, ref IsCloud);
+                                    TransListView.RealLines[i].SyncData(Mod, out bool IsCloud);
                                     TransListView.RealLines[i].SyncUI(TransListView);
                                 }
                             }
@@ -1280,14 +1276,12 @@ namespace NIM.UIManagement
 
         public void SyncColumnWidth()
         {
-            for (int i = 0; i < this.TransListView.VisibleRows.Count; i++)
-            {
-                Grid GetGrid = ((Border)(this.TransListView.VisibleRows[i].View.Children[0])).Child as Grid;
+            var Cols = TransViewHeader.ColumnDefinitions;
+            var Snapshot = this.TransListView.VisibleRows;
 
-                for (int ir = 0; ir < GetGrid.ColumnDefinitions.Count; ir++)
-                {
-                    GetGrid.ColumnDefinitions[ir].Width = TransViewHeader.ColumnDefinitions[ir].Width;
-                }
+            for (int i = 0; i < Snapshot.Count; i++)
+            {
+                Snapshot[i].View.SyncColumnWidth(Cols);
             }
         }
 
@@ -1552,8 +1546,8 @@ namespace NIM.UIManagement
                     var GetHistoryItem = HistoryDBCache.IDToHistoryItem(NIM_Engine.GetFileUniqueKey(), GetIDs[i]);
 
                     var Row = this.TransListView.KeyToFakeGrid(GetHistoryItem.Key);
-                    bool IsCloud = false;
-                    Row.SyncData(this.Mod,ref IsCloud);
+
+                    Row.SyncData(this.Mod, out bool IsCloud);
 
                     if (IsCloud)
                     {
@@ -1580,8 +1574,7 @@ namespace NIM.UIManagement
                 {
                     if (UPDateKeys.Contains(this.TransListView.RealLines[i].Key))
                     {
-                        bool IsCloud = false;
-                        this.TransListView.RealLines[i].SyncData(this.Mod, ref IsCloud);
+                        this.TransListView.RealLines[i].SyncData(this.Mod, out bool IsCloud);
                         this.TransListView.RealLines[i].SyncUI(this.TransListView);
                     }
                 }
@@ -1623,8 +1616,7 @@ namespace NIM.UIManagement
 
                     if (GetGrid != null)
                     {
-                        bool RefCloud = false;
-                        GetGrid.SyncData(Mod, ref RefCloud);
+                        GetGrid.SyncData(Mod, out bool IsCloud);
 
                         GetGrid.Translated = ToStr.Text;
 
@@ -1648,7 +1640,6 @@ namespace NIM.UIManagement
                         }
                         catch { }
 
-                        GetGrid.SyncData(Mod, ref RefCloud);
                         GetGrid.SyncUI(TransListView);
                         //DeFine.ExtendWin.SetOriginal(GetGrid.SourceText, DeFine.WorkingWin.GlobalEspReader.StringsReader.QueryData(GetGrid.Key));
                     }
@@ -1713,8 +1704,7 @@ namespace NIM.UIManagement
                     return;
                 }
 
-                bool IsCloud = false;
-                QueryGrid.SyncData(Mod, ref IsCloud);
+                QueryGrid.SyncData(Mod, out bool IsCloud);
 
                 if (QueryGrid.Translated.Length > 0)
                 {
@@ -1787,9 +1777,8 @@ namespace NIM.UIManagement
             {
                 int i = (StartIndex + Offset) % Total;
 
-                bool IsCloud = false;
                 var GetLine = Lines[i];
-                Lines[i].SyncData(Mod, ref IsCloud);
+                Lines[i].SyncData(Mod, out bool IsCloud);
 
                 if ((GetLine.Source + GetLine.RealSource).Trim().Length > 0)
                 {

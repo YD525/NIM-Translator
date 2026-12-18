@@ -143,8 +143,6 @@ namespace NIM.SkyrimManagement
 
             EngineDispatcher.GetFromAndTo(out P_Language From, out P_Language To);
 
-            EngineDispatcher.CurrentMod = this;
-            EngineDispatcher.CurrentListView = this.ListView;
             SetLink.OnValueChanged -= EngineDispatcher.LinkEvent;
             SetLink.OnValueChanged += EngineDispatcher.LinkEvent;
         }
@@ -360,8 +358,6 @@ namespace NIM.SkyrimManagement
                 NIM_Engine.ClearLoadFile();
             }
 
-            EngineDispatcher.CurrentMod = null;
-
             DialNodeCache.Clear();
             OriginalDictionaryReader.Close();
 
@@ -413,9 +409,7 @@ namespace NIM.SkyrimManagement
                 {
                     for (int i = 0; i < ListView.Rows; i++)
                     {
-                        bool IsCloud = false;
-
-                        ListView.RealLines[i].SyncData(this, ref IsCloud);
+                        ListView.RealLines[i].SyncData(this, out bool IsCloud);
 
                         string GetKey = ListView.RealLines[i].Key;
 
@@ -476,8 +470,8 @@ namespace NIM.SkyrimManagement
             for (int i = 0; i < TotalRows; i++)
             {
                 var Row = ListView.RealLines[i];
-                bool IsCloud = false;
-                Row.SyncData(this, ref IsCloud);
+
+                Row.SyncData(this, out bool IsCloud);
 
                 bool HasAddAIMemory = false;
 
@@ -757,9 +751,9 @@ namespace NIM.SkyrimManagement
                                 {
                                     for (int ir = 0; ir < ListView.VisibleRows.Count; ir++)
                                     {
-                                        if (Keys.Contains(RowStyleWin.GetKey(ListView.VisibleRows[ir].View)))
+                                        if (Keys.Contains(ListView.VisibleRows[ir].View.Key))
                                         {
-                                            RowStyleWin.MarkHead(ListView.VisibleRows[ir].View, true);
+                                            ListView.VisibleRows[ir].View.MarkHead();
                                             break;
                                         }
                                     }
@@ -832,8 +826,7 @@ namespace NIM.SkyrimManagement
             {
                 if (QueryGrid.Translated.Length == 0)
                 {
-                    bool IsCloud = false;
-                    QueryGrid.SyncData(this, ref IsCloud);
+                    QueryGrid.SyncData(this, out bool IsCloud);
                 }
             }
 
@@ -892,8 +885,8 @@ namespace NIM.SkyrimManagement
                                     for (int i = 0; i < ListView.Rows; i++)
                                     {
                                         var Row = ListView.RealLines[i];
-                                        bool IsCloud = false;
-                                        Row.SyncData(this, ref IsCloud);
+
+                                        Row.SyncData(this, out bool IsCloud);
 
                                         if (!string.IsNullOrEmpty(Row.Translated))
                                         {

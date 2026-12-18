@@ -1,0 +1,90 @@
+﻿<UserControl x:Class="NIM.Controls.TranslateRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+             VerticalAlignment="Top">
+
+    <Grid x:Name="RootGrid" Style="{DynamicResource LineStyle}" Cursor="Hand">
+        <Border x:Name="LineBorder" Style="{DynamicResource LineBorderStyle}"
+                VerticalAlignment="Stretch" Height="NaN" MaxHeight="Infinity">
+            <Grid VerticalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ColKey" Width="175"/>
+                    <ColumnDefinition x:Name="ColOriginal" Width="1*"/>
+                    <ColumnDefinition x:Name="ColTranslated" Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Column 0: state mark + type + head mark -->
+                <Grid Grid.Column="0" Margin="5 0 5 0" VerticalAlignment="Stretch">
+                    <Grid x:Name="StateMark" Style="{DynamicResource NormalState}"
+                          Width="5" HorizontalAlignment="Left" VerticalAlignment="Center"
+                          Margin="0 5 0 5" MaxHeight="20"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBox x:Name="TypeText" Style="{DynamicResource LineKeyFont}" Opacity="0.8"
+                                 Height="NaN" MaxHeight="Infinity"
+                                 VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+
+                        <Grid x:Name="LeaderMark" Width="15" Height="15" Margin="3 0 0 0"
+                              VerticalAlignment="Center" Visibility="Hidden" ToolTip="Leader">
+                            <Path Data="M 10,2 L 18,10 L 10,18 C 10,18 8,16 8,10 C 8,4 10,2 10,2 Z"
+                                  Fill="#FF848484" Stretch="Uniform" Margin="2"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Column 1: original text -->
+                <Grid Grid.Column="1" Margin="5 0 5 0" VerticalAlignment="Stretch">
+                    <Polygon x:Name="HeadArrow" Visibility="Collapsed" Points="0,0 6,4.5 0,9" Fill="White"
+                             HorizontalAlignment="Left" VerticalAlignment="Center" Panel.ZIndex="99"/>
+                    <TextBox x:Name="OriginalText" Style="{DynamicResource LineOriginalFont}"
+                             Cursor="Hand" PreviewMouseWheel="ForwardMouseWheel"
+                             Height="NaN" MinHeight="0" MaxHeight="Infinity"
+                             VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                             Margin="0 4 0 4" TextWrapping="Wrap"/>
+                </Grid>
+
+                <!-- Column 2: translated text + color swatches -->
+                <Grid Grid.Column="2" Margin="5 0 5 0" VerticalAlignment="Stretch">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition x:Name="ColorColumn" Width="0"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="TranslatedBorder" Grid.Column="0"
+                            Style="{DynamicResource LineTranslatedBorder}"
+                            Height="NaN" MaxHeight="Infinity"
+                            VerticalAlignment="Stretch" Margin="0 4 0 4">
+                        <avalonEdit:TextEditor x:Name="TranslatedEditor"
+                                               Style="{DynamicResource LineTranslatedFont}"
+                                               Margin="5" FontSize="16" WordWrap="True" IsReadOnly="True"
+                                               Height="NaN" MaxHeight="Infinity"
+                                               VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                               TextOptions.TextFormattingMode="Display"
+                                               PreviewMouseWheel="ForwardMouseWheel"
+                                               MouseLeave="Editor_MouseLeave"
+                                               LostFocus="Editor_LostFocus"
+                                               SizeChanged="Editor_SizeChanged"
+                                               TextChanged="Editor_TextChanged"/>
+                    </Border>
+
+                    <Grid Grid.Column="1" Margin="0 2 0 2" Height="35" Opacity="0.8"
+                          VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="1*"/>
+                            <RowDefinition Height="1*"/>
+                            <RowDefinition Height="1*"/>
+                        </Grid.RowDefinitions>
+                        <Border x:Name="SwatchA" Grid.Row="0" Height="11" Width="11"
+                                Style="{DynamicResource ColorA}" PreviewMouseDown="Swatch_PreviewMouseDown"/>
+                        <Border x:Name="SwatchB" Grid.Row="1" Height="11" Width="11"
+                                Style="{DynamicResource ColorB}" PreviewMouseDown="Swatch_PreviewMouseDown"/>
+                        <Border x:Name="SwatchC" Grid.Row="2" Height="11" Width="11"
+                                Style="{DynamicResource ColorC}" PreviewMouseDown="Swatch_PreviewMouseDown"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -49,8 +49,7 @@ namespace NIM.SkyrimManagement
                 {
                     for (int i = 0; i < RamLines.Count; i++)
                     {
-                        bool IsCloud = false;
-                        RamLines[i].SyncData(Mod, ref IsCloud);
+                        RamLines[i].SyncData(Mod, out bool IsCloud);
                     }
 
                     string GetJson = JsonConvert.SerializeObject(RamLines, Formatting.Indented);

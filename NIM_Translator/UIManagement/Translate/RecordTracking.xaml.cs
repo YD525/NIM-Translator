@@ -336,8 +336,7 @@ namespace NIM
 
             if (GetFakeGrid == null) return Item.String;
 
-            bool IsCloud = false;
-            GetFakeGrid.SyncData(Mod, ref IsCloud);
+            GetFakeGrid.SyncData(Mod, out bool IsCloud);
 
             if (PreferTranslated && GetFakeGrid.Translated.Length > 0)
             {
