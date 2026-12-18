@@ -155,6 +155,7 @@
     <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UI\Controls\Main\Chart\ChartHelper.cs" />
     <Compile Include="UI\Controls\Main\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
@@ -223,7 +224,6 @@
       <DependentUpon>TraditionalConvert.xaml</DependentUpon>
     </Compile>
     <Compile Include="Engine\EngineDispatcher.cs" />
-    <Compile Include="UIManagement\ChartHelper.cs" />
     <Compile Include="UIManagement\DragAdorner.cs" />
     <Compile Include="UIManagement\GridLengthAnimation.cs" />
     <Compile Include="UIManagement\LineRenderer.cs" />
