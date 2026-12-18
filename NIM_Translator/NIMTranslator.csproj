@@ -146,13 +146,13 @@
     <Compile Include="ChooseLayout.xaml.cs">
       <DependentUpon>ChooseLayout.xaml</DependentUpon>
     </Compile>
-    <Compile Include="CompositeMainWindow\CoreWindow.xaml.cs">
+    <Compile Include="APP\CompositeMainWindow\CoreWindow.xaml.cs">
       <DependentUpon>CoreWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="CompositeMainWindow\WingmanBorder.xaml.cs">
+    <Compile Include="APP\CompositeMainWindow\WingmanBorder.xaml.cs">
       <DependentUpon>WingmanBorder.xaml</DependentUpon>
     </Compile>
-    <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
+    <Compile Include="APP\CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Controls\Main\Tabs\DragAdorner.cs" />
@@ -172,17 +172,17 @@
     <Compile Include="UI\Controls\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
     </Compile>
-    <Compile Include="FileManagement\SHA256_Validator.cs" />
-    <Compile Include="FileManagement\ZipHelper.cs" />
-    <Compile Include="ModParser\ModReader.cs" />
-    <Compile Include="SkyrimManagement\BackupManager.cs" />
-    <Compile Include="ModParser\EspReader.cs" />
-    <Compile Include="ModParser\FileEncodeParser.cs" />
-    <Compile Include="ModParser\MCMReader.cs" />
-    <Compile Include="SkyrimManagement\ModStringSearcher.cs" />
-    <Compile Include="ModParser\PexReader.cs" />
-    <Compile Include="ModParser\ReaderBase.cs" />
-    <Compile Include="ModParser\XmlReader.cs" />
+    <Compile Include="APP\Common\SHA256_Validator.cs" />
+    <Compile Include="APP\IO\ZipHelper.cs" />
+    <Compile Include="APP\ModParser\ModReader.cs" />
+    <Compile Include="APP\SkyrimManagement\BackupManager.cs" />
+    <Compile Include="APP\ModParser\EspReader.cs" />
+    <Compile Include="APP\ModParser\FileEncodeParser.cs" />
+    <Compile Include="APP\ModParser\MCMReader.cs" />
+    <Compile Include="APP\SkyrimManagement\ModStringSearcher.cs" />
+    <Compile Include="APP\ModParser\PexReader.cs" />
+    <Compile Include="APP\ModParser\ReaderBase.cs" />
+    <Compile Include="APP\ModParser\XmlReader.cs" />
     <Compile Include="UI\Wins\Main\DemoContextView.xaml.cs">
       <DependentUpon>DemoContextView.xaml</DependentUpon>
     </Compile>
@@ -193,7 +193,7 @@
       <DependentUpon>DataBaseView.xaml</DependentUpon>
     </Compile>
     <Compile Include="NIMApp.cs" />
-    <Compile Include="IDEManagement\CompleteHelper.cs" />
+    <Compile Include="APP\IDE\CompleteHelper.cs" />
     <Compile Include="UI\Wins\Translation\HistoryWindow.xaml.cs">
       <DependentUpon>HistoryWindow.xaml</DependentUpon>
     </Compile>
@@ -218,18 +218,18 @@
     <Compile Include="UI\Wins\Translation\CodeView\SearchText.xaml.cs">
       <DependentUpon>SearchText.xaml</DependentUpon>
     </Compile>
-    <Compile Include="SkyrimManagement\DSDConverter.cs" />
-    <Compile Include="SkyrimManagement\ModFile.cs" />
-    <Compile Include="SkyrimManagement\RamCacheReader.cs" />
-    <Compile Include="SkyrimManagement\StringsFileReader.cs" />
-    <Compile Include="SkyrimManagement\OriginalDictionaryReader.cs" />
+    <Compile Include="APP\SkyrimManagement\DSDConverter.cs" />
+    <Compile Include="APP\SkyrimManagement\ModFile.cs" />
+    <Compile Include="APP\SkyrimManagement\RamCacheReader.cs" />
+    <Compile Include="APP\SkyrimManagement\StringsFileReader.cs" />
+    <Compile Include="APP\SkyrimManagement\OriginalDictionaryReader.cs" />
     <Compile Include="SplashWindow.xaml.cs">
       <DependentUpon>SplashWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Wins\Translation\TraditionalConvert.xaml.cs">
       <DependentUpon>TraditionalConvert.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Engine\EngineDispatcher.cs" />
+    <Compile Include="APP\Engine\EngineDispatcher.cs" />
     <Compile Include="UI\Wins\Translation\TranslateView.xaml.cs">
       <DependentUpon>TranslateView.xaml</DependentUpon>
     </Compile>
@@ -295,15 +295,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="CompositeMainWindow\CoreWindow.xaml">
+    <Page Include="APP\CompositeMainWindow\CoreWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="CompositeMainWindow\WingmanBorder.xaml">
+    <Page Include="APP\CompositeMainWindow\WingmanBorder.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="CompositeMainWindow\WingmanMascot.xaml">
+    <Page Include="APP\CompositeMainWindow\WingmanMascot.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -351,9 +351,9 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="FileManagement\DataHelper.cs" />
-    <Compile Include="FileManagement\ExplorerHelper.cs" />
-    <Compile Include="IDEManagement\RichBorderWidthConverter.cs" />
+    <Compile Include="APP\IO\DataHelper.cs" />
+    <Compile Include="APP\Common\ExplorerHelper.cs" />
+    <Compile Include="APP\IDE\RichBorderWidthConverter.cs" />
     <Page Include="UI\Wins\Translation\NPCFinder.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -490,9 +490,9 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
-    <EmbeddedResource Include="IDERule\Lua.xshd" />
-    <EmbeddedResource Include="IDERule\TextStyle.xshd" />
-    <EmbeddedResource Include="IDERule\SQL.xshd" />
+    <EmbeddedResource Include="IDE_Styles\Lua.xshd" />
+    <EmbeddedResource Include="IDE_Styles\TextStyle.xshd" />
+    <EmbeddedResource Include="IDE_Styles\SQL.xshd" />
     <Resource Include="Assets\Fonts\NIMFluentIcons.ttf" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -518,9 +518,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Interface\Translations\Lex_English.txt" />
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="$(DependencyRoot)\EspReader.dll" Condition="Exists('$(DependencyRoot)\EspReader.dll')">
       <Link>EspReader.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -534,7 +531,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Resource Include="Pic\CG.png" />
-    <Resource Include="Pic\Dreamy Stained-Glass Rose Cathedral.jpg" />
     <None Include="ThirdParty\AvalonEdit\LICENSE.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace NIM.FileManagement
+namespace NIM.Common
 {
     public static class SHA256_Validator
     {

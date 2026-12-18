@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.Compression;
 
 
-namespace NIM.FileManagement
+namespace NIM.IO
 {
     public class ZipFileInfo
     {

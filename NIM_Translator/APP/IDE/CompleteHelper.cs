@@ -11,7 +11,7 @@ using ICSharpCode.AvalonEdit;
 using System.Linq;
 using NIM.UI;
 
-namespace NIM.IDEManagement
+namespace NIM.IDE
 {
     public class WordCompletionManager : IDisposable
     {

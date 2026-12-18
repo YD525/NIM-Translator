@@ -2,7 +2,7 @@
 using System.IO;
 using System.Text;
 using Newtonsoft.Json;
-using NIM.SkyrimModManager;
+using NIM.IO;
 using NIMEngine.Memory;
 
 namespace NIM.SkyrimManagement

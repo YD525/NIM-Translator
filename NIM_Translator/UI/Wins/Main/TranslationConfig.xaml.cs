@@ -8,7 +8,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using NIM.SkyrimManagement;
-using NIM.SkyrimModManager;
 using NIMEngine.ADO;
 using NIMEngine.Unit;
 using NIMEngine.Language;
@@ -19,6 +18,7 @@ using NIM.ApplicationLayer;
 using NIM.ModParser;
 using NIM.EngineApi;
 using NIMEngine.Engine.Translate;
+using NIM.IO;
 
 namespace NIM
 {

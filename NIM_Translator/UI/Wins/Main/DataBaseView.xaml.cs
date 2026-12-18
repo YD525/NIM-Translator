@@ -15,10 +15,10 @@ using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using System.Linq;
-using NIM.IDEManagement;
 using NIM.ApplicationLayer;
 using NIM.EngineApi;
 using NIM.UI;
+using NIM.IDE;
 
 namespace NIM
 {
@@ -565,7 +565,7 @@ namespace NIM
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            string GetName = "NIM" + ".IDERule.SQL.xshd";
+            string GetName = "NIM" + ".IDE_Styles.SQL.xshd";
 
             System.Reflection.Assembly Assembly = System.Reflection.Assembly.GetExecutingAssembly();
 

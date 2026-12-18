@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Text;
 using System.Windows.Media;
-using NIM.SkyrimModManager;
 using System.Windows;
 using NIM.UI;
 using System;
@@ -12,6 +11,7 @@ using NIMEngine.ADO;
 using NIMEngine.Engine.ADO;
 using NIM.ApplicationLayer;
 using NIM.UI.Preview;
+using NIM.IO;
 
 namespace NIM
 {

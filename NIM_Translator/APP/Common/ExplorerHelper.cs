@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace NIM.FileManagement
+namespace NIM.Common
 {
     public class ExplorerHelper
     {
