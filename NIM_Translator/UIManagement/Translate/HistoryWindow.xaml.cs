@@ -26,6 +26,8 @@ namespace NIM
         {
             InitializeComponent();
 
+            WindowButtons.Click += WindowButtons_Click;
+
             this.FileUniqueKey = FileUniqueKey;
 
             this.Owner = NIMApp.WorkWin;
@@ -36,6 +38,13 @@ namespace NIM
             }
 
             this.PreviewKeyDown += Window_PreviewKeyDown;
+        }
+        private void WindowButtons_Click(object sender, string Key)
+        {
+            if (Key == "Close")
+            {
+                this.Close();
+            }
         }
 
         public void UpdateFollowPosition()
@@ -279,7 +288,6 @@ namespace NIM
                 }
             }
         }
-        private void CloseClick(object Sender, MouseButtonEventArgs E) => this.Close();
 
         public bool IsLeftMouseDown = false;
 
