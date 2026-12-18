@@ -115,7 +115,7 @@
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
             <Setter Property="CaretBrush" Value="{DynamicResource CaretBrush}" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="10,0,10,0" />
+            <Setter Property="Padding" Value="3,0,3,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -132,7 +132,7 @@
                             </Trigger>
                             <Trigger Property="IsFocused" Value="True">
                                 <Setter Property="BorderBrush" Value="{DynamicResource SelectionBrush}" />
-                                <Setter Property="BorderThickness" Value="2" />
+                                <Setter Property="BorderThickness" Value="1" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
