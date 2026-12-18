@@ -29,25 +29,20 @@ namespace NIM
         {
             if (Key == "Close")
             {
-                NIMApp.CloseAll();
+                this.Close();
             }
         }
+
+        public bool CanExit = true;
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if(CanExit)
+            NIMApp.CloseAll();
+        }
+
 
         /// <summary>Gets the main shell after successful initialization.</summary>
         public static Window Main { get; private set; }
-
-        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            if (!_startupSucceeded)
-            {
-                NIMApp.CloseAll();
-            }
-        }
-
-        private void Close_PreviewMouseDown(object sender, MouseButtonEventArgs e)
-        {
-            Application.Current.Shutdown();
-        }
 
         private void WinHead_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -106,6 +101,7 @@ namespace NIM
                 SetLogMessage("Startup_Launching");
                 _diagnostics.Record(PreviewDiagnosticSeverity.Information, "startup.initialization.succeeded");
                 Main = new ChooseLayout(_diagnostics);
+                CanExit = false;
                 (Main as ChooseLayout).AutoShow();
                 _startupSucceeded = true;
 
@@ -123,28 +119,26 @@ namespace NIM
                 //FailurePanel.Visibility = Visibility.Visible;
 
                 MessageBoxExtend.Show(this,"Error", "Startup.initialization.failed\n" + PreviewMessageCatalog.Format("Startup_Failed_Detail", exception.GetType().Name),PreviewDialogSeverity.Error);
+                Exit();
             }
             finally
             {
                 _isInitializing = false;
             }
         }
-
-      
-
         private void SetLogMessage(string message)
         {
             Dispatcher.Invoke(new Action(() => Log.Content = message));
         }
 
-        private async void Retry_Click(object sender, RoutedEventArgs e)
-        {
-            await InitializeAsync();
-        }
+        //private async void Retry_Click(object sender, RoutedEventArgs e)
+        //{
+        //    await InitializeAsync();
+        //}
 
-        private void Exit_Click(object sender, RoutedEventArgs e)
+        private void Exit()
         {
-            Application.Current.Shutdown();
+            NIMApp.CloseAll();
         }
     }
 }

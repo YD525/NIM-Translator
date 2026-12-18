@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
+        xmlns:controls="clr-namespace:NIM.Controls"
         mc:Ignorable="d"
         Title="History Manager" Height="360" Width="1000"
         Style="{DynamicResource DefWin}"
@@ -171,18 +172,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="HistoryTitleButton" TargetType="Border">
-            <Setter Property="Width" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="CornerRadius" Value="2" />
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource BackgroundABrush}" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+      
 
         <Style x:Key="StatusTextStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource DescriptionBrush}" />
@@ -194,31 +184,28 @@
     <Border Background="Transparent" CornerRadius="9">
         <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="9" BorderThickness="0">
             <Grid>
-                <Grid Grid.Row="0" Height="30" VerticalAlignment="Top" Background="Transparent" PreviewMouseDown="WinHead_MouseLeftButtonDown">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="25" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="25" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="25" />
-                        <ColumnDefinition Width="25" />
-                        <ColumnDefinition Width="25" />
-                        <ColumnDefinition Width="10" />
-                    </Grid.ColumnDefinitions>
-
+                <Grid Grid.Row="0" Height="30" VerticalAlignment="Top" Background="Transparent" PreviewMouseDown="WinHead_MouseLeftButtonDown" Panel.ZIndex="10">
+                </Grid>
+                <Grid Grid.Row="0" Height="30" VerticalAlignment="Top" Background="Transparent" Panel.ZIndex="11">
+                    
                     <TextBlock Grid.Column="0"
                                Text="History View"
                                Foreground="{DynamicResource ForegroundBrush}"
                                FontSize="12"
                                VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
                                Margin="14,0,0,0" />
 
-                    <Border Grid.Column="7"
-                            Style="{StaticResource HistoryTitleButton}"
-                            PreviewMouseDown="CloseClick">
-                        <ContentControl Style="{DynamicResource CloseIconStyle}" />
-                    </Border>
+
+                    <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="999">
+                        <controls:WindowControlButtons.ButtonItems>
+                            <controls:WindowButtonItem Key="Close">
+                                <Canvas Width="10" Height="10">
+                                    <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
+                                </Canvas>
+                            </controls:WindowButtonItem>
+                        </controls:WindowControlButtons.ButtonItems>
+                    </controls:WindowControlButtons>
                 </Grid>
 
                 <Grid Margin="10,32,10,10">
