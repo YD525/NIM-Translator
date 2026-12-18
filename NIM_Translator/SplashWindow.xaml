@@ -16,117 +16,120 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border Margin="5" CornerRadius="9" Background="{DynamicResource BackgroundBrush}" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="30"/>
-                <RowDefinition Height="1*"/>
-                <RowDefinition Height="10"/>
-            </Grid.RowDefinitions>
-
-            <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
-                <controls:WindowControlButtons.ButtonItems>
-                    <controls:WindowButtonItem Key="Close">
-                        <Canvas Width="10" Height="10">
-                            <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
-                        </Canvas>
-                    </controls:WindowButtonItem>
-                </controls:WindowControlButtons.ButtonItems>
-            </controls:WindowControlButtons>
-
-            <StackPanel x:Name="LoadingPanel" Orientation="Vertical" VerticalAlignment="Center" Grid.Row="0" Grid.RowSpan="2">
-
-                <Grid Margin="0 5 0 5">
-                    <Grid.Resources>
-                        <Style x:Key="ellipse" TargetType="Ellipse">
-                            <Setter Property="Width" Value="7.5"/>
-                            <Setter Property="Height" Value="7.5"/>
-                            <Setter Property="Canvas.Left" Value="21.25"/>
-                            <Setter Property="Fill" Value="{DynamicResource ForegroundBrush}"/>
-                            <Setter Property="RenderTransformOrigin" Value="0.5,3.33"/>
-                        </Style>
-                        <PowerEase x:Key="powerease" Power="3" EasingMode="EaseInOut"/>
-                    </Grid.Resources>
-                    <Canvas Width="50" Height="50">
-                        <Canvas.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetName="e1" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.1" DecelerationRatio="0.9"/>
-                                        <DoubleAnimation Storyboard.TargetName="e2" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.3" DecelerationRatio="0.7"/>
-                                        <DoubleAnimation Storyboard.TargetName="e3" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.5" DecelerationRatio="0.5"/>
-                                        <DoubleAnimation Storyboard.TargetName="e4" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.7" DecelerationRatio="0.3"/>
-                                        <DoubleAnimation Storyboard.TargetName="e5" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.9" DecelerationRatio="0.1"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </Canvas.Triggers>
-                        <Ellipse Name="e1" Style="{StaticResource ellipse}">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse Name="e2" Style="{StaticResource ellipse}">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse Name="e3" Style="{StaticResource ellipse}">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse Name="e4" Style="{StaticResource ellipse}">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Ellipse Name="e5" Style="{StaticResource ellipse}">
-                            <Ellipse.RenderTransform>
-                                <RotateTransform Angle="0"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
+    <Grid>
+        <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="999">
+            <controls:WindowControlButtons.ButtonItems>
+                <controls:WindowButtonItem Key="Close">
+                    <Canvas Width="10" Height="10">
+                        <Path Style="{DynamicResource CloseIco}" Stroke="White" StrokeThickness="1"/>
                     </Canvas>
-                </Grid>
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Label Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22">
-                        NIM Translator
-                    </Label>
-                    <Border CornerRadius="3" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" Margin="5 0 0 0">
-                        <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontSize="10" Name="Version">
-
-                        </Label>
-                    </Border>
-                </StackPanel>
-
-
-                <Label Name="Log" Foreground="{DynamicResource DescriptionBrush}" Opacity="0.6" HorizontalAlignment="Center">
-                    Initializing...
-                </Label>
-            </StackPanel>
-
-            <StackPanel x:Name="FailurePanel" Grid.Row="0" Grid.RowSpan="2" Margin="28,34,28,18"
-                        VerticalAlignment="Center" Visibility="Collapsed">
-                <TextBlock FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
-                           Foreground="{StaticResource PreviewBrushTextPrimary}"
-                           Text="{localization:PreviewMessage Startup_Failed_Title}" />
-                <TextBlock Margin="0,10,0,16" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
-                           Foreground="{StaticResource PreviewBrushTextSecondary}"
-                           Text="{localization:PreviewMessage Startup_Failed_Message}" />
-                <TextBlock x:Name="FailureDetail" Margin="0,0,0,12" FontSize="10" TextAlignment="Center"
-                           Foreground="{StaticResource PreviewBrushTextMuted}" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button MinWidth="90" Style="{StaticResource PreviewButtonPrimary}" Click="Retry_Click"
-                            Content="{localization:PreviewMessage Startup_Retry_Action}" />
-                    <Button MinWidth="90" Margin="8,0,0,0" Style="{StaticResource PreviewButtonSecondary}" Click="Exit_Click"
-                            Content="{localization:PreviewMessage Startup_Exit_Action}" />
-                </StackPanel>
-            </StackPanel>
-
-            <Border Grid.Row="2" Background="{DynamicResource PrimaryBrush}" CornerRadius="0 0 8 8">
-            </Border>
-        </Grid>
+                </controls:WindowButtonItem>
+            </controls:WindowControlButtons.ButtonItems>
+        </controls:WindowControlButtons>
         
-    </Border>
+        <Border CornerRadius="9" Background="{DynamicResource BackgroundBrush}" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30"/>
+                    <RowDefinition Height="1*"/>
+                    <RowDefinition Height="10"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel x:Name="LoadingPanel" Orientation="Vertical" VerticalAlignment="Center" Grid.Row="0" Grid.RowSpan="2">
+
+                    <Grid Margin="0 5 0 5">
+                        <Grid.Resources>
+                            <Style x:Key="ellipse" TargetType="Ellipse">
+                                <Setter Property="Width" Value="7.5"/>
+                                <Setter Property="Height" Value="7.5"/>
+                                <Setter Property="Canvas.Left" Value="21.25"/>
+                                <Setter Property="Fill" Value="{DynamicResource ForegroundBrush}"/>
+                                <Setter Property="RenderTransformOrigin" Value="0.5,3.33"/>
+                            </Style>
+                            <PowerEase x:Key="powerease" Power="3" EasingMode="EaseInOut"/>
+                        </Grid.Resources>
+                        <Canvas Width="50" Height="50">
+                            <Canvas.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="e1" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.1" DecelerationRatio="0.9"/>
+                                            <DoubleAnimation Storyboard.TargetName="e2" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.3" DecelerationRatio="0.7"/>
+                                            <DoubleAnimation Storyboard.TargetName="e3" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.5" DecelerationRatio="0.5"/>
+                                            <DoubleAnimation Storyboard.TargetName="e4" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.7" DecelerationRatio="0.3"/>
+                                            <DoubleAnimation Storyboard.TargetName="e5" To="360" Duration="0:0:2" EasingFunction="{StaticResource powerease}" AccelerationRatio="0.9" DecelerationRatio="0.1"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Canvas.Triggers>
+                            <Ellipse Name="e1" Style="{StaticResource ellipse}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse Name="e2" Style="{StaticResource ellipse}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse Name="e3" Style="{StaticResource ellipse}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse Name="e4" Style="{StaticResource ellipse}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse Name="e5" Style="{StaticResource ellipse}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Canvas>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Label Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22">
+                            NIM Translator
+                        </Label>
+                        <Border CornerRadius="3" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" Margin="5 0 0 0">
+                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontSize="10" Name="Version">
+
+                            </Label>
+                        </Border>
+                    </StackPanel>
+
+
+                    <Label Name="Log" Foreground="{DynamicResource DescriptionBrush}" Opacity="0.6" HorizontalAlignment="Center">
+                        Initializing...
+                    </Label>
+                </StackPanel>
+
+                <StackPanel x:Name="FailurePanel" Grid.Row="0" Grid.RowSpan="2" Margin="28,34,28,18"
+                       VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                          Foreground="{StaticResource PreviewBrushTextPrimary}"
+                          Text="{localization:PreviewMessage Startup_Failed_Title}" />
+                    <TextBlock Margin="0,10,0,16" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                          Foreground="{StaticResource PreviewBrushTextSecondary}"
+                          Text="{localization:PreviewMessage Startup_Failed_Message}" />
+                    <TextBlock x:Name="FailureDetail" Margin="0,0,0,12" FontSize="10" TextAlignment="Center"
+                          Foreground="{StaticResource PreviewBrushTextMuted}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button MinWidth="90" Style="{StaticResource PreviewButtonPrimary}" Click="Retry_Click"
+                           Content="{localization:PreviewMessage Startup_Retry_Action}" />
+                        <Button MinWidth="90" Margin="8,0,0,0" Style="{StaticResource PreviewButtonSecondary}" Click="Exit_Click"
+                           Content="{localization:PreviewMessage Startup_Exit_Action}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Grid.Row="2" Background="{DynamicResource PrimaryBrush}" CornerRadius="0 0 8 8">
+                </Border>
+            </Grid>
+
+        </Border>
+    </Grid>
+ 
 </Window>

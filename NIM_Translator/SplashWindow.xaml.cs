@@ -100,7 +100,6 @@ namespace NIM
                 string applicationPath = NIMApp.GetFullPath(@"\");
                 await Task.Run(() =>
                 {
-                    Task.Delay(3000).Wait();
                     NIMApp.PrepareFileDirectory();
                     NIM_Engine.Init(applicationPath, step => SetLogMessage(step.ToString()));
                 });
