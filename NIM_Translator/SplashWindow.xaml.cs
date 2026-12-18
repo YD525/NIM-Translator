@@ -22,6 +22,15 @@ namespace NIM
         public SplashWindow()
         {
             InitializeComponent();
+            WindowButtons.Click += WindowButtons_Click;
+        }
+
+        private void WindowButtons_Click(object sender, string Key)
+        {
+            if (Key == "Close")
+            {
+                NIMApp.CloseAll();
+            }
         }
 
         /// <summary>Gets the main shell after successful initialization.</summary>
@@ -91,6 +100,7 @@ namespace NIM
                 string applicationPath = NIMApp.GetFullPath(@"\");
                 await Task.Run(() =>
                 {
+                    Task.Delay(3000).Wait();
                     NIMApp.PrepareFileDirectory();
                     NIM_Engine.Init(applicationPath, step => SetLogMessage(step.ToString()));
                 });
