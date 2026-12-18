@@ -155,14 +155,14 @@
     <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\GlassPanel.xaml.cs">
+    <Compile Include="UI\Controls\Main\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\Nav\LeftNav.cs" />
-    <Compile Include="Controls\Translation\GameRow.xaml.cs">
+    <Compile Include="UI\Controls\Main\Nav\LeftNav.cs" />
+    <Compile Include="UI\Controls\Translation\GameRow.xaml.cs">
       <DependentUpon>GameRow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Translation\WindowControlButtons.xaml.cs">
+    <Compile Include="UI\Controls\Translation\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
     </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
@@ -176,16 +176,13 @@
     <Compile Include="ModParser\PexReader.cs" />
     <Compile Include="ModParser\ReaderBase.cs" />
     <Compile Include="ModParser\XmlReader.cs" />
-    <Compile Include="UIManagement\Main\CGView.xaml.cs">
-      <DependentUpon>CGView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="UIManagement\Main\DemoContextView.xaml.cs">
+    <Compile Include="UI\Wins\Main\DemoContextView.xaml.cs">
       <DependentUpon>DemoContextView.xaml</DependentUpon>
     </Compile>
     <Compile Include="UIManagement\Translate\CodeView.xaml.cs">
       <DependentUpon>CodeView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Main\DataBaseView.xaml.cs">
+    <Compile Include="UI\Wins\Main\DataBaseView.xaml.cs">
       <DependentUpon>DataBaseView.xaml</DependentUpon>
     </Compile>
     <Compile Include="NIMApp.cs" />
@@ -199,8 +196,8 @@
     <Compile Include="NIMGui.xaml.cs">
       <DependentUpon>NIMGui.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Main\TranslateConfig.xaml.cs">
-      <DependentUpon>TranslateConfig.xaml</DependentUpon>
+    <Compile Include="UI\Wins\Main\TranslationConfig.xaml.cs">
+      <DependentUpon>TranslationConfig.xaml</DependentUpon>
     </Compile>
     <Compile Include="UIManagement\Translate\NPCFinder.xaml.cs">
       <DependentUpon>NPCFinder.xaml</DependentUpon>
@@ -236,62 +233,62 @@
     <Compile Include="UIManagement\Translate\TranslateView.xaml.cs">
       <DependentUpon>TranslateView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\UIHelper.cs" />
-    <Compile Include="UIManagement\UILanguageHelper.cs" />
-    <Compile Include="UIManagement\Localization\PreviewMessageExtension.cs" />
-    <Compile Include="UIManagement\Preview\PreviewShellWindow.xaml.cs">
+    <Compile Include="UI\UIHelper.cs" />
+    <Compile Include="UI\Localization\UILanguageHelper.cs" />
+    <Compile Include="UI\Localization\PreviewMessageExtension.cs" />
+    <Compile Include="UI\Preview\PreviewShellWindow.xaml.cs">
       <DependentUpon>PreviewShellWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewIcon.cs" />
-    <Compile Include="UIManagement\Preview\PreviewShellServicesView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewIcon.cs" />
+    <Compile Include="UI\Preview\PreviewShellServicesView.xaml.cs">
       <DependentUpon>PreviewShellServicesView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewDialogWindow.xaml.cs">
+    <Compile Include="UI\Preview\PreviewDialogWindow.xaml.cs">
       <DependentUpon>PreviewDialogWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\WpfPreviewDialogService.cs" />
-    <Compile Include="UIManagement\Preview\PreviewProjectHubView.xaml.cs">
+    <Compile Include="UI\Preview\WpfPreviewDialogService.cs" />
+    <Compile Include="UI\Preview\PreviewProjectHubView.xaml.cs">
       <DependentUpon>PreviewProjectHubView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewReviewQualityView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewReviewQualityView.xaml.cs">
       <DependentUpon>PreviewReviewQualityView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewHistoryUpdateView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewHistoryUpdateView.xaml.cs">
       <DependentUpon>PreviewHistoryUpdateView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewSettingsView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewSettingsView.xaml.cs">
       <DependentUpon>PreviewSettingsView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewAdvancedToolsView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewAdvancedToolsView.xaml.cs">
       <DependentUpon>PreviewAdvancedToolsView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Preview\PreviewTranslationWorkspaceView.xaml.cs">
+    <Compile Include="UI\Preview\PreviewTranslationWorkspaceView.xaml.cs">
       <DependentUpon>PreviewTranslationWorkspaceView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\YDListView.cs" />
+    <Compile Include="UI\Controls\YDListView.cs" />
     <Compile Include="UIManagement\Setting\LexTranslatorRadarChart.xaml.cs">
       <DependentUpon>LexTranslatorRadarChart.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\Settings\ContextView.xaml.cs">
+    <Compile Include="UI\Controls\Main\Settings\ContextView.xaml.cs">
       <DependentUpon>ContextView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\Chart\MainChart.xaml.cs">
+    <Compile Include="UI\Controls\Main\Chart\MainChart.xaml.cs">
       <DependentUpon>MainChart.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\ChildWin\ModWizard.xaml.cs">
+    <Compile Include="UI\Controls\Main\ChildWin\ModWizard.xaml.cs">
       <DependentUpon>ModWizard.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\NodeConfigView.xaml.cs">
+    <Compile Include="UI\Controls\Main\NodeConfigView.xaml.cs">
       <DependentUpon>NodeConfigView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\NodeView.xaml.cs">
+    <Compile Include="UI\Controls\Main\NodeView.xaml.cs">
       <DependentUpon>NodeView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\PluginView.xaml.cs">
+    <Compile Include="UI\Controls\Main\PluginView.xaml.cs">
       <DependentUpon>PluginView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\Main\Chart\RealtimeLineChart.cs" />
-    <Compile Include="UIManagement\Main\ModWizardView.xaml.cs">
+    <Compile Include="UI\Controls\Main\Chart\RealtimeLineChart.cs" />
+    <Compile Include="UI\Wins\Main\ModWizardView.xaml.cs">
       <DependentUpon>ModWizardView.xaml</DependentUpon>
     </Compile>
     <Page Include="ChooseLayout.xaml">
@@ -310,31 +307,27 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\GlassPanel.xaml">
+    <Page Include="UI\Controls\Main\GlassPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Translation\GameRow.xaml">
+    <Page Include="UI\Controls\Translation\GameRow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Translation\WindowControlButtons.xaml">
+    <Page Include="UI\Controls\Translation\WindowControlButtons.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Main\CGView.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="UI\Wins\Main\DemoContextView.xaml">
       <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="UIManagement\Main\DemoContextView.xaml">
       <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UIManagement\Translate\CodeView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Main\DataBaseView.xaml">
+    <Page Include="UI\Wins\Main\DataBaseView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -350,7 +343,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Main\TranslateConfig.xaml">
+    <Page Include="UI\Wins\Main\TranslationConfig.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -405,43 +398,43 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewMessageExamples.xaml">
+    <Page Include="UI\Preview\PreviewMessageExamples.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewShellWindow.xaml">
+    <Page Include="UI\Preview\PreviewShellWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewShellServicesView.xaml">
+    <Page Include="UI\Preview\PreviewShellServicesView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewDialogWindow.xaml">
+    <Page Include="UI\Preview\PreviewDialogWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewProjectHubView.xaml">
+    <Page Include="UI\Preview\PreviewProjectHubView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewReviewQualityView.xaml">
+    <Page Include="UI\Preview\PreviewReviewQualityView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewHistoryUpdateView.xaml">
+    <Page Include="UI\Preview\PreviewHistoryUpdateView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewSettingsView.xaml">
+    <Page Include="UI\Preview\PreviewSettingsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewAdvancedToolsView.xaml">
+    <Page Include="UI\Preview\PreviewAdvancedToolsView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Preview\PreviewTranslationWorkspaceView.xaml">
+    <Page Include="UI\Preview\PreviewTranslationWorkspaceView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -449,31 +442,31 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\Settings\ContextView.xaml">
+    <Page Include="UI\Controls\Main\Settings\ContextView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\Chart\MainChart.xaml">
+    <Page Include="UI\Controls\Main\Chart\MainChart.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\ChildWin\ModWizard.xaml">
+    <Page Include="UI\Controls\Main\ChildWin\ModWizard.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\NodeConfigView.xaml">
+    <Page Include="UI\Controls\Main\NodeConfigView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\NodeView.xaml">
+    <Page Include="UI\Controls\Main\NodeView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\Main\PluginView.xaml">
+    <Page Include="UI\Controls\Main\PluginView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Main\ModWizardView.xaml">
+    <Page Include="UI\Wins\Main\ModWizardView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -556,7 +549,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="UIManagement\Row\" />
+    <Folder Include="UI\Wins\Translation\" />
   </ItemGroup>
   <Target Name="EnsureReleaseDependencies" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(DependencyRoot)\EspReader.dll')" Text="EspReader.dll is missing. Run scripts\Restore-Dependencies.ps1 before building." />

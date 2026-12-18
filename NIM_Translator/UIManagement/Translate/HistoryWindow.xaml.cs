@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using NIMEngine.Engine.ADO;
-using NIM.UIManagement;
+using NIM.UI;
 using NIMEngine.ADO;
 using NIMEngine.Memory;
 using NIMEngine.Translate;

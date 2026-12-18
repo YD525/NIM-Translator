@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -8,13 +7,11 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using NIM.FileManagement;
 using NIM.ApplicationLayer;
 using NIM.SkyrimManagement;
-using NIM.UIManage;
-using NIM.UIManagement;
+using NIM.UI;
 using NIM.Controls;
 using PexInterface;
 using NIMEngine;
@@ -22,9 +19,9 @@ using NIMEngine.Common;
 using NIMEngine.Events;
 using NIMEngine.Language;
 using System.Windows.Threading;
-using NIM.UIManagement.Preview;
+using NIM.UI.Preview;
 using NIM.ModParser;
-using NIM.UIManagement.Main;
+using NIM.UI.Main;
 using NIMEngine.Game;
 using NIMEngine.Unit;
 using NIM.EngineApi;
@@ -52,7 +49,7 @@ namespace NIM
 
         private PageSwitcher InfoPage = null;
         private PageSwitcher MainPage = null;
-        public TranslateConfig TranslateConfigView = null;
+        public TranslationConfig TranslateConfigView = null;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             new CoreWindow().Show();
@@ -69,18 +66,18 @@ namespace NIM
 
                 UIHelper.SyncNodes();
 
-                //If you like anime, you can place a CG.png in the program's installation directory, making sure the dimensions are correct. It will display an anime character at the top of the software.
-                string CheckCGPath = NIMApp.GetFullPath(@"\CG.png");
-                if (File.Exists(CheckCGPath))
-                {
-                    NIMApp.CG = new CGView();
-                    NIMApp.CG.Hide();
-                    NIMApp.CG.CG.Source = new BitmapImage(new Uri(CheckCGPath));
+                ////If you like anime, you can place a CG.png in the program's installation directory, making sure the dimensions are correct. It will display an anime character at the top of the software.
+                //string CheckCGPath = NIMApp.GetFullPath(@"\CG.png");
+                //if (File.Exists(CheckCGPath))
+                //{
+                //    NIMApp.CG = new CGView();
+                //    NIMApp.CG.Hide();
+                //    NIMApp.CG.CG.Source = new BitmapImage(new Uri(CheckCGPath));
 
-                    NIMApp.CG.Owner = this;
-                    NIMApp.CG.Show();
-                    SyncCGLocation();
-                }
+                //    NIMApp.CG.Owner = this;
+                //    NIMApp.CG.Show();
+                //    SyncCGLocation();
+                //}
 
                 YDChart.SetAction(
                   new Action<RealtimeLineChart>((Ref) =>
@@ -113,7 +110,7 @@ namespace NIM
 
                 if (TranslateConfigView == null)
                 {
-                    TranslateConfigView = new TranslateConfig(this);
+                    TranslateConfigView = new TranslationConfig(this);
                     TranslateConfigView.Hide();
                 }
 
@@ -173,14 +170,14 @@ namespace NIM
         }
 
 
-        public void SyncCGLocation()
-        {
-            if (NIMApp.CG != null)
-            {
-                NIMApp.CG.Top = (this.Top - NIMApp.CG.ActualHeight) + 1;
-                NIMApp.CG.Left = this.Left + 100;
-            }
-        }
+        //public void SyncCGLocation()
+        //{
+        //    if (NIMApp.CG != null)
+        //    {
+        //        NIMApp.CG.Top = (this.Top - NIMApp.CG.ActualHeight) + 1;
+        //        NIMApp.CG.Left = this.Left + 100;
+        //    }
+        //}
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {

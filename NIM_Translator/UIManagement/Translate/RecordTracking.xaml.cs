@@ -10,8 +10,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using NIM.ModParser;
 using NIM.SkyrimManagement;
-using NIM.UIManage;
-using NIM.UIManagement;
+using NIM.UI;
 
 namespace NIM
 {

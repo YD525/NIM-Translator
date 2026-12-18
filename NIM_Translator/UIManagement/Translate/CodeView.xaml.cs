@@ -6,7 +6,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit;
 using System;
 using System.Runtime.InteropServices;
-using NIM.UIManagement;
+using NIM.UI;
 using NIM.SkyrimManagement;
 using System.Threading;
 using System.Threading.Tasks;

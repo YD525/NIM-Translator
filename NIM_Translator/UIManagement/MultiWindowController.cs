@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -8,7 +7,7 @@ using NIM.ModParser;
 using NIM.SkyrimManagement;
 using NIMEngine.Unit;
 
-namespace NIM.UIManagement
+namespace NIM.UI
 {
     public class MultiWindowController
     {

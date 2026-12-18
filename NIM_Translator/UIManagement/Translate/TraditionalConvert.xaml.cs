@@ -3,7 +3,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Input;
 using NIM.EngineApi;
-using NIM.UIManagement;
+using NIM.UI;
 using NIMEngine;
 using NIMEngine.ADO;
 using NIMEngine.Engine.Translate;

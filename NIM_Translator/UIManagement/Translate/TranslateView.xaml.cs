@@ -8,7 +8,6 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 using ICSharpCode.AvalonEdit.Highlighting;
 using NIM.SkyrimManagement;
-using NIM.UIManage;
 using NIMEngine.Common;
 using System.Windows.Media;
 using NIMEngine.Engine;
@@ -16,7 +15,6 @@ using NIMEngine.Language;
 using NIM.IDEManagement;
 using NIMEngine.ADO;
 using NIMEngine.Unit;
-using NIMEngine.Translate;
 using NIMEngine.Additional;
 using NIM.SkyrimModManager;
 using Newtonsoft.Json;
@@ -32,7 +30,7 @@ using NIMEngine.Game;
 using NIM.EngineApi;
 using NIMEngine.Engine.Translate;
 
-namespace NIM.UIManagement
+namespace NIM.UI
 {
     public class SearchData
     {

@@ -1,6 +1,4 @@
-﻿using NIM.UIManage;
-
-namespace NIM.UIManagement
+﻿namespace NIM.UI
 {
     public class LineRenderer
     {

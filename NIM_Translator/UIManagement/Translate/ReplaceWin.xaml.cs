@@ -1,10 +1,9 @@
 ﻿using System.Windows;
-using NIM.UIManagement;
+using NIM.UI;
 using NIMEngine.Common;
 using NIMEngine.Engine.ADO;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Memory;
-using NIMEngine.Translate;
 
 namespace NIM
 {

@@ -1,0 +1,172 @@
+<UserControl x:Class="NIM.UI.Preview.PreviewAdvancedToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:localization="clr-namespace:NIM.UI.Localization"
+             xmlns:preview="clr-namespace:NIM.UI.Preview"
+             AutomationProperties.Name="{localization:PreviewMessage Advanced_Title}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" /></ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+            <Style x:Key="AdvancedCard" TargetType="Border">
+                <Setter Property="Margin" Value="0,0,0,12" /><Setter Property="Padding" Value="18" />
+                <Setter Property="Background" Value="{StaticResource PreviewBrushSurfacePrimary}" />
+                <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushBorder}" /><Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="5" />
+            </Style>
+            <Style x:Key="AdvancedTab" TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="14,9" /><Setter Property="Margin" Value="0,0,4,0" />
+                <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextSecondary}" /><Setter Property="Background" Value="Transparent" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource PreviewFocusVisual}" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
+                        <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" /><Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                        <Setter Property="BorderThickness" Value="0,0,0,3" /></Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="AdvancedHeading" TargetType="TextBlock"><Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" /><Setter Property="Margin" Value="0,0,0,8" /></Style>
+            <Style x:Key="AdvancedLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource PreviewBrushTextSecondary}" />
+                <Setter Property="Margin" Value="0,0,0,5" /></Style>
+            <Style x:Key="AdvancedPipelineItem" TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="0" /><Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" /><Setter Property="Background" Value="Transparent" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource PreviewFocusVisual}" />
+                <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" /><Setter Property="BorderThickness" Value="3,0,0,0" /></Trigger></Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="12" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Style="{StaticResource AdvancedCard}" Margin="0" Padding="6">
+            <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="8" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ListBox x:Name="PageTabs" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" ItemContainerStyle="{StaticResource AdvancedTab}"
+                         Background="Transparent" BorderThickness="0" AutomationProperties.Name="{localization:PreviewMessage Accessibility_Advanced_Tabs_Name}">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><preview:PreviewIcon Width="{StaticResource PreviewIconSizeCompact}" Margin="{StaticResource PreviewIconLabelSpacing}" FontSize="{StaticResource PreviewIconSizeCompact}"><preview:PreviewIcon.Style><Style TargetType="preview:PreviewIcon">
+                        <Setter Property="Icon" Value="Provider" /><Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="TerminologyDatabase"><Setter Property="Icon" Value="Database" /></DataTrigger>
+                            <DataTrigger Binding="{Binding}" Value="Telemetry"><Setter Property="Icon" Value="Telemetry" /></DataTrigger>
+                            <DataTrigger Binding="{Binding}" Value="Presets"><Setter Property="Icon" Value="Preset" /></DataTrigger>
+                        </Style.Triggers></Style></preview:PreviewIcon.Style></preview:PreviewIcon><TextBlock FontWeight="SemiBold"><TextBlock.Style><Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="{localization:PreviewMessage Advanced_Tab_Pipeline}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="CustomProvider"><Setter Property="Text" Value="{localization:PreviewMessage Advanced_Tab_CustomProvider}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding}" Value="TerminologyDatabase"><Setter Property="Text" Value="{localization:PreviewMessage Advanced_Tab_Database}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding}" Value="Telemetry"><Setter Property="Text" Value="{localization:PreviewMessage Advanced_Tab_Telemetry}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding}" Value="Presets"><Setter Property="Text" Value="{localization:PreviewMessage Advanced_Tab_Presets}" /></DataTrigger>
+                        </Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding OpenDiagnosticsCommand}" Content="{localization:PreviewMessage Advanced_Diagnostics_Action}" />
+                <Button Style="{StaticResource PreviewButtonSecondary}" Command="{Binding OpenLegacyProviderToolsCommand}" Content="{localization:PreviewMessage Advanced_Legacy_Action}" />
+            </StackPanel>
+            </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <StackPanel Visibility="{Binding IsPipelineVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <Border Style="{StaticResource AdvancedCard}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Pipeline_Title}" />
+                            <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Pipeline_Description}" TextWrapping="Wrap" /></StackPanel>
+                        <ListBox Grid.Row="1" Margin="0,16" MinHeight="260" ItemsSource="{Binding PipelineEntries}" SelectedItem="{Binding SelectedPipelineEntry}" ItemContainerStyle="{StaticResource AdvancedPipelineItem}"
+                                 Background="{StaticResource PreviewBrushSurfaceCanvas}" BorderBrush="{StaticResource PreviewBrushBorder}"
+                                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 AutomationProperties.Name="{localization:PreviewMessage Accessibility_Advanced_Pipeline_Name}">
+                            <ListBox.ItemTemplate><DataTemplate><Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding Name}" />
+                                <TextBlock Grid.Column="3" VerticalAlignment="Center" Foreground="{StaticResource PreviewBrushTextMuted}" Text="{Binding Group}" /></Grid></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding MoveUpCommand}" Content="{localization:PreviewMessage Common_Action_MoveUp}" />
+                            <Button Margin="0,0,20,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding MoveDownCommand}" Content="{localization:PreviewMessage Common_Action_MoveDown}" />
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding CancelPipelineCommand}" Content="{localization:PreviewMessage Common_Action_Cancel}" />
+                            <Button Style="{StaticResource PreviewButtonPrimary}" Command="{Binding ApplyPipelineCommand}" Content="{localization:PreviewMessage Common_Action_Apply}" />
+                        </StackPanel></Grid></Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsCustomProviderVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <Border Style="{StaticResource AdvancedCard}"><StackPanel>
+                        <TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Custom_Title}" />
+                        <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Custom_Description}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Name_Label}" />
+                                <TextBox x:Name="CustomProviderName" Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.Name, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Group_Label}" />
+                                <ComboBox Style="{StaticResource PreviewComboBox}" ItemsSource="{Binding ProviderGroups}" SelectedItem="{Binding CustomProvider.Group}" /></StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,14,0,5" Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Endpoint_Label}" />
+                        <TextBox Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.Endpoint, UpdateSourceTrigger=PropertyChanged}" />
+                        <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Model_Label}" />
+                                <TextBox Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.Model, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_ResponseField_Label}" />
+                                <TextBox Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.ResponseField, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Headers_Label}" />
+                                <TextBox Height="92" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.Headers, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource AdvancedLabel}" Text="{localization:PreviewMessage Advanced_Custom_Payload_Label}" />
+                                <TextBox Height="92" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Style="{StaticResource PreviewTextBox}" Text="{Binding CustomProvider.Payload, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,8,0,0" Foreground="{StaticResource PreviewBrushTextMuted}" Text="{localization:PreviewMessage Advanced_Custom_Placeholders_Hint}" TextWrapping="Wrap" />
+                        <CheckBox Margin="0,14,0,0" Foreground="{StaticResource PreviewBrushTextPrimary}" IsChecked="{Binding CustomProvider.UsePost}" Content="{localization:PreviewMessage Advanced_Custom_UsePost_Label}" />
+                        <TextBlock Margin="0,14,0,0" Foreground="{StaticResource PreviewBrushTextMuted}" Text="{localization:PreviewMessage Advanced_Custom_Privacy}" TextWrapping="Wrap" />
+                        <StackPanel Margin="0,18,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding CancelCustomProviderTestCommand}" Content="{localization:PreviewMessage Common_Action_Cancel}" />
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding TestCustomProviderCommand}" Content="{localization:PreviewMessage Advanced_Custom_Test_Action}" />
+                            <Button Style="{StaticResource PreviewButtonPrimary}" Command="{Binding SaveCustomProviderCommand}" Content="{localization:PreviewMessage Advanced_Custom_Save_Action}" />
+                        </StackPanel>
+                    </StackPanel></Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsDatabaseVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <Border Style="{StaticResource AdvancedCard}"><StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Database_Title}" />
+                        <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Database_Description}" TextWrapping="Wrap" />
+                        <Border Margin="0,18" Padding="14" Background="{StaticResource PreviewBrushSurfaceInteractive}" BorderBrush="{StaticResource PreviewBrushWarning}" BorderThickness="3,0,0,0">
+                            <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{localization:PreviewMessage Advanced_Database_MutationWarning}" TextWrapping="Wrap" /></Border>
+                        <DockPanel Margin="0,0,0,8"><TextBlock DockPanel.Dock="Right" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding DatabaseModeText}" />
+                            <TextBlock Foreground="{StaticResource PreviewBrushTextMuted}" Text="{localization:PreviewMessage Advanced_Database_Query_Label}" /></DockPanel>
+                        <TextBox Height="100" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                 Style="{StaticResource PreviewTextBox}" Text="{Binding DatabaseQuery, UpdateSourceTrigger=PropertyChanged}" />
+                        <StackPanel Margin="0,12,0,0" Orientation="Horizontal"><Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding OpenDatabaseReadOnlyCommand}" Content="{localization:PreviewMessage Advanced_Database_ReadOnly_Action}" />
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonDanger}" Command="{Binding OpenDatabaseMutationCommand}" Content="{localization:PreviewMessage Advanced_Database_Mutation_Action}" />
+                            <Button Style="{StaticResource PreviewButtonPrimary}" Command="{Binding ExecuteDatabaseQueryCommand}" Content="{localization:PreviewMessage Advanced_Database_Execute_Action}" /></StackPanel>
+                        <ListBox Margin="0,14,0,0" MinHeight="160" MaxHeight="360" ItemsSource="{Binding DatabaseRows}"
+                                 Background="{StaticResource PreviewBrushSurfaceInteractive}" BorderBrush="{StaticResource PreviewBrushBorder}" BorderThickness="1"
+                                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ListBox.ItemTemplate><DataTemplate><TextBlock Padding="8,5" Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding DisplayText}" TextWrapping="Wrap" /></DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel></Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsTelemetryVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <Border Style="{StaticResource AdvancedCard}"><StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Telemetry_Title}" />
+                        <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Telemetry_Description}" TextWrapping="Wrap" />
+                        <ItemsControl Margin="0,18" ItemsSource="{Binding TokenUsage}"><ItemsControl.ItemTemplate><DataTemplate><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding Key}" /><TextBlock Grid.Column="1" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding Value, StringFormat={}{0:N0} tokens}" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                        <StackPanel Orientation="Horizontal"><Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding RefreshTelemetryCommand}" Content="{localization:PreviewMessage Common_Action_Refresh}" />
+                            <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding PauseTelemetryCommand}" Content="{Binding TelemetryPauseText}" />
+                            <Button Style="{StaticResource PreviewButtonDanger}" Command="{Binding ClearTelemetryCommand}" Content="{localization:PreviewMessage Advanced_Telemetry_Clear_Action}" /></StackPanel>
+                    </StackPanel></Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsPresetsVisible, Converter={StaticResource BooleanToVisibility}}">
+                    <Border Style="{StaticResource AdvancedCard}"><StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Presets_Title}" />
+                        <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Presets_Description}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Title}" /><TextBlock Margin="0,4,0,0" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Description}" TextWrapping="Wrap" />
+                    </StackPanel></Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="12,8" Background="{StaticResource PreviewBrushSurfaceInteractive}" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" AutomationProperties.LiveSetting="Polite">
+            <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding StatusText}" TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</UserControl>

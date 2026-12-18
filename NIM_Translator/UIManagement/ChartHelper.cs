@@ -1,6 +1,5 @@
-﻿using System;
-
-namespace NIM.UIManagement
+﻿
+namespace NIM.UI
 {
     public class ChartData
     {

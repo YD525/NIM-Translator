@@ -6,7 +6,7 @@ param(
 
 $resolvedRoot = (Resolve-Path -LiteralPath $ProjectRoot).Path
 $resourcePath = Join-Path $resolvedRoot 'Properties\Resources.resx'
-$previewPath = Join-Path $resolvedRoot 'UIManagement\Preview'
+$previewPath = Join-Path $resolvedRoot 'UI\Preview'
 
 [xml]$resources = Get-Content -LiteralPath $resourcePath -Raw
 $catalogueIds = @{}

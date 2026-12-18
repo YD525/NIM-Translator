@@ -3,16 +3,15 @@ using System.Text;
 using System.Windows.Media;
 using NIM.SkyrimModManager;
 using System.Windows;
-using NIM.UIManagement;
+using NIM.UI;
 using System;
 using Newtonsoft.Json;
-using NIM.UIManage;
 using NIMEngine;
 using NIMEngine.Language;
 using NIMEngine.ADO;
 using NIMEngine.Engine.ADO;
 using NIM.ApplicationLayer;
-using NIM.UIManagement.Preview;
+using NIM.UI.Preview;
 
 namespace NIM
 {
@@ -72,8 +71,6 @@ namespace NIM
 
         public static NIMGui WorkWin = null;
         public static Window CurrentLayout = null;
-
-        public static CGView CG = null;
 
         public static ChartData ChartDataRef = null;
 
