@@ -132,6 +132,21 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
+    <!--Win-->
+    
+    <Style x:Key="DefWin" TargetType="{x:Type Window}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="ResizeMode" Value="CanResize" />
+        <Setter Property="AllowsTransparency" Value="True" />
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="0" ResizeBorderThickness="5"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
     <!--ScrollBarStyle-->
     
     <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">

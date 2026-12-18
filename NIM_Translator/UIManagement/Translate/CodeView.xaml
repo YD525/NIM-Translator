@@ -348,9 +348,9 @@
         <Style TargetType="ScrollViewer" BasedOn="{StaticResource for_scrollviewer}"/>
     </Window.Resources>
 
-    <Border MouseLeftButtonDown="WinHead_MouseLeftButtonDown" Style="{DynamicResource BorderWinBackground}" CornerRadius="5"  Name="MainBackGround" >
+    <Border MouseLeftButtonDown="WinHead_MouseLeftButtonDown" Style="{DynamicResource BorderWinBackground}" BorderThickness="1" SnapsToDevicePixels ="true" Background="#FF282828"  CornerRadius="5"  Name="MainBackGround" >
         <Border.Effect>
-            <DropShadowEffect  BlurRadius="10" Direction="1" ShadowDepth="0.7" Color="#FF0B74D1" Opacity="0.8" />
+            <DropShadowEffect  BlurRadius="5" Direction="1" ShadowDepth="0.7" Color="#FF22A5EF" Opacity="0.8" />
         </Border.Effect>
         <Grid>
             <Border CornerRadius="7" Panel.ZIndex="0" Name="Footer" Margin="0 45 0 0">
