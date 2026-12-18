@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using NIM.SkyrimModManager;
 using Newtonsoft.Json;
+using NIM.IO;
 
 namespace NIM.SkyrimManage
 {

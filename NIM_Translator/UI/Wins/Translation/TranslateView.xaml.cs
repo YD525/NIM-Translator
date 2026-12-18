@@ -12,11 +12,9 @@ using NIMEngine.Common;
 using System.Windows.Media;
 using NIMEngine.Engine;
 using NIMEngine.Language;
-using NIM.IDEManagement;
 using NIMEngine.ADO;
 using NIMEngine.Unit;
 using NIMEngine.Additional;
-using NIM.SkyrimModManager;
 using Newtonsoft.Json;
 using System.Text;
 using System.IO;
@@ -29,6 +27,8 @@ using System.Linq;
 using NIMEngine.Game;
 using NIM.EngineApi;
 using NIMEngine.Engine.Translate;
+using NIM.IO;
+using NIM.IDE;
 
 namespace NIM.UI
 {
@@ -255,7 +255,7 @@ namespace NIM.UI
 
         public void InitIDE()
         {
-            string GetName = "NIM" + ".IDERule.TextStyle.xshd";
+            string GetName = "NIM" + ".IDE_Styles.TextStyle.xshd";
 
             System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
 

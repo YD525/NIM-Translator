@@ -95,7 +95,7 @@ namespace NIM
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            string GetName = "NIM" + ".IDERule.Lua.xshd";
+            string GetName = "NIM" + ".IDE_Styles.Lua.xshd";
 
             System.Reflection.Assembly Assembly = System.Reflection.Assembly.GetExecutingAssembly();
 

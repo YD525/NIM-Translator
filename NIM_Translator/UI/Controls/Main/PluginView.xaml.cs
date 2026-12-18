@@ -12,7 +12,8 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using NIM.ApplicationLayer;
-using NIM.FileManagement;
+using NIM.Common;
+using NIM.IO;
 using NIMEngine;
 
 namespace NIM.Controls

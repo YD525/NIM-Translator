@@ -2,7 +2,7 @@
 using System.IO;
 using System.Text;
 
-namespace NIM.SkyrimModManager
+namespace NIM.IO
 {
     public class DataHelper
     {

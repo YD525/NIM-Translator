@@ -8,7 +8,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
-using NIM.FileManagement;
 using NIM.ApplicationLayer;
 using NIM.SkyrimManagement;
 using NIM.UI;
@@ -26,6 +25,8 @@ using NIMEngine.Game;
 using NIMEngine.Unit;
 using NIM.EngineApi;
 using NIM.CompositeMainWindow;
+using NIM.IO;
+using NIM.Common;
 
 namespace NIM
 {

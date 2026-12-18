@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Windows;
-using NIM.FileManagement;
 using NIM.SkyrimManage;
 using NIM.UI;
 using NIMEngine.ADO;
@@ -18,6 +17,7 @@ using NIMEngine.Game;
 using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
 using NIM.EngineApi;
+using NIM.IO;
 
 namespace NIM.SkyrimManagement
 {
