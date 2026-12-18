@@ -95,6 +95,22 @@
     <SolidColorBrush x:Key="NodeInteractiveBrush" Color="{DynamicResource NodeInteractiveColor}"/>
     <SolidColorBrush x:Key="NodeTraditionalBrush" Color="{DynamicResource NodeTraditionalColor}"/>
 
+    <!--Color Marks -->
+    <Style x:Key="ColorA" TargetType="Border">
+        <Setter Property="Background"  Value="White"/>
+        <Setter Property="Cursor"  Value="Hand"/>
+    </Style>
+
+    <Style x:Key="ColorB" TargetType="Border">
+        <Setter Property="Background"  Value="#FFA7A7A7"/>
+        <Setter Property="Cursor"  Value="Hand"/>
+    </Style>
+
+    <Style x:Key="ColorC" TargetType="Border">
+        <Setter Property="Background"  Value="#FFB8E1F2"/>
+        <Setter Property="Cursor"  Value="Hand"/>
+    </Style>
+
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
         <Grid>
             <Grid.ColumnDefinitions>

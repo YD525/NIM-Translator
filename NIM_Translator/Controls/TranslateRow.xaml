@@ -3,9 +3,65 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
              VerticalAlignment="Top">
+    <UserControl.Resources>
+        <Style x:Key="LineKey" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="FontSize" Value="13.9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Background" Value="{x:Null}"/>
+            <Setter Property="BorderBrush" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
 
-    <Grid x:Name="RootGrid" Style="{DynamicResource LineStyle}" Cursor="Hand">
-        <Border x:Name="LineBorder" Style="{DynamicResource LineBorderStyle}"
+        <Style x:Key="LineOriginal" TargetType="TextBox">
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="FontSize" Value="13.9"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="CaretBrush" Value="#FFD4A000"/>
+            <Setter Property="SelectionTextBrush" Value="#FF199EF5"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Background" Value="{x:Null}"/>
+            <Setter Property="BorderBrush" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+
+        <Style x:Key="LineTranslatedBorder" TargetType="Border">
+            <Setter Property="Background" Value="#FF3D3D3D"/>
+            <Setter Property="CornerRadius"  Value="5"/>
+            <Setter Property="Margin"  Value="5 2.5 5 2.5"/>
+        </Style>
+
+        <Style x:Key="LineTranslated" TargetType="avalonEdit:TextEditor">
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="FontSize" Value="13.9"/>
+            <Setter Property="Margin" Value="5 0 5 0"/>
+            <Setter Property="Padding" Value="0 2 0 2"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Background" Value="{x:Null}"/>
+            <Setter Property="BorderBrush" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="DemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="RootGrid" Height ="40" Background ="#FF1E1E1E"  Cursor="Hand">
+        <Border x:Name="LineBorder" BorderThickness = "0 0 0 2"  BorderBrush ="Black"
                 VerticalAlignment="Stretch" Height="NaN" MaxHeight="Infinity">
             <Grid VerticalAlignment="Stretch">
                 <Grid.ColumnDefinitions>
@@ -16,13 +72,13 @@
 
                 <!-- Column 0: state mark + type + head mark -->
                 <Grid Grid.Column="0" Margin="5 0 5 0" VerticalAlignment="Stretch">
-                    <Grid x:Name="StateMark" Style="{DynamicResource NormalState}"
+                    <Grid x:Name="StateMark" Background ="#FF454545"
                           Width="5" HorizontalAlignment="Left" VerticalAlignment="Center"
                           Margin="0 5 0 5" MaxHeight="20"/>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
-                        <TextBox x:Name="TypeText" Style="{DynamicResource LineKeyFont}" Opacity="0.8"
+                        <TextBox x:Name="TypeText" Style="{DynamicResource LineKey}" Opacity="0.8"
                                  Height="NaN" MaxHeight="Infinity"
                                  VerticalAlignment="Center" VerticalContentAlignment="Center"/>
 
@@ -38,7 +94,7 @@
                 <Grid Grid.Column="1" Margin="5 0 5 0" VerticalAlignment="Stretch">
                     <Polygon x:Name="HeadArrow" Visibility="Collapsed" Points="0,0 6,4.5 0,9" Fill="White"
                              HorizontalAlignment="Left" VerticalAlignment="Center" Panel.ZIndex="99"/>
-                    <TextBox x:Name="OriginalText" Style="{DynamicResource LineOriginalFont}"
+                    <TextBox x:Name="OriginalText" Style="{DynamicResource LineOriginal}"
                              Cursor="Hand" PreviewMouseWheel="ForwardMouseWheel"
                              Height="NaN" MinHeight="0" MaxHeight="Infinity"
                              VerticalAlignment="Stretch" VerticalContentAlignment="Center"
@@ -57,7 +113,7 @@
                             Height="NaN" MaxHeight="Infinity"
                             VerticalAlignment="Stretch" Margin="0 4 0 4">
                         <avalonEdit:TextEditor x:Name="TranslatedEditor"
-                                               Style="{DynamicResource LineTranslatedFont}"
+                                               Style="{DynamicResource LineTranslated}"
                                                Margin="5" FontSize="16" WordWrap="True" IsReadOnly="True"
                                                Height="NaN" MaxHeight="Infinity"
                                                VerticalAlignment="Center" VerticalContentAlignment="Center"
