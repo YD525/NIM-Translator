@@ -155,6 +155,12 @@
     <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UI\Controls\Main\Tabs\DragAdorner.cs" />
+    <Compile Include="UI\Controls\Main\GridLengthAnimation.cs" />
+    <Compile Include="UI\Controls\Records\LineRenderer.cs" />
+    <Compile Include="LogHelper.cs" />
+    <Compile Include="UI\Wins\Main\MultiWindowController.cs" />
+    <Compile Include="UI\Controls\Main\Nav\PageSwitcher.cs" />
     <Compile Include="UI\Controls\Main\Chart\ChartHelper.cs" />
     <Compile Include="UI\Controls\Main\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
@@ -163,7 +169,7 @@
     <Compile Include="UI\Controls\Translation\GameRow.xaml.cs">
       <DependentUpon>GameRow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UI\Controls\Translation\WindowControlButtons.xaml.cs">
+    <Compile Include="UI\Controls\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
     </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
@@ -180,7 +186,7 @@
     <Compile Include="UI\Wins\Main\DemoContextView.xaml.cs">
       <DependentUpon>DemoContextView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\CodeView.xaml.cs">
+    <Compile Include="UI\Wins\Translation\CodeView\CodeView.xaml.cs">
       <DependentUpon>CodeView.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Wins\Main\DataBaseView.xaml.cs">
@@ -188,10 +194,10 @@
     </Compile>
     <Compile Include="NIMApp.cs" />
     <Compile Include="IDEManagement\CompleteHelper.cs" />
-    <Compile Include="UIManagement\Translate\HistoryWindow.xaml.cs">
+    <Compile Include="UI\Wins\Translation\HistoryWindow.xaml.cs">
       <DependentUpon>HistoryWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\InteractiveView.xaml.cs">
+    <Compile Include="UI\Wins\Translation\InteractiveView.xaml.cs">
       <DependentUpon>InteractiveView.xaml</DependentUpon>
     </Compile>
     <Compile Include="NIMGui.xaml.cs">
@@ -200,16 +206,16 @@
     <Compile Include="UI\Wins\Main\TranslationConfig.xaml.cs">
       <DependentUpon>TranslationConfig.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\NPCFinder.xaml.cs">
+    <Compile Include="UI\Wins\Translation\NPCFinder.xaml.cs">
       <DependentUpon>NPCFinder.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\RecordTracking.xaml.cs">
+    <Compile Include="UI\Wins\Translation\RecordTracking.xaml.cs">
       <DependentUpon>RecordTracking.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\ReplaceWin.xaml.cs">
+    <Compile Include="UI\Wins\Translation\ReplaceWin.xaml.cs">
       <DependentUpon>ReplaceWin.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\SearchText.xaml.cs">
+    <Compile Include="UI\Wins\Translation\CodeView\SearchText.xaml.cs">
       <DependentUpon>SearchText.xaml</DependentUpon>
     </Compile>
     <Compile Include="SkyrimManagement\DSDConverter.cs" />
@@ -220,17 +226,11 @@
     <Compile Include="SplashWindow.xaml.cs">
       <DependentUpon>SplashWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UIManagement\Translate\TraditionalConvert.xaml.cs">
+    <Compile Include="UI\Wins\Translation\TraditionalConvert.xaml.cs">
       <DependentUpon>TraditionalConvert.xaml</DependentUpon>
     </Compile>
     <Compile Include="Engine\EngineDispatcher.cs" />
-    <Compile Include="UIManagement\DragAdorner.cs" />
-    <Compile Include="UIManagement\GridLengthAnimation.cs" />
-    <Compile Include="UIManagement\LineRenderer.cs" />
-    <Compile Include="UIManagement\LogHelper.cs" />
-    <Compile Include="UIManagement\MultiWindowController.cs" />
-    <Compile Include="UIManagement\PageSwitcher.cs" />
-    <Compile Include="UIManagement\Translate\TranslateView.xaml.cs">
+    <Compile Include="UI\Wins\Translation\TranslateView.xaml.cs">
       <DependentUpon>TranslateView.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\UIHelper.cs" />
@@ -265,8 +265,8 @@
     <Compile Include="UI\Preview\PreviewTranslationWorkspaceView.xaml.cs">
       <DependentUpon>PreviewTranslationWorkspaceView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="UI\Controls\YDListView.cs" />
-    <Compile Include="UIManagement\Setting\LexTranslatorRadarChart.xaml.cs">
+    <Compile Include="UI\Controls\Records\YDListView.cs" />
+    <Compile Include="UI\Controls\Main\Settings\LexTranslatorRadarChart.xaml.cs">
       <DependentUpon>LexTranslatorRadarChart.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Controls\Main\Settings\ContextView.xaml.cs">
@@ -315,7 +315,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UI\Controls\Translation\WindowControlButtons.xaml">
+    <Page Include="UI\Controls\WindowControlButtons.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -323,7 +323,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Translate\CodeView.xaml">
+    <Page Include="UI\Wins\Translation\CodeView\CodeView.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -331,11 +331,11 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Translate\HistoryWindow.xaml">
+    <Page Include="UI\Wins\Translation\HistoryWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Translate\InteractiveView.xaml">
+    <Page Include="UI\Wins\Translation\InteractiveView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -354,19 +354,19 @@
     <Compile Include="FileManagement\DataHelper.cs" />
     <Compile Include="FileManagement\ExplorerHelper.cs" />
     <Compile Include="IDEManagement\RichBorderWidthConverter.cs" />
-    <Page Include="UIManagement\Translate\NPCFinder.xaml">
+    <Page Include="UI\Wins\Translation\NPCFinder.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Translate\RecordTracking.xaml">
+    <Page Include="UI\Wins\Translation\RecordTracking.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Translate\ReplaceWin.xaml">
+    <Page Include="UI\Wins\Translation\ReplaceWin.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Translate\SearchText.xaml">
+    <Page Include="UI\Wins\Translation\CodeView\SearchText.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -390,11 +390,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="UIManagement\Translate\TraditionalConvert.xaml">
+    <Page Include="UI\Wins\Translation\TraditionalConvert.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Translate\TranslateView.xaml">
+    <Page Include="UI\Wins\Translation\TranslateView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -438,7 +438,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UIManagement\Setting\LexTranslatorRadarChart.xaml">
+    <Page Include="UI\Controls\Main\Settings\LexTranslatorRadarChart.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -548,9 +548,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="UI\Wins\Translation\" />
-  </ItemGroup>
+  <ItemGroup />
   <Target Name="EnsureReleaseDependencies" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(DependencyRoot)\EspReader.dll')" Text="EspReader.dll is missing. Run scripts\Restore-Dependencies.ps1 before building." />
     <Error Condition="!Exists('$(DependencyRoot)\PEX.Interop.dll')" Text="PEX.Interop.dll is missing. Run scripts\Restore-Dependencies.ps1 before building." />
