@@ -9,6 +9,481 @@
              mc:Ignorable="d" 
              d:DesignHeight="750" d:DesignWidth="800">
     <UserControl.Resources>
+        <Style x:Key="PlayIconStyle" TargetType="ContentControl">
+            <Setter Property="SnapsToDevicePixels" Value="true"/>
+            <Setter Property="UseLayoutRounding" Value="true"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Viewbox Stretch="Uniform">
+                            <Canvas Width="12" Height="12">
+                                <Path Stroke="White"
+                         StrokeThickness="1.2"
+                         Fill="White"
+                         Data="M 4 3 L 9 6 L 4 9 Z"/>
+                            </Canvas>
+                        </Viewbox>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PauseIconStyle" TargetType="ContentControl">
+            <Setter Property="SnapsToDevicePixels" Value="true"/>
+            <Setter Property="UseLayoutRounding" Value="true"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Viewbox Stretch="Uniform">
+                            <Canvas Width="12" Height="12">
+                                <Path Stroke="White"
+                         StrokeThickness="1.5"
+                         Data="M 4 2 L 4 10"/>
+                                <Path Stroke="White"
+                         StrokeThickness="1.5"
+                         Data="M 7 2 L 7 10"/>
+                            </Canvas>
+                        </Viewbox>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CancelPlayIconStyle" TargetType="ContentControl">
+            <Setter Property="SnapsToDevicePixels" Value="true"/>
+            <Setter Property="UseLayoutRounding" Value="true"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Viewbox Stretch="Uniform">
+                            <Canvas Width="12" Height="12">
+                                <Path Stroke="White"
+                      StrokeThickness="1.2"
+                      Data="M 6 2 A 4 4 0 1 1 5.999 2 Z"/>
+                                <Path Stroke="White"
+                      StrokeThickness="1.2"
+                      Data="M 2.8 2.8 L 9.2 9.2"/>
+                            </Canvas>
+                        </Viewbox>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="IDEStyle" TargetType="avalonEdit:TextEditor">
+            <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+            <Setter Property="Foreground"  Value="{DynamicResource ForegroundBrush}"/>
+        </Style>
+
+        <Style x:Key="CustomComboBoxStyleL" TargetType="ComboBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="Black" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="6,2" />
+                        <Setter Property="HorizontalContentAlignment" Value="Left" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#30FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#EEEEEE" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Border"
+                   Background="{TemplateBinding Background}"
+                   BorderBrush="{TemplateBinding BorderBrush}"
+                   BorderThickness="{TemplateBinding BorderThickness}"
+                   CornerRadius="5" />
+
+                            <ToggleButton x:Name="DropDownToggle"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                         Focusable="False"
+                         ClickMode="Press"
+                         OverridesDefaultStyle="True">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Rectangle Fill="Transparent" />
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <Grid Margin="6,2,6,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ContentPresenter Grid.Column="0"
+                                 IsHitTestVisible="False"
+                                 Content="{TemplateBinding SelectionBoxItem}"
+                                 ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                 ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Center"
+                                 TextElement.Foreground="Transparent" />
+
+                                <Path x:Name="Arrow"
+                     Grid.Column="1"
+                     VerticalAlignment="Center"
+                     HorizontalAlignment="Right"
+                     Margin="0,0,8,0"
+                     Data="M 0 0 L 4 4 L 8 0 Z"
+                     Fill="White"
+                     Stretch="Uniform"
+                     Width="8" Height="4">
+                                    <Path.RenderTransform>
+                                        <RotateTransform x:Name="ArrowRotateTransform" Angle="0" CenterX="4" CenterY="2" />
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+
+                            <Popup x:Name="Popup"
+                  Placement="Bottom"
+                  IsOpen="{TemplateBinding IsDropDownOpen}"
+                  AllowsTransparency="True"
+                  Focusable="False"
+                  PopupAnimation="Fade">
+                                <Border x:Name="DropDown"
+                       SnapsToDevicePixels="True"
+                       MinWidth="{TemplateBinding ActualWidth}"
+                       MaxHeight="200"
+                       Background="White"
+                       BorderBrush="Transparent"
+                       BorderThickness="0"
+                       CornerRadius="5">
+                                    <ScrollViewer Margin="0" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True"
+                                   KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                                <Setter TargetName="Arrow" Property="Fill" Value="#888" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                                <Setter TargetName="Arrow" Property="Fill" Value="#5588CCFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="Transparent" />
+                                <Setter TargetName="Arrow" Property="Fill" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ArrowRotateTransform"
+                                            Storyboard.TargetProperty="Angle"
+                                            To="180"
+                                            Duration="0:0:0.2" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ArrowRotateTransform"
+                                            Storyboard.TargetProperty="Angle"
+                                            To="0"
+                                            Duration="0:0:0.2" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="ChildBlockButton" TargetType="Border">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Background" Value="#FF373737"/>
+            <Setter Property="Cursor"  Value="Hand"/>
+            <Setter Property="CornerRadius" Value="2"/>
+        </Style>
+
+        <Style x:Key="SplitterStyle" TargetType="{x:Type GridSplitter}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type GridSplitter}">
+                        <Grid>
+                            <Rectangle Fill="Transparent"/>
+                            <Rectangle x:Name="Line"
+                    Height="1" VerticalAlignment="Center"
+                    Fill="#33FFFFFF"/>
+                            <Border x:Name="Handle"
+                 Width="50" Height="5"
+                 CornerRadius="2.5"
+                 Background="#55888888"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center">
+                                    <Ellipse Width="3" Height="3" Fill="#99FFFFFF" Margin="2 0"/>
+                                    <Ellipse Width="3" Height="3" Fill="#99FFFFFF" Margin="2 0"/>
+                                    <Ellipse Width="3" Height="3" Fill="#99FFFFFF" Margin="2 0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Handle" Property="Width"      Value="56"/>
+                                <Setter TargetName="Handle" Property="Background" Value="#770090FF"/>
+                                <Setter TargetName="Line"   Property="Fill"       Value="#440090FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ColSplitterStyle" TargetType="{x:Type GridSplitter}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width"      Value="3"/>
+            <Setter Property="Margin"     Value="0 8 0 8"/>
+            <Setter Property="Cursor"     Value="SizeWE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type GridSplitter}">
+                        <Grid>
+                            <Rectangle Fill="Transparent"/>
+                            <Border x:Name="Line"
+                 Width="2"
+                 HorizontalAlignment="Center"
+                 Background="#88FFFFFF" Opacity="0.7" 
+                 CornerRadius="0.5" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Line" Property="Background" Value="#FF0090FF"/>
+                                <Setter TargetName="Line" Property="Width"      Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SplitToggleButton" TargetType="Border">
+            <Setter Property="Margin" Value="5 0 0 0"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Height" Value="27"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="ActionButtonBase" TargetType="Button">
+            <Setter Property="Padding" Value="10 5 10 5"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" 
+                      Background="{TemplateBinding Background}" 
+                      BorderBrush="{TemplateBinding BorderBrush}" 
+                      BorderThickness="{TemplateBinding BorderThickness}"
+                      CornerRadius="5"
+                      Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SearchTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="35,0,65,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                            <Grid>
+                                <Viewbox Width="16" Height="16" Stretch="Uniform" Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <Canvas Width="1024" Height="1024">
+                                        <Path Data="M426.666667,128 C261.12,128 128,261.12 128,426.666667 C128,592.213333 261.12,725.333333 426.666667,725.333333 C502.613333,725.333333 573.013333,701.44 630.613333,660.906667 L850.346667,880.64 C862.293333,892.586667 881.066667,892.586667 893.013333,880.64 C904.96,868.693333 904.96,849.92 893.013333,838.4 L673.706667,619.093333 C714.666667,561.066667 725.333333,490.666667 725.333333,426.666667 C725.333333,261.12 592.213333,128 426.666667,128 Z M426.666667,661.333333 C296.96,661.333333 192,556.373333 192,426.666667 C192,296.96 296.96,192 426.666667,192 C556.373333,192 661.333333,296.96 661.333333,426.666667 C661.333333,556.373333 556.373333,661.333333 426.666667,661.333333 Z" Fill="#A0A0A0" IsHitTestVisible="False"/>
+                                    </Canvas>
+                                </Viewbox>
+
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="0" VerticalAlignment="Center"/>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0">
+                                    <StackPanel.Resources>
+                                        <Style TargetType="ToggleButton">
+                                            <Setter Property="Width" Value="24"/>
+                                            <Setter Property="Height" Value="24"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ToggleButton">
+                                                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="3">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="btnBorder" Property="Background" Value="#50FFFFFF"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="btnBorder" Property="Background" Value="#50FFFFFF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </StackPanel.Resources>
+
+                                    <ToggleButton x:Name="IsMatchWholeWordBtn" ToolTip="Match Case" Margin="0,0,2,0">
+                                        <TextBlock Text="Aa" Foreground="{DynamicResource  ForegroundBrush}" FontSize="12" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                    </ToggleButton>
+
+                                    <ToggleButton x:Name="IsMatchWildcardBtn" ToolTip="Fuzzy Match" IsChecked="True">
+                                        <TextBlock Text="*" Foreground="{DynamicResource  ForegroundBrush}" FontSize="16" FontWeight="DemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+                                            <TextBlock.RenderTransform>
+                                                <TranslateTransform Y="2.5"/>
+                                            </TextBlock.RenderTransform>
+                                        </TextBlock>
+                                    </ToggleButton>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource EditorPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource EditorPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="ToggleCircleCheckBox" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="17"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid x:Name="RootGrid">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Unchecked">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="SwitchBackground"
+                                              Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                              To="Gray"
+                                              Duration="0:0:0.15" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobTranslateTransform"
+                                               Storyboard.TargetProperty="X"
+                                               To="0"
+                                               Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Checked">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="SwitchBackground"
+                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                          To="#FFFAE306"
+                                          Duration="0:0:0.15" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobTranslateTransform"
+                                          Storyboard.TargetProperty="X"
+                                          To="16"
+                                          Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <ColorAnimation Storyboard.TargetName="SwitchKnob"
+                                              Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)"
+                                              To="#FFDDDDDD"
+                                              Duration="0:0:0.1" />
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Border x:Name="SwitchBackground"
+                      CornerRadius="8.5" 
+                          Background="Gray"
+                      Width="32" Height="17" />
+
+                            <Ellipse x:Name="SwitchKnob"
+                       Fill="White"
+                       Width="12" Height="12"
+                       HorizontalAlignment="Left"
+                       Margin="2 0 0 0"
+                       VerticalAlignment="Center">
+
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform x:Name="KnobTranslateTransform" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
         <Style x:Key="ListViewItemStyle" TargetType="{x:Type ListViewItem}">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -194,7 +669,7 @@
                                     <ContentControl Style="{DynamicResource PauseIconStyle}"/>
                                 </Border>
                                 <Border Style="{DynamicResource TransStateBlock}" PreviewMouseDown="ChangeTransState" Visibility="Collapsed" Name="TCancel">
-                                    <ContentControl Style="{DynamicResource CancelPlayIconStyleL}"/>
+                                    <ContentControl Style="{DynamicResource CancelPlayIconStyle}"/>
                                 </Border>
                             </StackPanel>
                         </Grid>
