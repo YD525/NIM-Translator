@@ -13,6 +13,227 @@
 
     <Window.Resources>
 
+        <Style x:Key="SettingHintR" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="{x:Null}"/>
+            <Setter Property="BorderBrush" Value="{x:Null}"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Foreground" Value="#FF808080"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        
+        <Style x:Key="NIMTabItem" TargetType="TabItem">
+            <Setter Property="Padding" Value="12 6 8 6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Name="Root" Margin="0 0 2 0" Height="30">
+                            <Border Name="TabBg" CornerRadius="8 8 0 0" Background="#FF2A2A2A">
+                                <Grid Margin="{TemplateBinding Padding}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*" MinWidth="60"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Ellipse Name="Dot" Grid.Column="0" Width="6" Height="6" Fill="#FF9A9A9A" VerticalAlignment="Center" Margin="0 0 8 0"/>
+
+                                    <TextBlock Name="Label" Grid.Column="1" Text="{TemplateBinding Header}" Foreground="#FFCFCFCF" FontSize="13.2" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                    <Border Name="CloseBtn" Cursor="Hand" Tag="NIMTabClose" Grid.Column="2" Width="16" Height="16" CornerRadius="4" Margin="8 0 0 0" Background="Transparent" Visibility="Collapsed">
+                                        <Viewbox Width="9" Height="9" Stretch="Uniform">
+                                            <Canvas Width="12" Height="12">
+                                                <Path Data="M2,2 L10,10 M10,2 L2,10" Stroke="#FF9A9A9A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Border Name="ActiveMark" Height="2" VerticalAlignment="Bottom" Margin="8 0 8 0" CornerRadius="2" Background="#FFB8E1F2" Visibility="Collapsed"/>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBg" Property="Background" Value="#FF333333"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                                <Setter TargetName="Dot" Property="Fill" Value="#FFB8E1F2"/>
+                                <Setter TargetName="ActiveMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Root" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="False">
+                                <Setter TargetName="TabBg" Property="Background" Value="#FF242424"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="#FFB5B5B5"/>
+                                <Setter TargetName="Dot" Property="Fill" Value="#FF7A7A7A"/>
+                                <Setter TargetName="Root" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseBtn" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Root" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsSelected" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Root" Property="Opacity" Value="1"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <Style x:Key="NIMTabControl" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource NIMTabItem}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="Transparent" Padding="8 4 8 0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*" MinWidth="0"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Name="AddTabBtn" Grid.Column="0" Cursor="Hand" Tag="NIMTabAdd" Width="22" Height="22" Margin="0 0 6 0"
+                                CornerRadius="5" Background="#FF2A2A2A" VerticalAlignment="Center">
+                                        <Viewbox Width="10" Height="10" Stretch="Uniform">
+                                            <Canvas Width="12" Height="12">
+                                                <Path Data="M6,1 L6,11 M1,6 L11,6" Stroke="#FF9A9A9A" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+
+                                    <Border Name="BtnScrollLeft" Grid.Column="1" Cursor="Hand" Width="20" Height="22" Margin="0 0 2 0"
+                                CornerRadius="5" Background="#FF2A2A2A" Visibility="Collapsed" VerticalAlignment="Center">
+                                        <Viewbox Width="8" Height="8" Stretch="Uniform">
+                                            <Canvas Width="12" Height="12">
+                                                <Path Data="M8,1 L3,6 L8,11" Stroke="#FF9A9A9A" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" IsHitTestVisible="False"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+
+                                    <ScrollViewer Name="TabScrollViewer" Grid.Column="2" ClipToBounds="True"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+                                        <TabPanel Name="HeaderPanel" IsItemsHost="True" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    </ScrollViewer>
+
+                                    <Border Name="BtnScrollRight" Grid.Column="3" Cursor="Hand" Width="20" Height="22" Margin="2 0 0 0"
+                                CornerRadius="5" Background="#FF2A2A2A" Visibility="Collapsed" VerticalAlignment="Center">
+                                        <Viewbox Width="8" Height="8" Stretch="Uniform">
+                                            <Canvas Width="12" Height="12">
+                                                <Path Data="M4,1 L9,6 L4,11" Stroke="#FF9A9A9A" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" IsHitTestVisible="False"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+
+                                </Grid>
+                            </Border>
+                            <Border>
+                                <ContentPresenter Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                            </Border>
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="MenuBlockStyle" TargetType="Border">
+            <Setter Property="Background" Value="#FF0B74D1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalAlignment"  Value="Stretch"/>
+        </Style>
+
+        <Style x:Key="PageBtnSelected" TargetType="Ellipse">
+            <Setter Property="Fill" Value="#FF4FC3F7"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+
+        <Style x:Key="PageBtn" TargetType="Ellipse">
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        
+        <Style x:Key="SettingComboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#FF1A1A1A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF3D3D3D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource SettingComboBoxItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleBtn" Background="Transparent" BorderThickness="0" Panel.ZIndex="2"
+                               IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent"/>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Border x:Name="MainBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                                <Grid>
+                                    <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                    <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Data="M0,0 L4,4 L8,0" Stroke="#FF909090" StrokeThickness="1.5"/>
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#FF242424" BorderBrush="#FF3A3A3A" BorderThickness="1" CornerRadius="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="220" Margin="0,2,0,0">
+                                    <ScrollViewer>
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MainBorder" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
         <Storyboard x:Key="XTGlowLoop">
             <DoubleAnimation
             Storyboard.TargetName="LinearGradientBrushAnim"

@@ -146,7 +146,96 @@
         </Setter>
     </Style>
 
+    <!--Temp-->
+    <!--ListView Selected-->
+    <Color x:Key="LineANormal">Black</Color>
+    <Color x:Key="DefFontColor">White</Color>
 
+    <!--Temp-->
+    <!-- Minimize icon -->
+    <Style x:Key="MinimizeIconStyle" TargetType="ContentControl">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="SnapsToDevicePixels" Value="true"/>
+        <Setter Property="UseLayoutRounding" Value="true"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas Width="12" Height="12">
+                            <Path Stroke="White"
+                          StrokeThickness="1.2"
+                          Data="M 3 6 L 9 6"/>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Maximize icon -->
+    <Style x:Key="MaximizeIconStyle" TargetType="ContentControl">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="SnapsToDevicePixels" Value="true"/>
+        <Setter Property="UseLayoutRounding" Value="true"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas Width="12" Height="12">
+                            <Path Stroke="White"
+                          StrokeThickness="1.2"
+                          Data="M 3 3 L 9 3 L 9 9 L 3 9 Z"/>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Close icon -->
+    <Style x:Key="CloseIconStyle" TargetType="ContentControl">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="SnapsToDevicePixels" Value="true"/>
+        <Setter Property="UseLayoutRounding" Value="true"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas Width="12" Height="12">
+                            <Path Stroke="{DynamicResource ForegroundBrush}"
+                          StrokeThickness="1.2"
+                          Data="M 3 3 L 9 9 M 9 3 L 3 9"/>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <!--ScrollBarStyle-->
     
     <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">
