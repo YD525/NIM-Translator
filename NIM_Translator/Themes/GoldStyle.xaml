@@ -324,13 +324,6 @@
         </Setter>
     </Style>
 
-    <Style x:Key="TransStateBlock" TargetType="Border">
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Width" Value="20"/>
-        <Setter Property="Height" Value="20"/>
-        <Setter Property="SnapsToDevicePixels" Value="true"/>
-    </Style>
 
     <Style x:Key="ModButtonStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource ControlBorderBrush}"/>

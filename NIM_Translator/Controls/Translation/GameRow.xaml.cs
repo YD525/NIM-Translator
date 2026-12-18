@@ -16,7 +16,7 @@ using NIMEngine.Engine.Translate;
 
 namespace NIM.Controls
 {
-    public partial class TranslateRow : UserControl
+    public partial class GameRow : UserControl
     {
         public const double TallHeight = 82;
 
@@ -72,7 +72,7 @@ namespace NIM.Controls
 
         private static readonly SolidColorBrush ModifiedStateBrush;
 
-        static TranslateRow()
+        static GameRow()
         {
             ModifiedStateBrush = new SolidColorBrush(Color.FromRgb(184, 225, 242));
             ModifiedStateBrush.Freeze();
@@ -84,7 +84,7 @@ namespace NIM.Controls
         private ModFile _Mod = null;
         private bool _IsNormalView = false;
 
-        public TranslateRow()
+        public GameRow()
         {
             InitializeComponent();
             TranslatedEditor.TextArea.LeftMargins.Clear();

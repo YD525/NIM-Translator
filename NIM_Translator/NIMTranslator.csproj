@@ -155,14 +155,14 @@
     <Compile Include="CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\GlassPanel.xaml.cs">
+    <Compile Include="Controls\Main\GlassPanel.xaml.cs">
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\LeftNav.cs" />
-    <Compile Include="Controls\TranslateRow.xaml.cs">
-      <DependentUpon>TranslateRow.xaml</DependentUpon>
+    <Compile Include="Controls\Main\Nav\LeftNav.cs" />
+    <Compile Include="Controls\Translation\GameRow.xaml.cs">
+      <DependentUpon>GameRow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\WindowControlButtons.xaml.cs">
+    <Compile Include="Controls\Translation\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
     </Compile>
     <Compile Include="FileManagement\SHA256_Validator.cs" />
@@ -272,25 +272,25 @@
     <Compile Include="UIManagement\Setting\LexTranslatorRadarChart.xaml.cs">
       <DependentUpon>LexTranslatorRadarChart.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\ContextView.xaml.cs">
+    <Compile Include="Controls\Main\Settings\ContextView.xaml.cs">
       <DependentUpon>ContextView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\MainChart.xaml.cs">
+    <Compile Include="Controls\Main\Chart\MainChart.xaml.cs">
       <DependentUpon>MainChart.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\ModWizard.xaml.cs">
+    <Compile Include="Controls\Main\ChildWin\ModWizard.xaml.cs">
       <DependentUpon>ModWizard.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\NodeConfigView.xaml.cs">
+    <Compile Include="Controls\Main\NodeConfigView.xaml.cs">
       <DependentUpon>NodeConfigView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\NodeView.xaml.cs">
+    <Compile Include="Controls\Main\NodeView.xaml.cs">
       <DependentUpon>NodeView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\PluginView.xaml.cs">
+    <Compile Include="Controls\Main\PluginView.xaml.cs">
       <DependentUpon>PluginView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\RealtimeLineChart.cs" />
+    <Compile Include="Controls\Main\Chart\RealtimeLineChart.cs" />
     <Compile Include="UIManagement\Main\ModWizardView.xaml.cs">
       <DependentUpon>ModWizardView.xaml</DependentUpon>
     </Compile>
@@ -310,15 +310,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\GlassPanel.xaml">
+    <Page Include="Controls\Main\GlassPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\TranslateRow.xaml">
+    <Page Include="Controls\Translation\GameRow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\WindowControlButtons.xaml">
+    <Page Include="Controls\Translation\WindowControlButtons.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -449,27 +449,27 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\ContextView.xaml">
+    <Page Include="Controls\Main\Settings\ContextView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\MainChart.xaml">
+    <Page Include="Controls\Main\Chart\MainChart.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\ModWizard.xaml">
+    <Page Include="Controls\Main\ChildWin\ModWizard.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\NodeConfigView.xaml">
+    <Page Include="Controls\Main\NodeConfigView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\NodeView.xaml">
+    <Page Include="Controls\Main\NodeView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Controls\PluginView.xaml">
+    <Page Include="Controls\Main\PluginView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
