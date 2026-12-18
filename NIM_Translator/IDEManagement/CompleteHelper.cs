@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using System.Linq;
-using NIM.UIManagement;
+using NIM.UI;
 
 namespace NIM.IDEManagement
 {

@@ -1,11 +1,11 @@
-﻿<UserControl x:Class="NIM.UIManagement.TranslateView"
+﻿<UserControl x:Class="NIM.UI.TranslateView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:preview="clr-namespace:NIM.UIManagement.Preview"
+             xmlns:preview="clr-namespace:NIM.UI.Preview"
              xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
-             xmlns:local="clr-namespace:NIM.UIManagement"
+             xmlns:local="clr-namespace:NIM.UI"
              mc:Ignorable="d" 
              d:DesignHeight="750" d:DesignWidth="800">
     <UserControl.Resources>

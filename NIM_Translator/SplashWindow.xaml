@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
         xmlns:controls="clr-namespace:NIM.Controls"
-        xmlns:localization="clr-namespace:NIM.UIManagement.Localization"
+        xmlns:localization="clr-namespace:NIM.UI.Localization"
         mc:Ignorable="d"
         Title="Lex" Height="230" Width="340" WindowStyle="None" AllowsTransparency="True" Background="Transparent" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Closing="Window_Closing" Loaded="Window_Loaded">
     <Window.Resources>

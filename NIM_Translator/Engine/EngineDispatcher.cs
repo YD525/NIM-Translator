@@ -1,5 +1,4 @@
-﻿using NIM.UIManage;
-using NIM.UIManagement;
+﻿using NIM.UI;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,7 +13,6 @@ using NIMEngine.Engine.Translate;
 using NIMEngine.Language;
 using NIMEngine.Memory;
 using NIMEngine.Engine.ADO;
-using NIM.SkyrimManagement;
 using NIMEngine;
 using NIMEngine.ADO;
 

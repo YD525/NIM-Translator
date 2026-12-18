@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Controls;
 
-namespace NIM.UIManagement
+namespace NIM.UI
 {
     public class LogHelper
     {

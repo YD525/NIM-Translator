@@ -14,7 +14,7 @@ using System.Xml;
 using System.Xml.Linq;
 using NIM.ApplicationLayer;
 using NIM.Properties;
-using NIM.UIManagement.Preview;
+using NIM.UI.Preview;
 
 namespace NIM.PresetTests
 {

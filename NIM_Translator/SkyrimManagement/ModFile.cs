@@ -5,7 +5,7 @@ using System.Threading;
 using System.Windows;
 using NIM.FileManagement;
 using NIM.SkyrimManage;
-using NIM.UIManagement;
+using NIM.UI;
 using NIMEngine.ADO;
 using NIMEngine.Engine;
 using NIMEngine.Events;

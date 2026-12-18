@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:preview="clr-namespace:NIM.UIManagement.Preview"
+        xmlns:preview="clr-namespace:NIM.UI.Preview"
         xmlns:local="clr-namespace:NIM"
         mc:Ignorable="d"
-        xmlns:UI="clr-namespace:NIM.UIManagement"
+        xmlns:UI="clr-namespace:NIM.UI"
         xmlns:YD="clr-namespace:NIM.Controls"
         Title="NIM" Height="850" Width="1000" Loaded="Window_Loaded" Style="{DynamicResource DefWin}" PreviewKeyDown="Window_PreviewKeyDown" WindowStartupLocation="CenterScreen" AllowDrop="True"    
         Closing="Window_Closing" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged" Activated="Window_Activated" Background="{DynamicResource BackgroundBrush}">

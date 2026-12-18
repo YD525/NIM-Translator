@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using NIM.ApplicationLayer;
-using NIM.UIManagement.Preview;
+using NIM.UI.Preview;
 
 namespace NIM
 {

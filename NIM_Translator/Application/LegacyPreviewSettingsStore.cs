@@ -8,9 +8,9 @@ using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 using NIMEngine;
-using NIM.UIManage;
 using NIMEngine.Platform.Nodes;
 using NIMEngine.Language;
+using NIM.UI;
 
 namespace NIM.ApplicationLayer
 {

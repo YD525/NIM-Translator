@@ -33,7 +33,7 @@ foreach ($entry in $manifest) {
     }
 }
 
-$previewXaml = Get-ChildItem -LiteralPath (Join-Path $ProjectRoot 'UIManagement\Preview') -Filter '*.xaml'
+$previewXaml = Get-ChildItem -LiteralPath (Join-Path $ProjectRoot 'UI\Preview') -Filter '*.xaml'
 $visibleGlyphPattern = '[▶►◀◄✕✖✓✔⚠⚙📁📄🔍]'
 foreach ($file in $previewXaml) {
     $text = Get-Content -LiteralPath $file.FullName -Raw

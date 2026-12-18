@@ -3,7 +3,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows;
 
-namespace NIM.UIManagement
+namespace NIM.UI
 {
     public class DragAdorner : Adorner
     {
