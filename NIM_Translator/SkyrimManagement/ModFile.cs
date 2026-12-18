@@ -605,10 +605,6 @@ namespace NIM.SkyrimManagement
                 if (CanSet)
                 {
                     var Link = LinkRef;
-                    if (Link[Row.Key] != null)
-                    {
-                        CanSet = false;
-                    }
 
                     if (CanSet)
                     {

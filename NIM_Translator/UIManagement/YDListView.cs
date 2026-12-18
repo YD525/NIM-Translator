@@ -132,11 +132,6 @@ public class FakeGrid
 
     public void SyncData(ModFile Mod,out bool IsCloud)
     {
-        if (this.Key == "D1A0A")
-        { 
-        
-        }
-
         ApplyDictionary(Mod);
 
         IsCloud = false;
