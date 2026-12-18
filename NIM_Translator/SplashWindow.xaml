@@ -107,23 +107,24 @@
                     </Label>
                 </StackPanel>
 
-                <StackPanel x:Name="FailurePanel" Grid.Row="0" Grid.RowSpan="2" Margin="28,34,28,18"
+                <!---->
+                    <!--<StackPanel x:Name="FailurePanel" Grid.Row="0" Grid.RowSpan="2" Margin="28,34,28,18"
                        VerticalAlignment="Center" Visibility="Collapsed">
                     <TextBlock FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
-                          Foreground="{StaticResource PreviewBrushTextPrimary}"
+                          Foreground="{DynamicResource PreviewBrushTextPrimary}"
                           Text="{localization:PreviewMessage Startup_Failed_Title}" />
                     <TextBlock Margin="0,10,0,16" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
-                          Foreground="{StaticResource PreviewBrushTextSecondary}"
+                          Foreground="{DynamicResource PreviewBrushTextSecondary}"
                           Text="{localization:PreviewMessage Startup_Failed_Message}" />
                     <TextBlock x:Name="FailureDetail" Margin="0,0,0,12" FontSize="10" TextAlignment="Center"
-                          Foreground="{StaticResource PreviewBrushTextMuted}" />
+                          Foreground="{DynamicResource PreviewBrushTextMuted}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button MinWidth="90" Style="{StaticResource PreviewButtonPrimary}" Click="Retry_Click"
+                        <Button MinWidth="90" Style="{DynamicResource PreviewButtonPrimary}" Click="Retry_Click"
                            Content="{localization:PreviewMessage Startup_Retry_Action}" />
-                        <Button MinWidth="90" Margin="8,0,0,0" Style="{StaticResource PreviewButtonSecondary}" Click="Exit_Click"
+                        <Button MinWidth="90" Margin="8,0,0,0" Style="{DynamicResource PreviewButtonSecondary}" Click="Exit_Click"
                            Content="{localization:PreviewMessage Startup_Exit_Action}" />
                     </StackPanel>
-                </StackPanel>
+                </StackPanel>-->
 
                 <Border Grid.Row="2" Background="{DynamicResource PrimaryBrush}" CornerRadius="0 0 8 8">
                 </Border>

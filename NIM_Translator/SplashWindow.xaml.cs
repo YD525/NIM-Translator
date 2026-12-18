@@ -89,7 +89,7 @@ namespace NIM
 
             _isInitializing = true;
             LoadingPanel.Visibility = Visibility.Visible;
-            FailurePanel.Visibility = Visibility.Collapsed;
+            //FailurePanel.Visibility = Visibility.Collapsed;
             SetLogMessage("Startup_Initializing");
             _diagnostics.Record(PreviewDiagnosticSeverity.Information, "startup.initialization.started");
             try
@@ -117,11 +117,12 @@ namespace NIM
                     PreviewDiagnosticSeverity.Error,
                     "startup.initialization.failed",
                     exception.GetType().Name);
-                FailureDetail.Text = PreviewMessageCatalog.Format(
-                    "Startup_Failed_Detail",
-                    exception.GetType().Name);
+
+                //FailureDetail.Text = PreviewMessageCatalog.Format("Startup_Failed_Detail",exception.GetType().Name);
                 LoadingPanel.Visibility = Visibility.Collapsed;
-                FailurePanel.Visibility = Visibility.Visible;
+                //FailurePanel.Visibility = Visibility.Visible;
+
+                MessageBoxExtend.Show(this,"Error", "Startup.initialization.failed\n" + PreviewMessageCatalog.Format("Startup_Failed_Detail", exception.GetType().Name),PreviewDialogSeverity.Error);
             }
             finally
             {
