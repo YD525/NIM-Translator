@@ -23,8 +23,7 @@ namespace NIM
             _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
 
             InitializeComponent();
-
-          
+            WindowButtons.Click += WindowButtons_Click;
         }
 
         private void RunModern()
@@ -147,6 +146,14 @@ namespace NIM
                     IsLeftMouseDown = false;
                 }
                 catch { }
+            }
+        }
+
+        private void WindowButtons_Click(object sender, string Key)
+        {
+            if (Key == "Close")
+            {
+                NIMApp.CloseAll();
             }
         }
     }

@@ -4,16 +4,22 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:NIM"
+        xmlns:controls="clr-namespace:NIM.Controls"
         Style="{DynamicResource DefWin}"
         mc:Ignorable="d"
         Title="Select Layout" Height="380" Width="640" WindowStartupLocation="CenterScreen">
-    <Border Background="#FF282828" CornerRadius="12" MouseDown="WinHead_MouseLeftButtonDown">
+    
+    <Border Background="#FF282828" CornerRadius="9" MouseDown="WinHead_MouseLeftButtonDown">
         <Grid>
-            <Grid Panel.ZIndex="999">
-                <Border VerticalAlignment="Top" Style="{DynamicResource BlockButton}" PreviewMouseDown="Close_PreviewMouseDown" HorizontalAlignment="Right" Margin="0,10,10,0" Cursor="Hand">
-                    <ContentControl Style="{DynamicResource CloseIconStyle}"/>
-                </Border>
-            </Grid>
+            <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
+                <controls:WindowControlButtons.ButtonItems>
+                    <controls:WindowButtonItem Key="Close">
+                        <Canvas Width="10" Height="10">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="White" StrokeThickness="1"/>
+                        </Canvas>
+                    </controls:WindowButtonItem>
+                </controls:WindowControlButtons.ButtonItems>
+            </controls:WindowControlButtons>
 
             <Grid Margin="24,30,24,24">
                 <Grid.RowDefinitions>
