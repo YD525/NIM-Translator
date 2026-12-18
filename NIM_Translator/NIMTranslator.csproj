@@ -158,7 +158,7 @@
     <Compile Include="UI\Controls\Main\Tabs\DragAdorner.cs" />
     <Compile Include="UI\Controls\Main\GridLengthAnimation.cs" />
     <Compile Include="UI\Controls\Records\LineRenderer.cs" />
-    <Compile Include="LogHelper.cs" />
+    <Compile Include="APP\LogHelper.cs" />
     <Compile Include="UI\Wins\Main\MultiWindowController.cs" />
     <Compile Include="UI\Controls\Main\Nav\PageSwitcher.cs" />
     <Compile Include="UI\Controls\Main\Chart\ChartHelper.cs" />
@@ -192,7 +192,7 @@
     <Compile Include="UI\Wins\Main\DataBaseView.xaml.cs">
       <DependentUpon>DataBaseView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="NIMApp.cs" />
+    <Compile Include="APP\NIMApp.cs" />
     <Compile Include="APP\IDE\CompleteHelper.cs" />
     <Compile Include="UI\Wins\Translation\HistoryWindow.xaml.cs">
       <DependentUpon>HistoryWindow.xaml</DependentUpon>
