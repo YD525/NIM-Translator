@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using NIM.ApplicationLayer;
+using NIM.UI;
 using NIM.UI.Preview;
 
 namespace NIM
@@ -20,6 +21,8 @@ namespace NIM
         internal ChooseLayout(PreviewDiagnosticService diagnostics)
         {
             NIMApp.SelfSetting.ReadConfig();
+            MultiWindowController.SetThemeColor(NIMApp.SelfSetting.ThemeColor, NIMApp.SelfSetting.HighlightColor);
+
             _diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
 
             InitializeComponent();

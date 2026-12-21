@@ -78,7 +78,9 @@ namespace NIM
             return B;
         }
 
-        
+        private Color? _LastThemeColor = null;
+        private Color? _LastHighlightColor = null;
+
         public void SetThemeColor(Color ThemeColor, Color HighlightColor)
         {
             if (!Dispatcher.CheckAccess())
@@ -86,6 +88,12 @@ namespace NIM
                 Dispatcher.BeginInvoke(new Action(() => SetThemeColor(ThemeColor, HighlightColor)));
                 return;
             }
+
+            if (_LastThemeColor == ThemeColor && _LastHighlightColor == HighlightColor)
+                return;
+
+            _LastThemeColor = ThemeColor;
+            _LastHighlightColor = HighlightColor;
 
             double Luminance = Luma(ThemeColor);
             bool IsDark = Luminance < 128.0;

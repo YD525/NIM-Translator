@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -17,15 +18,23 @@ namespace NIM.UI
         public static HistoryWindow HistoryWin = null;
         public static CodeView CodeWin = null;
 
-        public static void SetThemeColor(Color MainColor,Color SelectedColor)
+        private static Color? _ThemeColor = null;
+        private static Color? _HighlightColor = null;
+
+        public static void SetThemeColor(Color? ThemeColor, Color? HighlightColor)
         {
+            MultiWindowController._ThemeColor = ThemeColor;
+            MultiWindowController._HighlightColor = HighlightColor;
+
             if (HistoryWin != null)
             {
-                HistoryWin.SetThemeColor(MainColor,SelectedColor);
+                if (ThemeColor != null && HighlightColor != null)
+                    HistoryWin.SetThemeColor((Color)ThemeColor, (Color)HighlightColor);
             }
             if (TrackingWin != null)
             {
-                TrackingWin.SetThemeColor(MainColor, SelectedColor);
+                if (ThemeColor != null && HighlightColor != null)
+                    TrackingWin.SetThemeColor((Color)ThemeColor, (Color)HighlightColor);
             }
         }
 
@@ -43,11 +52,23 @@ namespace NIM.UI
             {
                 HistoryWin = new HistoryWindow(NIM_Engine.GetFileUniqueKey());
                 HistoryWin.Show();
+
+                if (_ThemeColor != null && _HighlightColor != null)
+                {
+                    HistoryWin.SetThemeColor((Color)_ThemeColor,(Color)_HighlightColor);
+                }
+
                 HistoryWin.UpdateFollowPosition();
             }
             else
             {
                 HistoryWin.Show();
+
+                if (_ThemeColor != null && _HighlightColor != null)
+                {
+                    HistoryWin.SetThemeColor((Color)_ThemeColor, (Color)_HighlightColor);
+                }
+
                 HistoryWin.UpdateFollowPosition();
                 HistoryWin.RefreshData();
             }
@@ -101,11 +122,21 @@ namespace NIM.UI
             {
                 TrackingWin = new RecordTracking(Mod, Win);   
                 TrackingWin.Show();
+
+                if (_ThemeColor != null && _HighlightColor != null)
+                {
+                    TrackingWin.SetThemeColor((Color)_ThemeColor, (Color)_HighlightColor);
+                }
                 //TrackingWin.SetThemeColor(Colors.Orange,Colors.Yellow);//Test
             }
             else
             {
-                TrackingWin.ModRef = Mod;                     
+                TrackingWin.ModRef = Mod;
+
+                if (_ThemeColor != null && _HighlightColor != null)
+                {
+                    TrackingWin.SetThemeColor((Color)_ThemeColor, (Color)_HighlightColor);
+                }
             }
         }
 

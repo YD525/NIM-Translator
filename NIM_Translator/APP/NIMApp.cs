@@ -244,6 +244,12 @@ namespace NIM
 
         public NIMLayout Layout { get; set; } = NIMLayout.Null;
 
+        #region UI
+
+        public Color? ThemeColor { get; set; } = null;
+        public Color? HighlightColor { get; set; } = null;
+
+        #endregion
         public void ReadConfig()
         {
             try
@@ -301,6 +307,9 @@ namespace NIM
                             this.CustomFilterStr = GetSetting.CustomFilterStr;
 
                             this.Layout = GetSetting.Layout;
+
+                            this.ThemeColor = GetSetting.ThemeColor;
+                            this.HighlightColor = GetSetting.HighlightColor;
                         }
                     }
                     else
