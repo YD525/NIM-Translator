@@ -161,7 +161,7 @@ namespace NIM.UI
                 }
 
                 ReSetHistoryPointer();
-                CurrentHistory?.RefreshData();
+                MultiWindowController.HistoryWin?.RefreshData();
 
                 //Automatically shrink records when there are more than 10,000 records.
                 HistoryDBCache.CompactHistory(NIM_Engine.GetFileUniqueKey());
@@ -1503,7 +1503,7 @@ namespace NIM.UI
                 {
                     ApplyTranslatedText();
                     ReSetHistoryPointer();
-                    CurrentHistory?.RefreshData();
+                    MultiWindowController.HistoryWin?.RefreshData();
                 }
 
                 return;
@@ -1522,7 +1522,7 @@ namespace NIM.UI
 
                     TranslateCurrent();
                     ReSetHistoryPointer();
-                    CurrentHistory?.RefreshData();
+                    MultiWindowController.HistoryWin?.RefreshData();
                 }
 
                 return;
@@ -1608,7 +1608,7 @@ namespace NIM.UI
                     }
                 }
 
-                CurrentHistory?.RefreshData();
+                MultiWindowController.HistoryWin?.RefreshData();
             }
         }
 
@@ -1682,7 +1682,7 @@ namespace NIM.UI
         {
             ApplyTranslatedText();
             ReSetHistoryPointer();
-            CurrentHistory?.RefreshData();
+            MultiWindowController.HistoryWin?.RefreshData();
         }
 
         private void Translate_PreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -1695,7 +1695,7 @@ namespace NIM.UI
 
             TranslateCurrent();
             ReSetHistoryPointer();
-            CurrentHistory?.RefreshData();
+            MultiWindowController.HistoryWin?.RefreshData();
         }
 
 
@@ -2328,11 +2328,7 @@ namespace NIM.UI
             TranslatorHub.TryGetLink(out P_Dict<string, P_String> Link);
             Link?.Clear();
 
-            if (CurrentHistory != null)
-            {
-                CurrentHistory.Close();
-                CurrentHistory = null;
-            }
+            MultiWindowController.CloseHistoryWin();
         }
 
         private void Mask_MouseDown(object sender, MouseButtonEventArgs e)
@@ -2379,7 +2375,6 @@ namespace NIM.UI
             }).Start();
         }
 
-        public static HistoryWindow CurrentHistory = null;
         private void ShowHistory(object sender, MouseButtonEventArgs e)
         {
             ShowHistory();
@@ -2387,21 +2382,7 @@ namespace NIM.UI
 
         public void ShowHistory()
         {
-            if (TranslateView.CurrentHistory == null)
-            {
-                TranslateView.CurrentHistory = new HistoryWindow(NIM_Engine.GetFileUniqueKey());
-
-                TranslateView.CurrentHistory.Show();
-                TranslateView.CurrentHistory.UpdateFollowPosition();
-                //TranslateView.CurrentHistory.SetThemeColor(Colors.White,Colors.Yellow);//Test
-            }
-            else
-            {
-                TranslateView.CurrentHistory.FileUniqueKey = NIM_Engine.GetFileUniqueKey();
-
-                TranslateView.CurrentHistory.UpdateFollowPosition();
-                TranslateView.CurrentHistory.RefreshData();
-            }
+            MultiWindowController.OpenHistoryWin();
         }
 
       

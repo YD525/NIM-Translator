@@ -410,10 +410,7 @@ namespace NIM
                                 LogView.Visibility = Visibility.Collapsed;
                             }
 
-                            if (TranslateView.CurrentHistory != null)
-                            {
-                                TranslateView.CurrentHistory.Visibility = Visibility.Hidden;
-                            }
+                            MultiWindowController.HideHistoryWin();
 
                             YDChart.Stop();
                             PageIndex = 0;
@@ -438,12 +435,9 @@ namespace NIM
                                 LogView.Visibility = Visibility.Collapsed;
                             }
 
-                            if (TranslateView.CurrentHistory != null)
-                            {
-                                TranslateView.CurrentHistory.Visibility = Visibility.Hidden;
-                            }
+                            MultiWindowController.HideHistoryWin();
 
-                            PageIndex = 1;
+                             PageIndex = 1;
                             StopLexGlowLoop();
 
                             if (ActiveTab?.Mod?.StateControlCode == StateControl.Run)
@@ -460,10 +454,7 @@ namespace NIM
                         break;
                     case "TransHub":
                         {
-                            if (TranslateView.CurrentHistory != null)
-                            {
-                                TranslateView.CurrentHistory.Visibility = Visibility.Visible;
-                            }
+                            MultiWindowController.HideHistoryWin();
 
                             YDChart.Stop();
                             PageIndex = 2;
@@ -485,10 +476,7 @@ namespace NIM
                                 LogView.Visibility = Visibility.Collapsed;
                             }
 
-                            if (TranslateView.CurrentHistory != null)
-                            {
-                                TranslateView.CurrentHistory.Visibility = Visibility.Hidden;
-                            }
+                            MultiWindowController.HideHistoryWin();
 
                             YDChart.Stop();
                             PageIndex = 3;
@@ -794,7 +782,7 @@ namespace NIM
                 {
                     MultiWindowController.TrackSelection(ActiveTab.LastSetKey, this, ActiveTab.Mod);
 
-                    if (TranslateView.CurrentHistory != null)
+                    if (MultiWindowController.HistoryWin != null)
                     {
                         ActiveTab.ShowHistory();
                     }

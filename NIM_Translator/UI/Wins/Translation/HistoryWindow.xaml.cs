@@ -179,9 +179,9 @@ namespace NIM
             NIMApp.WorkWin.LocationChanged -= OwnerMainWindow_LocationChanged;
             NIMApp.WorkWin.SizeChanged -= OwnerMainWindow_SizeChanged;
 
-            if (TranslateView.CurrentHistory == this)
+            if (MultiWindowController.HistoryWin == this)
             {
-                TranslateView.CurrentHistory = null;
+                MultiWindowController.HistoryWin = null;
             }
         }
 

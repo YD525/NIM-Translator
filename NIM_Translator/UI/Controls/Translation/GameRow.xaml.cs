@@ -289,7 +289,7 @@ namespace NIM.Controls
 
                 Target.SyncData(NIMApp.WorkWin.ActiveTab.Mod, out bool IsCloud);
 
-                TranslateView.CurrentHistory?.RefreshData();
+                MultiWindowController.HistoryWin?.RefreshData();
                 NIMApp.WorkWin.ActiveTab.ReSetHistoryPointer();
             }
 
