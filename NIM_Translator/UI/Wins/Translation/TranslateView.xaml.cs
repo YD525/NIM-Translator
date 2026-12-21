@@ -957,7 +957,7 @@ namespace NIM.UI
                     {
                         var GetWritePath = DataHelper.ShowSaveFileDialog(Mod.FileName + ".json", "DSD (*.json)|*.json");
 
-                        var DSDFile = DSDConverter.RecordsToDSDFile(Mod, Mod.EspReader);
+                        var DSDFile = DSDConverter.RecordsToDSDFile(Mod);
                         if (DSDFile != null)
                         {
                             if (DSDFile.DSDItems.Count > 0)
@@ -1054,10 +1054,33 @@ namespace NIM.UI
             NIMApp.SelfSetting.SaveConfig();
         }
 
+        private void ImportDSDFile_Click(object sender, RoutedEventArgs e)
+        {
+            var Dialog = new System.Windows.Forms.OpenFileDialog();
+            Dialog.Title = "Please select a DSD file";
+            Dialog.Filter = "All files|*.*";
+            Dialog.Multiselect = false;
+
+            if (Dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                string SelectedFile = Dialog.FileName;
+
+                if (File.Exists(SelectedFile))
+                {
+                    var GetMap = DSDConverter.GetDSDKeysMap(this.Mod);//first Create Map
+                    var EffectRows = DSDConverter.DSDFileToRecords(Encoding.UTF8.GetString(DataHelper.ReadFile(SelectedFile)),GetMap,this.Mod);
+
+                    if (EffectRows > 0)
+                    {
+                        MessageBoxExtend.Show(this._Parent, "DSD", $"DSD imported successfully. {EffectRows} rows affected.", PreviewDialogSeverity.Information);
+                    }
+                }
+            }
+        }
         private void ImportRamCache_Click(object sender, RoutedEventArgs e)
         {
             var Dialog = new System.Windows.Forms.OpenFileDialog();
-            Dialog.Title = "Please select a file";
+            Dialog.Title = "Please select a RamCache file";
             Dialog.Filter = "All files|*.*";
             Dialog.Multiselect = false;
 
@@ -2372,5 +2395,7 @@ namespace NIM.UI
                 TranslateView.CurrentHistory.RefreshData();
             }
         }
+
+      
     }
 }
