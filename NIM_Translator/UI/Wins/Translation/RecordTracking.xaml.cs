@@ -29,7 +29,7 @@ namespace NIM
     {
         public string Text { get; }
         public string Emotion { get; set; }
-        public bool IsTitle { get; set; }   
+        public bool IsTitle { get; set; }
         public string Label { get; set; }
         public string Info { get; set; }
         public bool IsCurrent { get; set; }
@@ -43,25 +43,9 @@ namespace NIM
 
     public partial class RecordTracking : Window
     {
-        private static readonly SolidColorBrush CardBackgroundBrush;
-        private static readonly SolidColorBrush GrayTextBrush;
-        private static readonly SolidColorBrush HighlightTextBrush;
-
         private bool _NpcUserCollapsed = false;
         private bool _RelatedTextUserCollapsed = false;
         private bool _DialogueUserCollapsed = false;
-
-        static RecordTracking()
-        {
-            CardBackgroundBrush = UIHelper.GetBrush(UI_Brush.ControlBackgroundColor);
-            CardBackgroundBrush.Freeze();
-
-            GrayTextBrush = UIHelper.GetBrush(UI_Brush.DescriptionColor);
-            GrayTextBrush.Freeze();
-
-            HighlightTextBrush = UIHelper.GetBrush(UI_Brush.EditorPrimaryColor);
-            HighlightTextBrush.Freeze();
-        }
 
         private Window _Owner;
 
@@ -71,16 +55,17 @@ namespace NIM
 
         public ModFile ModRef = null;
 
-        public RecordTracking(ModFile Mod, Window Owner)
+        public RecordTracking(ModFile Mod, Window Owner, Color? ThemeColor = null, Color? HighlightColor = null)
         {
             InitializeComponent();
 
-            Resources["CardBrush"] = CardBackgroundBrush;
-            Resources["AccentBrush"] = HighlightTextBrush;
-            Resources["GrayBrush"] = GrayTextBrush;
-
             _Owner = Owner;
             this.ModRef = Mod;
+
+            if (ThemeColor.HasValue && HighlightColor.HasValue)
+            {
+                SetThemeColor(ThemeColor.Value, HighlightColor.Value);
+            }
 
             this.Owner = _Owner;
             this.Loaded += RecordTracking_Loaded;
@@ -91,6 +76,86 @@ namespace NIM
             _Owner.StateChanged += OwnerMainWindow_StateChanged;
             _Owner.Closed += OwnerMainWindow_Closed;
         }
+
+        // ================= Theme =================
+
+        private static Color Mix(Color A, Color B, double Amount)
+        {
+            if (Amount < 0.0) Amount = 0.0;
+            else if (Amount > 1.0) Amount = 1.0;
+
+            return Color.FromRgb(
+                (byte)(A.R + (B.R - A.R) * Amount),
+                (byte)(A.G + (B.G - A.G) * Amount),
+                (byte)(A.B + (B.B - A.B) * Amount));
+        }
+
+        private static double Luma(Color C)
+        {
+            return C.R * 0.299 + C.G * 0.587 + C.B * 0.114;
+        }
+
+        private static SolidColorBrush MakeBrush(Color C)
+        {
+            var B = new SolidColorBrush(C);
+            B.Freeze();
+            return B;
+        }
+
+        public void SetThemeColor(Color ThemeColor, Color HighlightColor)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => SetThemeColor(ThemeColor, HighlightColor)));
+                return;
+            }
+
+            double Luminance = Luma(ThemeColor);
+            bool IsDark = Luminance < 128.0;
+
+            byte LumaByte = (byte)Luminance;
+            Color NeutralBase = Color.FromRgb(LumaByte, LumaByte, LumaByte);
+            Color DominantBase = Mix(ThemeColor, NeutralBase, 0.15);
+
+            Color Card, BorderSoft, BorderStrong, TextPrimary, TextSecondary, Accent;
+
+            if (IsDark)
+            {
+                Card = Mix(DominantBase, Colors.White, 0.08);
+                BorderSoft = Mix(DominantBase, Colors.White, 0.16);
+                BorderStrong = Mix(DominantBase, Colors.White, 0.28);
+                TextPrimary = Mix(Colors.White, NeutralBase, 0.15);
+                TextSecondary = Mix(Colors.White, NeutralBase, 0.50);
+                Accent = Mix(DominantBase, Colors.White, 0.75);
+            }
+            else
+            {
+                Card = Mix(DominantBase, Colors.Black, 0.06);
+                BorderSoft = Mix(DominantBase, Colors.Black, 0.14);
+                BorderStrong = Mix(DominantBase, Colors.Black, 0.26);
+                TextPrimary = Mix(Colors.Black, NeutralBase, 0.16);
+                TextSecondary = Mix(Colors.Black, NeutralBase, 0.50);
+                Accent = Mix(DominantBase, Colors.Black, 0.55);
+            }
+
+            Color OnHighlight = Luma(HighlightColor) >= 140.0 ? Colors.Black : Colors.White;
+            Color OnTitleBadge = Luma(TextSecondary) >= 140.0 ? Colors.Black : Colors.White;
+
+            Resources["WinBackgroundBrush"] = MakeBrush(ThemeColor);
+            Resources["WinBorderBrush"] = MakeBrush(BorderSoft);
+            Resources["CardBrush"] = MakeBrush(Card);
+            Resources["TextBrush"] = MakeBrush(TextPrimary);
+            Resources["SubTextBrush"] = MakeBrush(TextSecondary);
+            Resources["AccentBrush"] = MakeBrush(Accent);
+            Resources["HighlightBrush"] = MakeBrush(HighlightColor);
+            Resources["HighlightTextBrush"] = MakeBrush(OnHighlight);
+            Resources["TitleBadgeBrush"] = MakeBrush(TextSecondary);
+            Resources["TitleBadgeTextBrush"] = MakeBrush(OnTitleBadge);
+            Resources["ScrollThumbBrush"] = MakeBrush(BorderStrong);
+            Resources["ScrollThumbHoverBrush"] = MakeBrush(TextSecondary);
+        }
+
+        // ================= Window follow =================
 
         private void RecordTracking_Loaded(object Sender, RoutedEventArgs E)
         {
@@ -170,6 +235,8 @@ namespace NIM
             this.Height = _Owner.ActualHeight;
         }
 
+        // ================= Sections =================
+
         private void NpcHeader_PreviewMouseDown(object Sender, MouseButtonEventArgs E)
         {
             ToggleSection(NpcContentHost, NpcRow, NpcChevronRotate, ref _NpcExpanded, ref _NpcUserCollapsed);
@@ -241,6 +308,8 @@ namespace NIM
             Row.BeginAnimation(RowDefinition.HeightProperty, HeightAnimation);
             ChevronRotate.BeginAnimation(RotateTransform.AngleProperty, RotateAnimation);
         }
+
+        // ================= Data =================
 
         public void ClearNpc() => NpcList.ItemsSource = null;
 
@@ -378,7 +447,7 @@ namespace NIM
             if (Item.SubOffset == 0)
             {
                 Emotion = "Tittle";
-                IsTitle = true;   
+                IsTitle = true;
             }
 
             string Text = ResolveText(Mod, GetRecord, true);
@@ -386,7 +455,7 @@ namespace NIM
             return new TrackingCard(Text)
             {
                 Emotion = Emotion,
-                IsTitle = IsTitle,   
+                IsTitle = IsTitle,
                 Label = "Linked",
                 Info = "  #" + GetRecord.ParentSig + " " + GetRecord.ChildSig + " #" + GetRecord.UniqueKey,
                 IsCurrent = CurrentKey == GetRecord.UniqueKey,
@@ -426,6 +495,8 @@ namespace NIM
         {
             MultiWindowController.TrackingWin = null;
         }
+
+        // ================= Scrolling =================
 
         private void ScrollIntoViewCentered(ScrollViewer Sv, FrameworkElement Element)
         {

@@ -2362,6 +2362,7 @@ namespace NIM.UI
 
                 TranslateView.CurrentHistory.Show();
                 TranslateView.CurrentHistory.UpdateFollowPosition();
+                //TranslateView.CurrentHistory.SetThemeColor(Colors.White,Colors.Yellow);//Test
             }
             else
             {

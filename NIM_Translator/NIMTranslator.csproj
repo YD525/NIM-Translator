@@ -159,7 +159,7 @@
     <Compile Include="UI\Controls\Main\GridLengthAnimation.cs" />
     <Compile Include="UI\Controls\Records\LineRenderer.cs" />
     <Compile Include="APP\LogHelper.cs" />
-    <Compile Include="UI\Wins\Main\MultiWindowController.cs" />
+    <Compile Include="APP\MultiWindowController.cs" />
     <Compile Include="UI\Controls\Main\Nav\PageSwitcher.cs" />
     <Compile Include="UI\Controls\Main\Chart\ChartHelper.cs" />
     <Compile Include="UI\Controls\Main\GlassPanel.xaml.cs">
