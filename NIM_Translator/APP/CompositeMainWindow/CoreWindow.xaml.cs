@@ -89,6 +89,11 @@ namespace NIM.CompositeMainWindow
             NodeViewCtrl.TestBlinkAll();
         }
 
+        public static void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
+        { 
+        
+        }
+
 
         #endregion
 
