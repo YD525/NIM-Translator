@@ -760,6 +760,7 @@
                         </MenuItem>
                         <MenuItem Header="Import">
                             <MenuItem Header="Import RamCache File" Click="ImportRamCache_Click"/>
+                            <MenuItem Header="Import DSD File" Click="ImportDSDFile_Click"/>
                         </MenuItem>
                     </ContextMenu>
                 </Grid.ContextMenu>
