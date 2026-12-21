@@ -5,14 +5,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using NIMEngine.Engine.ADO;
 using NIM.UI;
 using NIMEngine.ADO;
 using NIMEngine.Memory;
-using NIMEngine.Translate;
 using NIM.ModParser;
 using NIM.EngineApi;
-using NIMEngine;
 using NIMEngine.Engine.Translate;
 
 namespace NIM
@@ -22,11 +21,17 @@ namespace NIM
         public int FileUniqueKey;
         private List<HistoryRecord> _AllRecords = new List<HistoryRecord>();
         private List<HistoryRecord> _FilteredRecords = new List<HistoryRecord>();
-        public HistoryWindow(int FileUniqueKey)
+
+        public HistoryWindow(int FileUniqueKey, Color? ThemeColor = null, Color? HighlightColor = null)
         {
             InitializeComponent();
 
             WindowButtons.Click += WindowButtons_Click;
+
+            if (ThemeColor.HasValue && HighlightColor.HasValue)
+            {
+                SetThemeColor(ThemeColor.Value, HighlightColor.Value);
+            }
 
             this.FileUniqueKey = FileUniqueKey;
 
@@ -39,6 +44,7 @@ namespace NIM
 
             this.PreviewKeyDown += Window_PreviewKeyDown;
         }
+
         private void WindowButtons_Click(object sender, string Key)
         {
             if (Key == "Close")
@@ -46,6 +52,100 @@ namespace NIM
                 this.Close();
             }
         }
+
+        // ================= Theme =================
+
+        private static Color Mix(Color A, Color B, double Amount)
+        {
+            if (Amount < 0.0) Amount = 0.0;
+            else if (Amount > 1.0) Amount = 1.0;
+
+            return Color.FromRgb(
+                (byte)(A.R + (B.R - A.R) * Amount),
+                (byte)(A.G + (B.G - A.G) * Amount),
+                (byte)(A.B + (B.B - A.B) * Amount));
+        }
+
+        private static double Luma(Color C)
+        {
+            return C.R * 0.299 + C.G * 0.587 + C.B * 0.114;
+        }
+
+        private static SolidColorBrush MakeBrush(Color C)
+        {
+            var B = new SolidColorBrush(C);
+            B.Freeze();
+            return B;
+        }
+
+        
+        public void SetThemeColor(Color ThemeColor, Color HighlightColor)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => SetThemeColor(ThemeColor, HighlightColor)));
+                return;
+            }
+
+            double Luminance = Luma(ThemeColor);
+            bool IsDark = Luminance < 128.0;
+
+            byte LumaByte = (byte)Luminance;
+            Color NeutralBase = Color.FromRgb(LumaByte, LumaByte, LumaByte);
+            Color DominantBase = Mix(ThemeColor, NeutralBase, 0.15);
+
+            Color Control, Header, Hover, BorderSoft, BorderStrong;
+            Color TextPrimary, TextSecondary, RowTint, ContextRow, MenuHover;
+
+            if (IsDark)
+            {
+                Control = Mix(DominantBase, Colors.White, 0.06);
+                Header = Mix(DominantBase, Colors.White, 0.10);
+                Hover = Mix(DominantBase, Colors.White, 0.14);
+                BorderSoft = Mix(DominantBase, Colors.White, 0.16);
+                BorderStrong = Mix(DominantBase, Colors.White, 0.28);
+                TextPrimary = Mix(Colors.White, NeutralBase, 0.15);
+                TextSecondary = Mix(Colors.White, NeutralBase, 0.50);
+                RowTint = Mix(Control, HighlightColor, 0.12);
+                ContextRow = Mix(Control, HighlightColor, 0.13);
+                MenuHover = BorderSoft;
+            }
+            else
+            {
+                Control = Mix(DominantBase, Colors.Black, 0.04);
+                Header = Mix(DominantBase, Colors.Black, 0.08);
+                Hover = Mix(DominantBase, Colors.Black, 0.12);
+                BorderSoft = Mix(DominantBase, Colors.Black, 0.14);
+                BorderStrong = Mix(DominantBase, Colors.Black, 0.26);
+                TextPrimary = Mix(Colors.Black, NeutralBase, 0.16);
+                TextSecondary = Mix(Colors.Black, NeutralBase, 0.50);
+                RowTint = Mix(Control, HighlightColor, 0.07);
+                ContextRow = Mix(Control, HighlightColor, 0.11);
+                MenuHover = Mix(DominantBase, Colors.Black, 0.10);
+            }
+
+            Color OnHighlight = Luma(HighlightColor) >= 140.0 ? Colors.Black : Colors.White;
+
+            Resources["WinBackgroundBrush"] = MakeBrush(ThemeColor);
+            Resources["WinBorderBrush"] = MakeBrush(BorderSoft);
+            Resources["ControlBrush"] = MakeBrush(Control);
+            Resources["HeaderBrush"] = MakeBrush(Header);
+            Resources["ControlBorderBrush"] = MakeBrush(BorderSoft);
+            Resources["TextBrush"] = MakeBrush(TextPrimary);
+            Resources["SubTextBrush"] = MakeBrush(TextSecondary);
+            Resources["HighlightBrush"] = MakeBrush(HighlightColor);
+            Resources["HighlightTextBrush"] = MakeBrush(OnHighlight);
+            Resources["HoverBrush"] = MakeBrush(Hover);
+            Resources["RowHoverBrush"] = MakeBrush(RowTint);
+            Resources["RowSelectedBrush"] = MakeBrush(RowTint);
+            Resources["ContextRowBrush"] = MakeBrush(ContextRow);
+            Resources["MenuBackgroundBrush"] = MakeBrush(Control);
+            Resources["MenuHoverBrush"] = MakeBrush(MenuHover);
+            Resources["ScrollThumbBrush"] = MakeBrush(BorderStrong);
+            Resources["ScrollThumbHoverBrush"] = MakeBrush(TextSecondary);
+        }
+
+        // ================= Window =================
 
         public void UpdateFollowPosition()
         {
@@ -82,7 +182,7 @@ namespace NIM
             if (TranslateView.CurrentHistory == this)
             {
                 TranslateView.CurrentHistory = null;
-            } 
+            }
         }
 
         private void Window_PreviewKeyDown(object Sender, KeyEventArgs E)
@@ -98,6 +198,8 @@ namespace NIM
                 E.Handled = true;
             }
         }
+
+        // ================= Data =================
 
         public string GetOriginal(string Key)
         {
@@ -246,6 +348,7 @@ namespace NIM
         {
             ApplyFilter();
         }
+
         private void RefreshClick(object Sender, MouseButtonEventArgs E)
         {
             RefreshData();
@@ -312,8 +415,11 @@ namespace NIM
                 catch { }
             }
         }
-    
+
+        // ================= Context menu =================
+
         private DataGridRow _ContextMenuRow;
+
         private void HistoryGrid_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
             var Element = e.OriginalSource as DependencyObject;
@@ -340,14 +446,12 @@ namespace NIM
             Row.Tag = "ContextMenu";
         }
 
-
-
         private void GoToMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (_ContextMenuRow?.Item is HistoryRecord Record)
             {
                 int ID = Record.Rowid;
-                var HistoryItem = HistoryDBCache.IDToHistoryItem(this.FileUniqueKey,ID);
+                var HistoryItem = HistoryDBCache.IDToHistoryItem(this.FileUniqueKey, ID);
 
                 if (HistoryItem != null)
                 {
@@ -369,10 +473,10 @@ namespace NIM
                 {
                     NIMApp.WorkWin.ActiveTab.TransListView.Goto(HistoryItem.Key);
 
-                    HistoryDBCache.SelectID(this.FileUniqueKey,ID);
+                    HistoryDBCache.SelectID(this.FileUniqueKey, ID);
 
                     var Row = NIMApp.WorkWin.ActiveTab.TransListView.KeyToFakeGrid(HistoryItem.Key);
- 
+
                     Row.SyncData(NIMApp.WorkWin.ActiveTab.Mod, out bool IsCloud);
 
                     var To = EngineDispatcher.GetTo();
@@ -425,6 +529,7 @@ namespace NIM
                 RefreshData();
             }
         }
+
         private void SetAsCurrentMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (_ContextMenuRow?.Item is HistoryRecord Record)

@@ -10,7 +10,6 @@ using NIM.UI;
 using NIM.SkyrimManagement;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Collections.Generic;
 
 namespace NIM
 {

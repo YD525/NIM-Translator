@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media;
 using System.Windows.Threading;
 using NIM.ModParser;
 using NIM.SkyrimManagement;
@@ -51,7 +52,8 @@ namespace NIM.UI
             if (TrackingWin == null)
             {
                 TrackingWin = new RecordTracking(Mod, Win);   
-                TrackingWin.Show();                       
+                TrackingWin.Show();
+                //TrackingWin.SetThemeColor(Colors.Orange,Colors.Yellow);//Test
             }
             else
             {
