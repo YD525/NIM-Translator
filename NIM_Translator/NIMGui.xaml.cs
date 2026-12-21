@@ -454,7 +454,10 @@ namespace NIM
                         break;
                     case "TransHub":
                         {
-                            MultiWindowController.HideHistoryWin();
+                            if (MultiWindowController.HistoryWin != null)
+                            {
+                                MultiWindowController.OpenHistoryWin();
+                            }
 
                             YDChart.Stop();
                             PageIndex = 2;
