@@ -11,12 +11,24 @@ using NIMEngine.Common;
 using NIM.SkyrimManagement;
 using NIMEngine.Engine.Translate;
 using NIM.Controls;
+using Newtonsoft.Json;
 
 public class FakeGrid
 {
     // Height is lazy: starts as a cheap estimate, becomes exact once the row is about to be realized.
     private double _Height = double.NaN;
     private bool _Measured = false;
+
+    [JsonProperty("Height")]
+    private double JsonHeight
+    {
+        get { return _Height; }
+        set
+        {
+            _Height = value;
+            _Measured = !double.IsNaN(value);
+        }
+    }
 
     public double Height
     {
@@ -52,6 +64,9 @@ public class FakeGrid
 
     public double Score { get; set; } = 0;
 
+    public FakeGrid()
+    {
+    }
     public FakeGrid(string Type, string Key, string Source, string Translated, double Score)
     {
         this.Type = Type;
