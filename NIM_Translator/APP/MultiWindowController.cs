@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using NIM.ModParser;
 using NIM.SkyrimManagement;
+using NIMEngine;
 using NIMEngine.Unit;
 
 namespace NIM.UI
@@ -13,7 +14,54 @@ namespace NIM.UI
     public class MultiWindowController
     {
         public static RecordTracking TrackingWin = null;
+        public static HistoryWindow HistoryWin = null;
         public static CodeView CodeWin = null;
+
+        public static void SetThemeColor(Color MainColor,Color SelectedColor)
+        {
+            if (HistoryWin != null)
+            {
+                HistoryWin.SetThemeColor(MainColor,SelectedColor);
+            }
+            if (TrackingWin != null)
+            {
+                TrackingWin.SetThemeColor(MainColor, SelectedColor);
+            }
+        }
+
+        public static void HideHistoryWin()
+        {
+            if (HistoryWin != null)
+            {
+                HistoryWin.Hide();
+            }
+        }
+
+        public static void OpenHistoryWin()
+        {
+            if (HistoryWin == null)
+            {
+                HistoryWin = new HistoryWindow(NIM_Engine.GetFileUniqueKey());
+                HistoryWin.Show();
+                HistoryWin.UpdateFollowPosition();
+            }
+            else
+            {
+                HistoryWin.Show();
+                HistoryWin.UpdateFollowPosition();
+                HistoryWin.RefreshData();
+            }
+        }
+
+        public static void CloseHistoryWin()
+        {
+            if (HistoryWin != null)
+            {
+                HistoryWin.Close();
+                HistoryWin = null;
+            }
+        }
+
         private static void CloseCodeWin()
         {
             if (CodeWin != null)
