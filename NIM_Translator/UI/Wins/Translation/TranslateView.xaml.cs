@@ -1056,25 +1056,33 @@ namespace NIM.UI
 
         private void ImportDSDFile_Click(object sender, RoutedEventArgs e)
         {
-            var Dialog = new System.Windows.Forms.OpenFileDialog();
-            Dialog.Title = "Please select a DSD file";
-            Dialog.Filter = "All files|*.*";
-            Dialog.Multiselect = false;
+            var GetMap = DSDConverter.GetDSDKeysMap(this.Mod);//first Create Map
 
-            if (Dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            if (GetMap != null)
             {
-                string SelectedFile = Dialog.FileName;
+                var Dialog = new System.Windows.Forms.OpenFileDialog();
+                Dialog.Title = "Please select a DSD file";
+                Dialog.Filter = "All files|*.*";
+                Dialog.Multiselect = false;
 
-                if (File.Exists(SelectedFile))
+                if (Dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
-                    var GetMap = DSDConverter.GetDSDKeysMap(this.Mod);//first Create Map
-                    var EffectRows = DSDConverter.DSDFileToRecords(Encoding.UTF8.GetString(DataHelper.ReadFile(SelectedFile)),GetMap,this.Mod);
+                    string SelectedFile = Dialog.FileName;
 
-                    if (EffectRows > 0)
+                    if (File.Exists(SelectedFile))
                     {
-                        MessageBoxExtend.Show(this._Parent, "DSD", $"DSD imported successfully. {EffectRows} rows affected.", PreviewDialogSeverity.Information);
+                        var EffectRows = DSDConverter.DSDFileToRecords(Encoding.UTF8.GetString(DataHelper.ReadFile(SelectedFile)), GetMap, this.Mod);
+
+                        if (EffectRows > 0)
+                        {
+                            MessageBoxExtend.Show(this._Parent, "DSD", $"DSD imported successfully. {EffectRows} rows affected.", PreviewDialogSeverity.Information);
+                        }
                     }
                 }
+            }
+            else
+            {
+                MessageBoxExtend.Show(this._Parent, "DSD", $"Unsupported mod file format.", PreviewDialogSeverity.Information);
             }
         }
         private void ImportRamCache_Click(object sender, RoutedEventArgs e)
