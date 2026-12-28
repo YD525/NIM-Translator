@@ -5,9 +5,6 @@
              AutomationProperties.Name="{localization:PreviewMessage HistoryUpdate_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="HistoryPanel" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource PreviewBrushSurfacePrimary}" />
@@ -30,7 +27,7 @@
                     <Trigger Property="IsSelected" Value="True">
                         <Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
                         <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                         <Setter Property="BorderThickness" Value="3,0,0,0" />
                     </Trigger>
                 </Style.Triggers>
@@ -83,7 +80,7 @@
                                     <ListBox.ItemTemplate><DataTemplate><StackPanel><DockPanel>
                                         <TextBlock DockPanel.Dock="Right" FontSize="11" Foreground="{StaticResource PreviewBrushTextMuted}" Text="{Binding TimestampText}" />
                                         <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding EntryKey}" TextTrimming="CharacterEllipsis" />
-                                    </DockPanel><TextBlock Margin="0,4,0,0" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding StateText}" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
+                                    </DockPanel><TextBlock Margin="0,4,0,0" Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding StateText}" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
                                 </ListBox>
                             </Grid>
                         </Border>
@@ -175,7 +172,7 @@
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" FontSize="11"
-                                                       Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding StateText}" />
+                                                       Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding StateText}" />
                                             <TextBlock FontWeight="SemiBold" Text="{Binding Record}" TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                         <TextBlock Margin="0,4,0,0" FontSize="11" Text="{Binding CurrentSourceText}"
@@ -197,7 +194,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource PreviewBrushAccentGold}"
+                            <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource PreviewBrushAccent}"
                                        Text="{Binding SelectedComparisonItem.StateText}" />
                             <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushTextPrimary}"
                                        Text="{Binding SelectedComparisonItem.Record}" />

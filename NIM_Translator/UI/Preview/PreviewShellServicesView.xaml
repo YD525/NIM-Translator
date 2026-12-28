@@ -5,9 +5,6 @@
              AutomationProperties.Name="{localization:PreviewMessage ShellServices_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="ShellServicesTab" TargetType="TabItem">
                 <Setter Property="Padding" Value="14,8" />
@@ -32,7 +29,7 @@
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -66,7 +63,7 @@
                         <StackPanel Margin="0,16,8,0">
                             <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushTextPrimary}"
                                        Text="{localization:PreviewMessage Shell_Product_Name}" />
-                            <TextBlock Margin="0,4,0,18" Foreground="{StaticResource PreviewBrushAccentGold}"
+                            <TextBlock Margin="0,4,0,18" Foreground="{DynamicResource PreviewBrushAccent}"
                                        Text="{Binding ProductVersion, StringFormat=Version {0}}" />
                             <ItemsControl ItemsSource="{Binding Components}">
                                 <ItemsControl.ItemTemplate>

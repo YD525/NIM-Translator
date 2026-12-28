@@ -10,8 +10,8 @@
     <Color x:Key="PreviewColorTextPrimary">#FFF2F2F2</Color>
     <Color x:Key="PreviewColorTextSecondary">#FFBFBFBF</Color>
     <Color x:Key="PreviewColorTextMuted">#FF888888</Color>
-    <Color x:Key="PreviewColorAccentGold">#FFFAE306</Color>
-    <Color x:Key="PreviewColorAccentGoldSoft">#FFF7F1BA</Color>
+    <Color x:Key="PreviewColorAccent">#FFFAE306</Color>
+    <Color x:Key="PreviewColorAccentSoft">#FFF7F1BA</Color>
     <Color x:Key="PreviewColorActionBlue">#FF0B74D1</Color>
     <Color x:Key="PreviewColorFocusBlue">#FF4D8CF7</Color>
     <Color x:Key="PreviewColorSuccess">#FF55B879</Color>
@@ -28,15 +28,16 @@
     <SolidColorBrush x:Key="PreviewBrushTextPrimary" Color="{StaticResource PreviewColorTextPrimary}" />
     <SolidColorBrush x:Key="PreviewBrushTextSecondary" Color="{StaticResource PreviewColorTextSecondary}" />
     <SolidColorBrush x:Key="PreviewBrushTextMuted" Color="{StaticResource PreviewColorTextMuted}" />
-    <SolidColorBrush x:Key="PreviewBrushAccentGold" Color="{StaticResource PreviewColorAccentGold}" />
-    <SolidColorBrush x:Key="PreviewBrushAccentGoldSoft" Color="{StaticResource PreviewColorAccentGoldSoft}" />
+    <SolidColorBrush x:Key="PreviewBrushAccent" Color="{DynamicResource PreviewColorAccent}" />
+    <SolidColorBrush x:Key="PreviewBrushAccentSoft" Color="{DynamicResource PreviewColorAccentSoft}" />
     <SolidColorBrush x:Key="PreviewBrushActionBlue" Color="{StaticResource PreviewColorActionBlue}" />
     <SolidColorBrush x:Key="PreviewBrushFocusBlue" Color="{StaticResource PreviewColorFocusBlue}" />
     <SolidColorBrush x:Key="PreviewBrushSuccess" Color="{StaticResource PreviewColorSuccess}" />
     <SolidColorBrush x:Key="PreviewBrushWarning" Color="{StaticResource PreviewColorWarning}" />
     <SolidColorBrush x:Key="PreviewBrushError" Color="{StaticResource PreviewColorError}" />
     <SolidColorBrush x:Key="PreviewBrushInformation" Color="{StaticResource PreviewColorInformation}" />
-
+    <SolidColorBrush x:Key="PreviewBrushAccentBlue" Color="{StaticResource PreviewColorActionBlue}" />
+    
     <FontFamily x:Key="PreviewFontFamilyUi">Segoe UI</FontFamily>
     <FontFamily x:Key="PreviewFontFamilyCode">Cascadia Mono, Consolas</FontFamily>
     <sys:Double x:Key="PreviewFontSizeCaption">11</sys:Double>

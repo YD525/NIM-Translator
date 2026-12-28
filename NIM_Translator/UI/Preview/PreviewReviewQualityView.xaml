@@ -5,9 +5,6 @@
              AutomationProperties.Name="{localization:PreviewMessage ReviewQuality_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="ReviewListItem" TargetType="ListBoxItem">
                 <Setter Property="Padding" Value="10,7" />
@@ -24,7 +21,7 @@
                     <Trigger Property="IsSelected" Value="True">
                         <Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
                         <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                         <Setter Property="BorderThickness" Value="3,0,0,0" />
                     </Trigger>
                 </Style.Triggers>
@@ -127,7 +124,7 @@
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" FontSize="11"
-                                                       Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding ReviewStateText}" />
+                                                       Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding ReviewStateText}" />
                                             <TextBlock FontWeight="SemiBold" Text="{Binding Record}" TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                         <TextBlock Margin="0,4,0,0" FontSize="11" Text="{Binding SourceText}"
@@ -178,7 +175,7 @@
                                    Text="{localization:PreviewMessage Review_Context_Title}" />
                         <TextBlock Margin="0,16,0,3" Foreground="{StaticResource PreviewBrushTextMuted}"
                                    Text="{localization:PreviewMessage Review_State_Label}" />
-                        <TextBlock Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding SelectedEntry.ReviewStateText}" />
+                        <TextBlock Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding SelectedEntry.ReviewStateText}" />
                         <TextBlock Margin="0,14,0,3" Foreground="{StaticResource PreviewBrushTextMuted}"
                                    Text="{localization:PreviewMessage Review_Provenance_Label}" />
                         <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding SelectedEntry.Provenance}" />
@@ -269,7 +266,7 @@
                         <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding SelectedFinding.Source}" />
                         <TextBlock Margin="0,14,0,3" Foreground="{StaticResource PreviewBrushTextMuted}"
                                    Text="{localization:PreviewMessage Quality_Resolution_Label}" />
-                        <TextBlock Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding SelectedFinding.ResolutionText}" />
+                        <TextBlock Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding SelectedFinding.ResolutionText}" />
                         <Separator Margin="0,18" Background="{StaticResource PreviewBrushBorder}" />
                         <Button Margin="0,0,0,8" Style="{StaticResource PreviewButtonPrimary}"
                                 Command="{Binding GoToEntryCommand}"
@@ -307,7 +304,7 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Margin="16,0,0,0" Foreground="{StaticResource PreviewBrushTextMuted}"
                            Text="{localization:PreviewMessage ReviewQuality_Shortcuts_Hint}" />
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}"
                            AutomationProperties.LiveSetting="Polite"
                            Text="{Binding ExportReadinessText}" />
             </DockPanel>

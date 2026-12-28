@@ -6,7 +6,6 @@
              AutomationProperties.Name="{localization:PreviewMessage Advanced_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" /></ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="AdvancedCard" TargetType="Border">
                 <Setter Property="Margin" Value="0,0,0,12" /><Setter Property="Padding" Value="18" />
@@ -21,7 +20,7 @@
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" /></Trigger>
                     <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
-                        <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" /><Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                        <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" /><Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                         <Setter Property="BorderThickness" Value="0,0,0,3" /></Trigger>
                 </Style.Triggers>
             </Style>
@@ -35,7 +34,7 @@
                 <Setter Property="FocusVisualStyle" Value="{StaticResource PreviewFocusVisual}" />
                 <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" /></Trigger>
                     <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" /><Setter Property="BorderThickness" Value="3,0,0,0" /></Trigger></Style.Triggers>
+                        <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" /><Setter Property="BorderThickness" Value="3,0,0,0" /></Trigger></Style.Triggers>
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -130,7 +129,7 @@
                         <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Database_Description}" TextWrapping="Wrap" />
                         <Border Margin="0,18" Padding="14" Background="{StaticResource PreviewBrushSurfaceInteractive}" BorderBrush="{StaticResource PreviewBrushWarning}" BorderThickness="3,0,0,0">
                             <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{localization:PreviewMessage Advanced_Database_MutationWarning}" TextWrapping="Wrap" /></Border>
-                        <DockPanel Margin="0,0,0,8"><TextBlock DockPanel.Dock="Right" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding DatabaseModeText}" />
+                        <DockPanel Margin="0,0,0,8"><TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding DatabaseModeText}" />
                             <TextBlock Foreground="{StaticResource PreviewBrushTextMuted}" Text="{localization:PreviewMessage Advanced_Database_Query_Label}" /></DockPanel>
                         <TextBox Height="100" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
                                  Style="{StaticResource PreviewTextBox}" Text="{Binding DatabaseQuery, UpdateSourceTrigger=PropertyChanged}" />
@@ -148,7 +147,7 @@
                     <Border Style="{StaticResource AdvancedCard}"><StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Telemetry_Title}" />
                         <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Telemetry_Description}" TextWrapping="Wrap" />
                         <ItemsControl Margin="0,18" ItemsSource="{Binding TokenUsage}"><ItemsControl.ItemTemplate><DataTemplate><Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding Key}" /><TextBlock Grid.Column="1" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{Binding Value, StringFormat={}{0:N0} tokens}" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                            <TextBlock Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding Key}" /><TextBlock Grid.Column="1" Foreground="{DynamicResource PreviewBrushAccent}" Text="{Binding Value, StringFormat={}{0:N0} tokens}" /></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                         <StackPanel Orientation="Horizontal"><Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding RefreshTelemetryCommand}" Content="{localization:PreviewMessage Common_Action_Refresh}" />
                             <Button Margin="0,0,8,0" Style="{StaticResource PreviewButtonSecondary}" Command="{Binding PauseTelemetryCommand}" Content="{Binding TelemetryPauseText}" />
                             <Button Style="{StaticResource PreviewButtonDanger}" Command="{Binding ClearTelemetryCommand}" Content="{localization:PreviewMessage Advanced_Telemetry_Clear_Action}" /></StackPanel>
@@ -157,10 +156,10 @@
                 <StackPanel Visibility="{Binding IsPresetsVisible, Converter={StaticResource BooleanToVisibility}}">
                     <Border Style="{StaticResource AdvancedCard}"><StackPanel><TextBlock Style="{StaticResource AdvancedHeading}" Text="{localization:PreviewMessage Advanced_Presets_Title}" />
                         <TextBlock Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Presets_Description}" TextWrapping="Wrap" Margin="0,0,0,16" />
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Description}" TextWrapping="Wrap" />
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Description}" TextWrapping="Wrap" />
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Description}" TextWrapping="Wrap" />
-                        <TextBlock FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccentGold}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Title}" /><TextBlock Margin="0,4,0,0" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Balanced_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Quality_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Title}" /><TextBlock Margin="0,4,0,14" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Speed_Description}" TextWrapping="Wrap" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Title}" /><TextBlock Margin="0,4,0,0" Foreground="{StaticResource PreviewBrushTextSecondary}" Text="{localization:PreviewMessage Advanced_Preset_Custom_Description}" TextWrapping="Wrap" />
                     </StackPanel></Border>
                 </StackPanel>
             </Grid>

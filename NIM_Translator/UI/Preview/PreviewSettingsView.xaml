@@ -5,9 +5,6 @@
              AutomationProperties.Name="{localization:PreviewMessage Settings_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="SettingsCard" TargetType="Border">
                 <Setter Property="Margin" Value="0,0,0,12" />
@@ -40,7 +37,7 @@
                     <Trigger Property="IsSelected" Value="True">
                         <Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
                         <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                         <Setter Property="BorderThickness" Value="0,0,0,3" />
                     </Trigger>
                 </Style.Triggers>
@@ -64,7 +61,7 @@
                                     <Border x:Name="Dot"
                                 Width="9" Height="9"
                                 CornerRadius="2"
-                                Background="{StaticResource PreviewBrushAccentGold}"
+                                Background="{DynamicResource PreviewBrushAccent}"
                                 Opacity="0" />
                                 </Grid>
                                 <ContentPresenter Margin="8,0,0,0"
@@ -73,11 +70,11 @@
                             </StackPanel>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                                     <Setter TargetName="Dot" Property="Opacity" Value="1" />
                                 </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Opacity" Value="0.5" />
