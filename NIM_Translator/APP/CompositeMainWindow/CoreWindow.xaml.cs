@@ -82,8 +82,6 @@ namespace NIM.CompositeMainWindow
             InitUI();
             SetGlobalThemeColor(Colors.Blue, Colors.Green);//Test
 
-            MessageBoxExtend.Show(this,"1","2", PreviewDialogSeverity.Information);
-
             SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)), new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)), null, new SolidColorBrush(Color.FromRgb(40, 40, 40)));
             SetWinBorderColor(GetColor);
             SetNavColor(GetColor, GetIcoColor);

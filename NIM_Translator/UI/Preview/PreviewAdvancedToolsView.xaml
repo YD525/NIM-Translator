@@ -6,6 +6,9 @@
              AutomationProperties.Name="{localization:PreviewMessage Advanced_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="AdvancedCard" TargetType="Border">
                 <Setter Property="Margin" Value="0,0,0,12" /><Setter Property="Padding" Value="18" />
