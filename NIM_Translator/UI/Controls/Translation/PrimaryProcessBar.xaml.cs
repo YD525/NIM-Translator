@@ -37,15 +37,25 @@ namespace NIM.UI.Controls.Translation
 
         public static readonly DependencyProperty MainColorProperty = DependencyProperty.Register(
             nameof(MainColor), typeof(Color), typeof(PrimaryProcessBar),
-            new PropertyMetadata(Color.FromRgb(0x55, 0x51, 0x51), (d, e) => ((PrimaryProcessBar)d).UpdateColors()));   // Default: #555151
+            new PropertyMetadata(Color.FromRgb(0x4F, 0xC3, 0xF7), (d, e) => ((PrimaryProcessBar)d).UpdateColors()));   // Default: #4FC3F7
 
         public static readonly DependencyProperty TrackColorProperty = DependencyProperty.Register(
-            nameof(TrackColor), typeof(Color?), typeof(PrimaryProcessBar),
-            new PropertyMetadata(null, (d, e) => ((PrimaryProcessBar)d).UpdateColors()));   // Default: null (darkened MainColor)
+            nameof(TrackColor), typeof(Color), typeof(PrimaryProcessBar),
+            new PropertyMetadata(Color.FromRgb(0x52, 0x52, 0x52), (d, e) => ((PrimaryProcessBar)d).UpdateColors()));   // Default: #525252
 
         public static readonly DependencyProperty FontColorProperty = DependencyProperty.Register(
             nameof(FontColor), typeof(Color), typeof(PrimaryProcessBar),
             new PropertyMetadata(Colors.White, (d, e) => ((PrimaryProcessBar)d).UpdateFontColor()));   // Default: White
+
+        public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
+            nameof(Title), typeof(string), typeof(PrimaryProcessBar),
+            new PropertyMetadata("STRINGS(0/0)", (d, e) => ((PrimaryProcessBar)d).TransProcess.Content = e.NewValue));   // Default: STRINGS(0/0)
+
+        public string Title
+        {
+            get => (string)GetValue(TitleProperty) ?? string.Empty;
+            set => SetValue(TitleProperty, value);
+        }
 
         public double Progress
         {
@@ -77,9 +87,9 @@ namespace NIM.UI.Controls.Translation
             set => SetValue(MainColorProperty, value);
         }
 
-        public Color? TrackColor
+        public Color TrackColor
         {
-            get => (Color?)GetValue(TrackColorProperty);
+            get => (Color)GetValue(TrackColorProperty);
             set => SetValue(TrackColorProperty, value);
         }
 
@@ -104,7 +114,7 @@ namespace NIM.UI.Controls.Translation
 
         public void SetProgress(int current, int total) => Progress = total > 0 ? (double)current / total : 0;
 
-        public void SetColor(Color main, Color font, Color? track = null)
+        public void SetColor(Color main, Color track, Color font)
         {
             TrackColor = track;
             MainColor = main;
@@ -217,14 +227,15 @@ namespace NIM.UI.Controls.Translation
         private void UpdateColors()
         {
             Color Main = MainColor;
-            Color Back = TrackColor ?? Mix(Main, Colors.Black, 0.70);
+            Color Back = TrackColor;
 
             Color Fill = Mix(Back, Main, 0.65);
-
             Color Line = Mix(Main, Colors.White, 0.55);
 
             Track.Background = Frozen(Back);
-            ProcessBar.Background = Frozen(Fill);
+            var FillBrush = new LinearGradientBrush(Mix(Fill, Colors.White, 0.12), Fill, 90);
+            FillBrush.Freeze();
+            ProcessBar.Background = FillBrush;
             ProcessBar.BorderBrush = Frozen(WithAlpha(Line, 0xB0));
 
             var Gradient = new LinearGradientBrush

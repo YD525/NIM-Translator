@@ -12,7 +12,7 @@
         <Grid Height="32" Background="Transparent" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" VerticalAlignment="Top" Panel.ZIndex="100">
         </Grid>
 
-        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF262626">
+        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF484848">
         </Border>
 
         <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
