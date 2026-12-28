@@ -83,6 +83,7 @@ namespace NIM.UI.Preview
 
             // TODO: Temporary code ¡ª remove once the resource dictionaries are consolidated.
             //¡ý
+            #region Temporary code
             if (Button_Background != null)
             {
                 AcceptButton.Background = Button_Background; ;
@@ -101,16 +102,18 @@ namespace NIM.UI.Preview
             {
                 AcceptButton.Foreground = Button_Foreground;
                 CancelButton.Foreground = Button_Foreground;
-            }  
+            }
+            #endregion
         }
 
+        #region Temporary code
         // TODO: Temporary code ¡ª remove once the resource dictionaries are consolidated.
         //¡ý
-        public static SolidColorBrush Button_Background = null;
-        public static SolidColorBrush Button_BorderBrush = null;
-        public static SolidColorBrush Button_Foreground = null;
+        private static SolidColorBrush Button_Background = null;
+        private static SolidColorBrush Button_BorderBrush = null;
+        private static SolidColorBrush Button_Foreground = null;
 
-        public static ControlTemplate Button_Template = null;
+        private static ControlTemplate Button_Template = null;
 
         public static void SetButtonColor(SolidColorBrush Background, SolidColorBrush BorderBrush, SolidColorBrush Foreground)
         {
@@ -151,5 +154,6 @@ namespace NIM.UI.Preview
 
             Button_Template = Template;
         }
+        #endregion
     }
 }
