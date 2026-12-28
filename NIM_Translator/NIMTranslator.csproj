@@ -166,8 +166,8 @@
       <DependentUpon>GlassPanel.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Controls\Main\Nav\LeftNav.cs" />
-    <Compile Include="UI\Controls\Translation\GameRow.xaml.cs">
-      <DependentUpon>GameRow.xaml</DependentUpon>
+    <Compile Include="UI\Controls\Translation\CustomRow.xaml.cs">
+      <DependentUpon>CustomRow.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Controls\Translation\PrimaryProcessBar.xaml.cs">
       <DependentUpon>PrimaryProcessBar.xaml</DependentUpon>
@@ -314,7 +314,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="UI\Controls\Translation\GameRow.xaml">
+    <Page Include="UI\Controls\Translation\CustomRow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

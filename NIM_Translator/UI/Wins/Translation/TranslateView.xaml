@@ -21,6 +21,8 @@
         <SolidColorBrush x:Key="TvHover" Color="#14FFFFFF"/>
         <SolidColorBrush x:Key="TvSelected" Color="#26FFFFFF"/>
         <SolidColorBrush x:Key="TvOverlay" Color="#99000000"/>
+        <SolidColorBrush x:Key="TvPanel" Color="#FF1F1F1F"/>
+        <SolidColorBrush x:Key="TvPanelSurface" Color="#FF282828"/>
 
         <Geometry x:Key="SpeakerGeometry">M3,9 L7,9 L12,5 L12,19 L7,15 L3,15 Z M15.5,9 C17,10.5 17,13.5 15.5,15 M18,6.5 C21,9.5 21,14.5 18,17.5</Geometry>
         <Geometry x:Key="SaveGeometry">M4,4 L16,4 L20,8 L20,20 L4,20 Z M8,4 L8,9 L15,9 L15,4 M7,20 L7,13 L17,13 L17,20</Geometry>
@@ -420,16 +422,9 @@
         </Style>
 
         <Style x:Key="IDEBorder" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource TvBackground}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource TvBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource TvPanel}"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Margin" Value="0,2,0,4"/>
-            <Style.Triggers>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource TvSubText}"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <!-- ScrollBar -->
@@ -493,7 +488,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource TvBackground}">
+    <Grid>
         <Grid Name="Mask" Background="{DynamicResource TvOverlay}" Panel.ZIndex="98" Visibility="Collapsed" MouseDown="Mask_MouseDown"/>
 
         <Grid Name="ClearCacheView" Panel.ZIndex="99" Visibility="Collapsed">
@@ -542,6 +537,11 @@
                 <RowDefinition Height="260" Name="WritingArea"/>
             </Grid.RowDefinitions>
 
+            <Border Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource TvPanel}"/>
+            <Border Grid.Row="3" Grid.RowSpan="2" Width="10" HorizontalAlignment="Left" Background="{DynamicResource TvPanel}"/>
+            <Border Grid.Row="3" Grid.RowSpan="2" Width="10" HorizontalAlignment="Right" Background="{DynamicResource TvPanel}"/>
+            <Border Grid.Row="5" Background="{DynamicResource TvPanelSurface}"/>
+
             <Grid Grid.Row="1" Margin="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120" Name="ModeCol"/>
@@ -586,7 +586,7 @@
                 </Button>
             </Grid>
 
-            <Grid Background="{DynamicResource TvSurface}" Margin="10,0" Grid.Row="3" PreviewMouseUp="SyncColumnWidth" Name="TransViewHeader">
+            <Grid Background="{DynamicResource TvPanelSurface}" Margin="10,0" Grid.Row="3" PreviewMouseUp="SyncColumnWidth" Name="TransViewHeader">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="165"/>
                     <ColumnDefinition Width="1*"/>
@@ -639,7 +639,7 @@
 
             <GridSplitter Grid.Row="5" Style="{StaticResource SplitterStyle}" DragCompleted="GridSplitter_DragCompleted" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True"/>
 
-            <Grid Grid.Row="6" Background="{DynamicResource TvSurface}">
+            <Grid Grid.Row="6" Background="{DynamicResource TvPanelSurface}">
                 <Grid.Resources>
                     <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkScrollBar}"/>
                 </Grid.Resources>

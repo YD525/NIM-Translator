@@ -36,7 +36,7 @@ public class FakeGrid
         {
             if (double.IsNaN(_Height))
             {
-                _Height = GameRow.EstimateHeight(Source);
+                _Height = CustomRow.EstimateHeight(Source);
             }
             return _Height;
         }
@@ -145,7 +145,7 @@ public class FakeGrid
         return FromDictionary;
     }
 
-    public void SyncData(ModFile Mod,out bool IsCloud)
+    public void SyncData(ModFile Mod, out bool IsCloud)
     {
         ApplyDictionary(Mod);
 
@@ -191,9 +191,9 @@ public class FakeGrid
 public class VisibleGrid
 {
     public FakeGrid Data;
-    public GameRow View;
+    public CustomRow View;
 
-    public VisibleGrid(FakeGrid Data, GameRow View)
+    public VisibleGrid(FakeGrid Data, CustomRow View)
     {
         this.Data = Data;
         this.View = View;
@@ -219,7 +219,7 @@ public class YDListView
     public bool CanSet = true;
 
     public int SelectLineID = 0;
-    public GameRow LastSelectRow = null;
+    public CustomRow LastSelectRow = null;
 
     public bool IsSearchBox = false;
 
@@ -235,7 +235,7 @@ public class YDListView
     public delegate void LineSelected(string Key);
     public LineSelected LineSelectedEvent = null;
 
-    public void SetSelectLine(GameRow Row, bool UPDate)
+    public void SetSelectLine(CustomRow Row, bool UPDate)
     {
         if (LastSelectRow != null && !ReferenceEquals(LastSelectRow, Row))
         {
@@ -255,7 +255,7 @@ public class YDListView
         LastSelectRow = Row;
     }
 
-    private bool IsGridInViewport(GameRow Row)
+    private bool IsGridInViewport(CustomRow Row)
     {
         double GridTop = Canvas.GetTop(Row);
         double GridBottom = GridTop + Row.ActualHeight;
@@ -367,7 +367,7 @@ public class YDListView
                 continue;
 
             double Old = Row.Height;
-            Row.Height = GameRow.MeasureHeight(Row.Source);
+            Row.Height = CustomRow.MeasureHeight(Row.Source);
 
             if (Math.Abs(Old - Row.Height) > 0.01)
             {
@@ -397,7 +397,7 @@ public class YDListView
     {
         var TargetLogicItem = RealLines[SelectLineID];
 
-        GameRow MatchRow = null;
+        CustomRow MatchRow = null;
         foreach (var G in VisibleRows)
         {
             if (G.View.Key.Equals(TargetLogicItem.Key))
@@ -468,7 +468,7 @@ public class YDListView
         this.FileRef = File;
         Style ScrollBarStyle = new Style(typeof(ScrollBar))
         {
-            BasedOn = (Style)Application.Current.FindResource("for_scrollbar")
+            BasedOn = Parent.TryFindResource("DarkScrollBar") as Style ?? (Style)Application.Current.FindResource("for_scrollbar")
         };
         Parent.Resources.Add(typeof(ScrollBar), ScrollBarStyle);
 
@@ -615,7 +615,7 @@ public class YDListView
 
         for (int I = MainCanvas.Children.Count - 1; I >= 0; I--)
         {
-            GameRow Tr = MainCanvas.Children[I] as GameRow;
+            CustomRow Tr = MainCanvas.Children[I] as CustomRow;
             if (Tr != null && Tr.Tag is int)
             {
                 int RowIndex = (int)Tr.Tag;
@@ -627,10 +627,10 @@ public class YDListView
             }
         }
 
-        Dictionary<int, GameRow> Existing = new Dictionary<int, GameRow>();
+        Dictionary<int, CustomRow> Existing = new Dictionary<int, CustomRow>();
         foreach (UIElement Child in MainCanvas.Children)
         {
-            GameRow Gr = Child as GameRow;
+            CustomRow Gr = Child as CustomRow;
             if (Gr != null && Gr.Tag is int)
             {
                 Existing[(int)Gr.Tag] = Gr;
@@ -642,7 +642,7 @@ public class YDListView
         for (int I = FirstIndex; I <= LastIndex; I++)
         {
             FakeGrid Row = RealLines[I];
-            GameRow View;
+            CustomRow View;
 
             if (Existing.TryGetValue(I, out View))
             {
@@ -654,7 +654,7 @@ public class YDListView
             }
             else
             {
-                View = new GameRow();
+                View = new CustomRow();
                 View.Bind(FileRef, Row);
                 View.Tag = I;
 
@@ -726,10 +726,10 @@ public class YDListView
 
             RealLines.RemoveAt(Offset);
 
-            GameRow deletedElement = null;
+            CustomRow deletedElement = null;
             for (int i = 0; i < MainCanvas.Children.Count; i++)
             {
-                GameRow Gr = MainCanvas.Children[i] as GameRow;
+                CustomRow Gr = MainCanvas.Children[i] as CustomRow;
                 if (Gr != null && Gr.Tag is int && (int)Gr.Tag == Offset)
                 {
                     deletedElement = Gr;
@@ -751,7 +751,7 @@ public class YDListView
             // Shift tags and positions of the rows below the deleted one
             foreach (UIElement child in MainCanvas.Children)
             {
-                GameRow Gr = child as GameRow;
+                CustomRow Gr = child as CustomRow;
                 if (Gr != null && Gr.Tag is int)
                 {
                     int RowTag = (int)Gr.Tag;
@@ -772,7 +772,7 @@ public class YDListView
 
     private void MainGrid_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        SetSelectLine((GameRow)sender, true);
+        SetSelectLine((CustomRow)sender, true);
     }
 
     public void ChangeFontColor(int FileUniqueKey, int R, int G, int B)
