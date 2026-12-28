@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -65,7 +64,7 @@ namespace NIM.CompositeMainWindow
                 NIMApp.CloseAll();
             }
         }
-      
+
         #endregion
 
         #region Win Events
@@ -80,15 +79,58 @@ namespace NIM.CompositeMainWindow
             var GetPanelColor = new SolidColorBrush(Color.FromRgb(237, 237, 237)); //#FFEDEDED
 
             InitUI();
-            SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)),new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)),null,new SolidColorBrush(Color.FromRgb(40, 40, 40)));
+            SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)), new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)), null, new SolidColorBrush(Color.FromRgb(40, 40, 40)));
             SetWinBorderColor(GetColor);
             SetNavColor(GetColor, GetIcoColor);
             SetBackground(GetPanelColor);
-            SetNodeColor(Color.FromRgb(237, 237, 237),Color.FromRgb(79, 195, 247));
-
+            SetNodeColor(Color.FromRgb(237, 237, 237), Color.FromRgb(79, 195, 247));
+          
             NodeViewCtrl.TestBlinkAll();
-        }
 
+            //Init
+            {
+                //NIMApp.Init(this);
+
+                //EngineDispatcher.Init();
+
+                NavBar.Navigate("Workspace");
+
+                ReBuildNodes();
+
+                //YDChart.SetAction(
+                //  new Action<RealtimeLineChart>((Ref) =>
+                //  {
+                //      Ref.PushValue(NIMApp.ChartDataRef.GetCurrent());
+                //  }),
+                //  new Action<RealtimeLineChart>((Ref) =>
+                //  {
+                //      Ref.PushValue(NIMApp.ChartDataRef.Total);
+                //  }),
+                //  NIMApp.ChartDataRef
+                // );
+
+                //PluginViewCtrl.PluginProvider = NIM_Engine.GetAllPlugins;
+
+                //PluginViewCtrl.EnableHandler = new Func<string, bool>((Key) =>
+                //{
+                //    return NIM_Engine.EnablePlugin(Key);
+                //});
+
+                //PluginViewCtrl.DisableHandler = new Func<string, bool>((Key) =>
+                //{
+                //    return NIM_Engine.DisablePlugin(Key);
+                //});
+
+                //SelectFristSettingNav();
+                //InfoPage.SwitchPageByHorizontal(0);
+
+                //if (TranslateConfigView == null)
+                //{
+                //    TranslateConfigView = new TranslationConfig(this);
+                //    TranslateConfigView.Hide();
+                //}
+            }
+        }
         public static void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
         { 
         
@@ -433,33 +475,40 @@ namespace NIM.CompositeMainWindow
             }));
         }
         #endregion
-
-        private static int NodeViewInit = 0;
-
+       
+        #region Nav
         private void NavBar_NavClicked(object sender, NavClickEventArgs e)
         {
             switch (e.Key)
             {
                 case "Nodes":
-                    if (e.IsOpen)
-                    {
-                        if (NodeViewInit == 0)
-                        {
-                            NodeViewCtrl.NodeEnableChanged += (Sender, Node) =>
-                            {
-                                NIM_Engine.Config.PlatformConfigs[Node.Config.Name].Enable = Node.Enable;
-                                NIM_Engine.SaveConfig();
-                            };
-
-                            NodeViewInit++;
-                        }  
-
-                        NodeViewCtrl.SetNodes(NIM_Engine.Config.PlatformConfigs.Values.ToList());
-                    }
+                  
                     break;
                 case "Settings":
                     break;
             }
         }
+
+        #endregion
+
+
+        #region Node
+        private void NodeViewCtrl_NodeClicked(object sender, NodeEventArgs e)
+        {
+            string SetKey = e.Config.Name;
+            if (NIM_Engine.Config.PlatformConfigs.ContainsKey(SetKey))
+            {
+                NIM_Engine.Config.PlatformConfigs[SetKey].Enable = e.Enable;
+            }
+        }
+
+        public void ReBuildNodes()
+        {
+            NodeViewCtrl.SetNodes(NIM_Engine.Config.PlatformConfigs.Values.ToList());
+            NodeViewCtrl.NodeClicked += NodeViewCtrl_NodeClicked;
+        }
+
+        #endregion
+
     }
 }
