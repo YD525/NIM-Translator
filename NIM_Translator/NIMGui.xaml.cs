@@ -50,9 +50,6 @@ namespace NIM
         public TranslationConfig TranslateConfigView = null;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            NIMApp.CurrentLayout = new PreviewShellWindow(_diagnostics);
-            NIMApp.CurrentLayout.Show();
-
             new CoreWindow().Show();
             try
             {

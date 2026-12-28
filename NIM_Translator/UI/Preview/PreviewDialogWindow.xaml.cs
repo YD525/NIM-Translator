@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 using NIM.ApplicationLayer;
@@ -89,6 +91,9 @@ namespace NIM.UI.Preview
                 CancelButton.Background = Button_Background;
                 CancelButton.BorderBrush = Button_BorderBrush;
 
+                AcceptButton.Template = Button_Template;
+                CancelButton.Template = Button_Template;
+
                 CancelButton.Opacity = 0.7;
             }
 
@@ -104,12 +109,47 @@ namespace NIM.UI.Preview
         public static SolidColorBrush Button_Background = null;
         public static SolidColorBrush Button_BorderBrush = null;
         public static SolidColorBrush Button_Foreground = null;
-      
+
+        public static ControlTemplate Button_Template = null;
+
         public static void SetButtonColor(SolidColorBrush Background, SolidColorBrush BorderBrush, SolidColorBrush Foreground)
         {
             Button_Background = Background;
             Button_BorderBrush = BorderBrush;
             Button_Foreground = Foreground;
+
+            var Template = new ControlTemplate(typeof(Button));
+            var Chrome = new FrameworkElementFactory(typeof(Border), "Chrome");
+            Chrome.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            Chrome.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+            Chrome.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
+            Chrome.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+            Chrome.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+
+            var Presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+            Presenter.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            Presenter.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            Presenter.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
+            Chrome.AppendChild(Presenter);
+
+            Template.VisualTree = Chrome;
+
+            var HoverBorder = new SolidColorBrush(Color.FromArgb(0xB3, BorderBrush.Color.R, BorderBrush.Color.G, BorderBrush.Color.B));
+            HoverBorder.Freeze();
+
+            var Hover = new Trigger { Property = Button.IsMouseOverProperty, Value = true };
+            Hover.Setters.Add(new Setter(Border.BorderBrushProperty, HoverBorder) { TargetName = "Chrome" });
+            Template.Triggers.Add(Hover);
+
+            var Pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
+            Pressed.Setters.Add(new Setter(Border.BackgroundProperty, HoverBorder) { TargetName = "Chrome" });
+            Template.Triggers.Add(Pressed);
+
+            var Disabled = new Trigger { Property = Button.IsEnabledProperty, Value = false };
+            Disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45));
+            Template.Triggers.Add(Disabled);
+
+            Button_Template = Template;
         }
     }
 }
