@@ -21,6 +21,7 @@ namespace NIM.CompositeMainWindow
         }
 
         #region WinControl
+
         private WingmanMascot _Wingman_Mascot;
         private WingmanBorder _Wingman_Border;
 
@@ -69,7 +70,6 @@ namespace NIM.CompositeMainWindow
 
         #region Win Events
 
-
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             InitNav();
@@ -94,6 +94,8 @@ namespace NIM.CompositeMainWindow
                 //EngineDispatcher.Init();
 
                 NavBar.Navigate("Workspace");
+
+                NodeViewCtrl.NodeClicked += NodeViewCtrl_NodeClicked;
 
                 ReBuildNodes();
 
@@ -131,12 +133,6 @@ namespace NIM.CompositeMainWindow
                 //}
             }
         }
-        public static void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
-        { 
-        
-        }
-
-
         #endregion
 
         #region LeftNav
@@ -217,6 +213,11 @@ namespace NIM.CompositeMainWindow
             //_Wingman_Mascot.Register("Think", "Images/think.png");
 
             _Wingman_Mascot.SetExpression("Normal");
+        }
+
+        public static void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
+        {
+
         }
 
         public void SetWinControlColor(SolidColorBrush SetIconColor, SolidColorBrush SetHoverColor = null, SolidColorBrush SetBackgroundColor = null, SolidColorBrush SetHoverIconColor = null)
@@ -491,7 +492,6 @@ namespace NIM.CompositeMainWindow
 
         #endregion
 
-
         #region Node
         private void NodeViewCtrl_NodeClicked(object sender, NodeEventArgs e)
         {
@@ -505,10 +505,8 @@ namespace NIM.CompositeMainWindow
         public void ReBuildNodes()
         {
             NodeViewCtrl.SetNodes(NIM_Engine.Config.PlatformConfigs.Values.ToList());
-            NodeViewCtrl.NodeClicked += NodeViewCtrl_NodeClicked;
         }
 
         #endregion
-
     }
 }
