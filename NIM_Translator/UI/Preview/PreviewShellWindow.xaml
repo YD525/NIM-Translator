@@ -10,6 +10,9 @@
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <Window.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="PreviewNavigationItem" TargetType="ListBoxItem">
                 <Setter Property="Height" Value="38" />
@@ -28,7 +31,7 @@
                                     CornerRadius="{StaticResource PreviewRadiusMedium}">
                                 <Grid>
                                     <Border x:Name="CurrentMark" Width="3" HorizontalAlignment="Left"
-                                            Background="{DynamicResource PreviewBrushAccent}"
+                                            Background="{StaticResource PreviewBrushAccent}"
                                             Visibility="Collapsed" />
                                     <ContentPresenter Margin="{TemplateBinding Padding}" />
                                 </Grid>
@@ -81,14 +84,14 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock VerticalAlignment="Center" FontSize="20" FontWeight="Bold"
-                           Foreground="{DynamicResource PreviewBrushAccent}"
+                           Foreground="{StaticResource PreviewBrushAccent}"
                            Text="{localization:PreviewMessage Shell_Product_Name}" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
                                Foreground="{StaticResource PreviewBrushTextPrimary}" Text="{Binding ProjectIdentity}" />
                     <Border Margin="10,0,0,0" Padding="7,2" CornerRadius="3"
                             Background="{StaticResource PreviewBrushSurfaceInteractive}">
-                        <TextBlock FontSize="11" Foreground="{DynamicResource PreviewBrushAccent}"
+                        <TextBlock FontSize="11" Foreground="{StaticResource PreviewBrushAccent}"
                                    Text="{localization:PreviewMessage Shell_Preview_Badge}" />
                     </Border>
                     <TextBlock Margin="10,0,0,0" VerticalAlignment="Center"

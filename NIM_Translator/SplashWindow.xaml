@@ -9,6 +9,14 @@
         mc:Ignorable="d"
         Title="Lex" Height="230" Width="340" WindowStyle="None" AllowsTransparency="True" Background="Transparent" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Closing="Window_Closing" Loaded="Window_Loaded">
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    
     <Grid>
         <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="999">
             <controls:WindowControlButtons.ButtonItems>

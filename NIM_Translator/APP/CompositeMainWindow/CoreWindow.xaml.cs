@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NIM.ApplicationLayer;
 using NIM.Controls;
+using NIM.UI.Preview;
 using NIMEngine;
 
 namespace NIM.CompositeMainWindow
@@ -225,15 +226,23 @@ namespace NIM.CompositeMainWindow
 
         public void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
         {
-            var Dict = Application.Current.Resources;
+            double Luminance = ThemeColor.R * 0.299 + ThemeColor.G * 0.587 + ThemeColor.B * 0.114;
+            bool IsDark = Luminance < 128.0;
 
             Color AccentSoft = Color.FromArgb(255,
-                (byte)(ThemeColor.R * 0.35 + 255 * 0.65),
-                (byte)(ThemeColor.G * 0.35 + 255 * 0.65),
-                (byte)(ThemeColor.B * 0.35 + 255 * 0.65));
+            (byte)(ThemeColor.R * 0.35 + 255 * 0.65),
+            (byte)(ThemeColor.G * 0.35 + 255 * 0.65),
+            (byte)(ThemeColor.B * 0.35 + 255 * 0.65));
 
-            Dict["PreviewColorAccent"] = ThemeColor;
-            Dict["PreviewColorAccentSoft"] = AccentSoft;
+            if (IsDark)
+            {
+                PreviewDialogWindow.SetButtonColor(new SolidColorBrush(ThemeColor), new SolidColorBrush(AccentSoft), new SolidColorBrush(Colors.White));
+            }
+            else
+            {
+                PreviewDialogWindow.SetButtonColor(new SolidColorBrush(ThemeColor), new SolidColorBrush(AccentSoft), null);
+            }
+
         }
         public void SetWinControlColor(SolidColorBrush SetIconColor, SolidColorBrush SetHoverColor = null, SolidColorBrush SetBackgroundColor = null, SolidColorBrush SetHoverIconColor = null)
         {

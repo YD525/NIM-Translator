@@ -6,6 +6,9 @@
              AutomationProperties.Name="{localization:PreviewMessage Projects_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <Style x:Key="ProjectCard" TargetType="Border">
                 <Setter Property="Padding" Value="18" />
@@ -103,7 +106,7 @@
                                                            Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
                                                 <Border Margin="8,0,0,0" Padding="5,1" CornerRadius="3"
                                                         Background="{StaticResource PreviewBrushSurfaceRaised}">
-                                                    <TextBlock FontSize="10" Foreground="{DynamicResource PreviewBrushAccent}"
+                                                    <TextBlock FontSize="10" Foreground="{StaticResource PreviewBrushAccent}"
                                                                Text="{Binding Format}" />
                                                 </Border>
                                             </StackPanel>
@@ -157,7 +160,7 @@
                         <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushTextPrimary}"
                                    Text="{localization:PreviewMessage Projects_Active_Title}" />
                         <StackPanel Margin="0,18,0,0" Visibility="{Binding HasProject, Converter={StaticResource BooleanToVisibility}}">
-                            <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource PreviewBrushAccent}"
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource PreviewBrushAccent}"
                                        Text="{Binding ActiveProjectName}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Margin="0,6,0,0" Foreground="{StaticResource PreviewBrushTextSecondary}"
                                        Text="{Binding ActiveProjectFormatText}" />
