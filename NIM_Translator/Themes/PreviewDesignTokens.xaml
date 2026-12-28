@@ -28,8 +28,8 @@
     <SolidColorBrush x:Key="PreviewBrushTextPrimary" Color="{StaticResource PreviewColorTextPrimary}" />
     <SolidColorBrush x:Key="PreviewBrushTextSecondary" Color="{StaticResource PreviewColorTextSecondary}" />
     <SolidColorBrush x:Key="PreviewBrushTextMuted" Color="{StaticResource PreviewColorTextMuted}" />
-    <SolidColorBrush x:Key="PreviewBrushAccent" Color="{DynamicResource PreviewColorAccent}" />
-    <SolidColorBrush x:Key="PreviewBrushAccentSoft" Color="{DynamicResource PreviewColorAccentSoft}" />
+    <SolidColorBrush x:Key="PreviewBrushAccent" Color="{StaticResource PreviewColorAccent}" />
+    <SolidColorBrush x:Key="PreviewBrushAccentSoft" Color="{StaticResource PreviewColorAccentSoft}" />
     <SolidColorBrush x:Key="PreviewBrushActionBlue" Color="{StaticResource PreviewColorActionBlue}" />
     <SolidColorBrush x:Key="PreviewBrushFocusBlue" Color="{StaticResource PreviewColorFocusBlue}" />
     <SolidColorBrush x:Key="PreviewBrushSuccess" Color="{StaticResource PreviewColorSuccess}" />

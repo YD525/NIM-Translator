@@ -78,6 +78,38 @@ namespace NIM.UI.Preview
                 MessageScrollViewer.ScrollToTop();
                 AcceptButton.Focus();
             }));
+
+            // TODO: Temporary code ¡ª remove once the resource dictionaries are consolidated.
+            //¡ý
+            if (Button_Background != null)
+            {
+                AcceptButton.Background = Button_Background; ;
+                AcceptButton.BorderBrush = Button_BorderBrush;
+
+                CancelButton.Background = Button_Background;
+                CancelButton.BorderBrush = Button_BorderBrush;
+
+                CancelButton.Opacity = 0.7;
+            }
+
+            if (Button_Foreground != null)
+            {
+                AcceptButton.Foreground = Button_Foreground;
+                CancelButton.Foreground = Button_Foreground;
+            }  
+        }
+
+        // TODO: Temporary code ¡ª remove once the resource dictionaries are consolidated.
+        //¡ý
+        public static SolidColorBrush Button_Background = null;
+        public static SolidColorBrush Button_BorderBrush = null;
+        public static SolidColorBrush Button_Foreground = null;
+      
+        public static void SetButtonColor(SolidColorBrush Background, SolidColorBrush BorderBrush, SolidColorBrush Foreground)
+        {
+            Button_Background = Background;
+            Button_BorderBrush = BorderBrush;
+            Button_Foreground = Foreground;
         }
     }
 }

@@ -7,6 +7,14 @@
         WindowStartupLocation="CenterOwner" Background="Transparent" AllowsTransparency="True"
         Loaded="Window_Loaded">
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    
     <Border Margin="8" Background="{DynamicResource PreviewBrushSurfaceRaised}"
             BorderBrush="{DynamicResource PreviewBrushBorderStrong}" BorderThickness="1" CornerRadius="8">
         <Grid>
