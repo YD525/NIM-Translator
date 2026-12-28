@@ -81,9 +81,9 @@ namespace NIM.UI.Preview
                 AcceptButton.Focus();
             }));
 
+            #region Temporary code
             // TODO: Temporary code ¡ª remove once the resource dictionaries are consolidated.
             //¡ý
-            #region Temporary code
             if (Button_Background != null)
             {
                 AcceptButton.Background = Button_Background; ;
