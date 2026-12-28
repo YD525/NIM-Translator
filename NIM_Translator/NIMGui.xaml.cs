@@ -54,7 +54,6 @@ namespace NIM
         public TranslationConfig TranslateConfigView = null;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            new ProcessBarDemo().Show();
             new CoreWindow().Show();
             try
             {
