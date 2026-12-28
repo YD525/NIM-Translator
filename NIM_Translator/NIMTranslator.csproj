@@ -155,9 +155,6 @@
     <Compile Include="APP\CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
-    <Compile Include="ProcessBarDemo.xaml.cs">
-      <DependentUpon>ProcessBarDemo.xaml</DependentUpon>
-    </Compile>
     <Compile Include="UI\Controls\Main\Tabs\DragAdorner.cs" />
     <Compile Include="UI\Controls\Main\GridLengthAnimation.cs" />
     <Compile Include="UI\Controls\Records\LineRenderer.cs" />
@@ -310,10 +307,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="APP\CompositeMainWindow\WingmanMascot.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="ProcessBarDemo.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
