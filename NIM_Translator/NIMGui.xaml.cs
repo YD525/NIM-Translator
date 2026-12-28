@@ -15,19 +15,15 @@ using NIM.Controls;
 using PexInterface;
 using NIMEngine;
 using NIMEngine.Common;
-using NIMEngine.Events;
 using NIMEngine.Language;
 using System.Windows.Threading;
 using NIM.UI.Preview;
 using NIM.ModParser;
 using NIM.UI.Main;
 using NIMEngine.Game;
-using NIMEngine.Unit;
 using NIM.EngineApi;
 using NIM.CompositeMainWindow;
-using NIM.IO;
 using NIM.Common;
-using NIM.UI.Controls.Translation;
 
 namespace NIM
 {
@@ -68,19 +64,6 @@ namespace NIM
 
                 UIHelper.SyncNodes();
 
-                ////If you like anime, you can place a CG.png in the program's installation directory, making sure the dimensions are correct. It will display an anime character at the top of the software.
-                //string CheckCGPath = NIMApp.GetFullPath(@"\CG.png");
-                //if (File.Exists(CheckCGPath))
-                //{
-                //    NIMApp.CG = new CGView();
-                //    NIMApp.CG.Hide();
-                //    NIMApp.CG.CG.Source = new BitmapImage(new Uri(CheckCGPath));
-
-                //    NIMApp.CG.Owner = this;
-                //    NIMApp.CG.Show();
-                //    SyncCGLocation();
-                //}
-
                 YDChart.SetAction(
                   new Action<RealtimeLineChart>((Ref) =>
                   {
@@ -104,8 +87,6 @@ namespace NIM
                 {
                     return NIM_Engine.DisablePlugin(Key);
                 });
-
-                EngineEvents<BaseUnit>.GetInstance().SetBookTranslateCallback += BookTransCallBack;
 
                 SelectFristSettingNav();
                 InfoPage.SwitchPageByHorizontal(0);
@@ -160,27 +141,6 @@ namespace NIM
             TranslateConfigView.STo.SelectedValue = NIMApp.SelfSetting.TargetLanguage.ToString();
         }
 
-        public void BookTransCallBack(string Key, string CurrentText)
-        {
-            //if (Key.Equals(LastSetKey) && CurrentText.Length > 0)
-            //{
-            //    ToStr.Dispatcher.Invoke(new Action(() =>
-            //    {
-            //        ToStr.Text = CurrentText;
-            //    }));
-            //}
-        }
-
-
-        //public void SyncCGLocation()
-        //{
-        //    if (NIMApp.CG != null)
-        //    {
-        //        NIMApp.CG.Top = (this.Top - NIMApp.CG.ActualHeight) + 1;
-        //        NIMApp.CG.Left = this.Left + 100;
-        //    }
-        //}
-
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (CurrentNav == "TransHub")
@@ -200,17 +160,6 @@ namespace NIM
                 this.ActiveTab.SyncListView();
             }
         }
-
-        private void Window_LocationChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Window_Activated(object sender, EventArgs e)
-        {
-
-        }
-
 
         private void OpenUrl_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -543,33 +492,8 @@ namespace NIM
                 }
             }
         }
-
         #endregion
-
-        private void ApplyTheme(string mode)
-        {
-            var resources = this.Resources;
-
-            switch (mode)
-            {
-                case "Dark":
-                    Application.Current.Resources["BackgroundColor"] = "#FF282828";
-                    Application.Current.Resources["ForegroundColor"] = "White";
-                    Application.Current.Resources["BorderColor"] = "#FF555555";
-                    Application.Current.Resources["AccentColor"] = "#FF4D8CF7";
-                    Application.Current.Resources["PanelBackground"] = "#FF3D3D3D";
-                    break;
-
-                case "Light":
-                    Application.Current.Resources["BackgroundColor"] = "#FFF5F5F5";
-                    Application.Current.Resources["ForegroundColor"] = "Black";
-                    Application.Current.Resources["BorderColor"] = "#FFCCCCCC";
-                    Application.Current.Resources["AccentColor"] = "#FF4D8CF7";
-                    Application.Current.Resources["PanelBackground"] = "White";
-                    break;
-            }
-        }
-
+       
         #region FileTabs
         private Border _BtnScrollLeft;
         private Border _BtnScrollRight;
@@ -1817,11 +1741,6 @@ namespace NIM
                 }
             }
         }
-
-
-
-
-
         #endregion
 
         private void ChangeToModern(object sender, MouseButtonEventArgs e)
