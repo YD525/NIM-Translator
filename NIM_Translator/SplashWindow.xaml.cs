@@ -36,7 +36,7 @@ namespace NIM
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             if(CanExit)
-            NIMApp.CloseAll();
+            NIMApp.SaveAndExit();
         }
 
 
@@ -118,7 +118,7 @@ namespace NIM
                 //FailurePanel.Visibility = Visibility.Visible;
 
                 MessageBoxExtend.Show(this,"Error", "Startup.initialization.failed\n" + PreviewMessageCatalog.Format("Startup_Failed_Detail", exception.GetType().Name),PreviewDialogSeverity.Error);
-                Exit();
+                NIMApp.SaveAndExit();
             }
             finally
             {
@@ -134,10 +134,5 @@ namespace NIM
         //{
         //    await InitializeAsync();
         //}
-
-        private void Exit()
-        {
-            NIMApp.CloseAll();
-        }
     }
 }

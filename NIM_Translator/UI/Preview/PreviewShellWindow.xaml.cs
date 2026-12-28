@@ -488,7 +488,7 @@ namespace NIM.UI.Preview
             _historyUpdateViewModel.Dispose();
             _reviewQualityViewModel.Dispose();
             _translationWorkspaceViewModel.Dispose();
-            NIMApp.CloseAll();
+            NIMApp.SaveAndExit();
         }
     }
 }
