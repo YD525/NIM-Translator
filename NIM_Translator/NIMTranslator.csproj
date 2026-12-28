@@ -155,6 +155,9 @@
     <Compile Include="APP\CompositeMainWindow\WingmanMascot.xaml.cs">
       <DependentUpon>WingmanMascot.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ProcessBarDemo.xaml.cs">
+      <DependentUpon>ProcessBarDemo.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UI\Controls\Main\Tabs\DragAdorner.cs" />
     <Compile Include="UI\Controls\Main\GridLengthAnimation.cs" />
     <Compile Include="UI\Controls\Records\LineRenderer.cs" />
@@ -168,6 +171,9 @@
     <Compile Include="UI\Controls\Main\Nav\LeftNav.cs" />
     <Compile Include="UI\Controls\Translation\GameRow.xaml.cs">
       <DependentUpon>GameRow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Controls\Translation\PrimaryProcessBar.xaml.cs">
+      <DependentUpon>PrimaryProcessBar.xaml</DependentUpon>
     </Compile>
     <Compile Include="UI\Controls\WindowControlButtons.xaml.cs">
       <DependentUpon>WindowControlButtons.xaml</DependentUpon>
@@ -307,11 +313,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="ProcessBarDemo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="UI\Controls\Main\GlassPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="UI\Controls\Translation\GameRow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="UI\Controls\Translation\PrimaryProcessBar.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

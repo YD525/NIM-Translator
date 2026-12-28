@@ -27,6 +27,7 @@ using NIM.EngineApi;
 using NIM.CompositeMainWindow;
 using NIM.IO;
 using NIM.Common;
+using NIM.UI.Controls.Translation;
 
 namespace NIM
 {
@@ -53,6 +54,7 @@ namespace NIM
         public TranslationConfig TranslateConfigView = null;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            new ProcessBarDemo().Show();
             new CoreWindow().Show();
             try
             {

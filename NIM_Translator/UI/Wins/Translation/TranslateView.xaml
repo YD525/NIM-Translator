@@ -6,79 +6,11 @@
              xmlns:preview="clr-namespace:NIM.UI.Preview"
              xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
              xmlns:local="clr-namespace:NIM.UI"
+             xmlns:translation="clr-namespace:NIM.UI.Controls.Translation"
              mc:Ignorable="d" 
              d:DesignHeight="750" d:DesignWidth="800">
     <UserControl.Resources>
 
-        <Style x:Key="TransStateBlock" TargetType="Border">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="SnapsToDevicePixels" Value="true"/>
-        </Style>
-        
-        <Style x:Key="PlayIconStyle" TargetType="ContentControl">
-            <Setter Property="SnapsToDevicePixels" Value="true"/>
-            <Setter Property="UseLayoutRounding" Value="true"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Viewbox Stretch="Uniform">
-                            <Canvas Width="12" Height="12">
-                                <Path Stroke="White"
-                         StrokeThickness="1.2"
-                         Fill="White"
-                         Data="M 4 3 L 9 6 L 4 9 Z"/>
-                            </Canvas>
-                        </Viewbox>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="PauseIconStyle" TargetType="ContentControl">
-            <Setter Property="SnapsToDevicePixels" Value="true"/>
-            <Setter Property="UseLayoutRounding" Value="true"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Viewbox Stretch="Uniform">
-                            <Canvas Width="12" Height="12">
-                                <Path Stroke="White"
-                         StrokeThickness="1.5"
-                         Data="M 4 2 L 4 10"/>
-                                <Path Stroke="White"
-                         StrokeThickness="1.5"
-                         Data="M 7 2 L 7 10"/>
-                            </Canvas>
-                        </Viewbox>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CancelPlayIconStyle" TargetType="ContentControl">
-            <Setter Property="SnapsToDevicePixels" Value="true"/>
-            <Setter Property="UseLayoutRounding" Value="true"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Viewbox Stretch="Uniform">
-                            <Canvas Width="12" Height="12">
-                                <Path Stroke="White"
-                      StrokeThickness="1.2"
-                      Data="M 6 2 A 4 4 0 1 1 5.999 2 Z"/>
-                                <Path Stroke="White"
-                      StrokeThickness="1.2"
-                      Data="M 2.8 2.8 L 9.2 9.2"/>
-                            </Canvas>
-                        </Viewbox>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        
         <Style x:Key="IDEStyle" TargetType="avalonEdit:TextEditor">
             <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
             <Setter Property="Foreground"  Value="{DynamicResource ForegroundBrush}"/>
@@ -229,7 +161,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <Style x:Key="ChildBlockButton" TargetType="Border">
             <Setter Property="Width" Value="20"/>
             <Setter Property="Height" Value="20"/>
@@ -420,7 +352,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <Style x:Key="ToggleCircleCheckBox" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Width" Value="32"/>
@@ -492,7 +424,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <Style x:Key="ListViewItemStyle" TargetType="{x:Type ListViewItem}">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -661,48 +593,9 @@
                     </Grid>
                 </Border>
 
-                <Border Style="{DynamicResource ProcessBarBackgroundStyle}" Grid.Column="1" Margin="8,0,0,0" Name="ProcessBarControl">
-                    <Grid>
-                        <Grid Panel.ZIndex="999">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="Auto" MinWidth="50"/>
-                            </Grid.ColumnDefinitions>
-                            <Label Style="{DynamicResource ProcessBarTittleFont}" Name="TransProcess">STRINGS(0/0)</Label>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Column="1" Margin="0,0,5,0">
-                                <Border Style="{DynamicResource TransStateBlock}" PreviewMouseDown="ChangeTransState" Name="TRun">
-                                    <ContentControl Style="{DynamicResource PlayIconStyle}"/>
-                                </Border>
-                                <Border Style="{DynamicResource TransStateBlock}" PreviewMouseDown="ChangeTransState" Visibility="Collapsed" Name="TStop">
-                                    <ContentControl Style="{DynamicResource PauseIconStyle}"/>
-                                </Border>
-                                <Border Style="{DynamicResource TransStateBlock}" PreviewMouseDown="ChangeTransState" Visibility="Collapsed" Name="TCancel">
-                                    <ContentControl Style="{DynamicResource CancelPlayIconStyle}"/>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-
-                        <Border Name="ProcessBar" Style="{DynamicResource ProcessBarStyle}" SizeChanged="ProcessBar_SizeChanged">
-                            <Grid ClipToBounds="True">
-                                <Rectangle Width="0" HorizontalAlignment="Left" RadiusX="5" RadiusY="5" Opacity="0.75" Name="BarEffect">
-                                    <Rectangle.Fill>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#00E8E8EC" Offset="0"/>
-                                            <GradientStop Color="#66D4D6DC" Offset="0.25"/>
-                                            <GradientStop Color="#F0F5F5F8" Offset="0.5"/>
-                                            <GradientStop Color="#66D4D6DC" Offset="0.75"/>
-                                            <GradientStop Color="#00E8E8EC" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Rectangle.Fill>
-                                    <Rectangle.RenderTransform>
-                                        <TranslateTransform x:Name="ScanTransform"/>
-                                    </Rectangle.RenderTransform>
-                                </Rectangle>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
+                <translation:PrimaryProcessBar x:Name="PrimaryBar" Grid.Column="1" Margin="8,0,0,0"
+                                               MainColor="#FF4FC3F7" TrackColor="#FF525252" FontColor="#FFFFFFFF"
+                                               StateClick="ChangeTransState"/>
 
                 <TextBox Grid.Column="2" Margin="8,0,0,0" x:Name="SearchBox" Style="{StaticResource SearchTextBox}" KeyDown="SearchBox_KeyDown" ToolTip="Press Enter to retrieve the next target.">
                     <TextBox.InputBindings>

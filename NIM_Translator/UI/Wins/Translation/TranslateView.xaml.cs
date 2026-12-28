@@ -57,8 +57,6 @@ namespace NIM.UI
         {
             if (Mod == null)
             {
-                ScanAnimator = new ScanAnimator(this.ScanTransform, this.ProcessBar, 60.0);
-
                 this._Parent = Parent;
 
                 this.Path = Path;
@@ -70,7 +68,7 @@ namespace NIM.UI
                 }
 
                 Mod = new ModFile(Path,
-                    FromPlugin,PluginKey,Content);
+                    FromPlugin, PluginKey, Content);
 
                 if (Mod.Type == GameFileType.ESP)
                 {
@@ -477,7 +475,7 @@ namespace NIM.UI
 
                         if (NIMApp.SelfSetting.AutoSpeak)
                         {
-                            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(),FromStr.Text, true);
+                            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(), FromStr.Text, true);
                         }
 
                         Point MousePos = Mouse.GetPosition(ToStr);
@@ -752,32 +750,35 @@ namespace NIM.UI
 
         public void SyncTransStateUI()
         {
-            TStop.Opacity = 0.5;
+            PrimaryBar.TStop.Opacity = 0.5;
 
             if (Mod.StateControlCode == StateControl.Run)
             {
-                TRun.Visibility = Visibility.Collapsed;
-                TStop.Visibility = Visibility.Visible;
-                TCancel.Visibility = Visibility.Visible;
+                PrimaryBar.Start();
+                PrimaryBar.TRun.Visibility = Visibility.Collapsed;
+                PrimaryBar.TStop.Visibility = Visibility.Visible;
+                PrimaryBar.TCancel.Visibility = Visibility.Visible;
 
                 ThreadInFo.Visibility = Visibility.Visible;
             }
             else
             if (Mod.StateControlCode == StateControl.Pause)
             {
-                TStop.Opacity = 1;
-                TRun.Visibility = Visibility.Collapsed;
-                TStop.Visibility = Visibility.Visible;
-                TCancel.Visibility = Visibility.Visible;
+                PrimaryBar.Stop();
+                PrimaryBar.TStop.Opacity = 1;
+                PrimaryBar.TRun.Visibility = Visibility.Collapsed;
+                PrimaryBar.TStop.Visibility = Visibility.Visible;
+                PrimaryBar.TCancel.Visibility = Visibility.Visible;
 
                 ThreadInFo.Visibility = Visibility.Visible;
             }
             else
             if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             {
-                TRun.Visibility = Visibility.Visible;
-                TStop.Visibility = Visibility.Collapsed;
-                TCancel.Visibility = Visibility.Collapsed;
+                PrimaryBar.Stop();
+                PrimaryBar.TRun.Visibility = Visibility.Visible;
+                PrimaryBar.TStop.Visibility = Visibility.Collapsed;
+                PrimaryBar.TCancel.Visibility = Visibility.Collapsed;
 
                 ThreadInFo.Visibility = Visibility.Collapsed;
             }
@@ -812,11 +813,11 @@ namespace NIM.UI
                         {
                             case "TRun":
                                 {
-                                    if (P_Convert.ObjToStr(TransProcess.Content).StartsWith("STRINGS("))
+                                    if (P_Convert.ObjToStr(PrimaryBar.TransProcess.Content).StartsWith("STRINGS("))
                                     {
                                         if (EngineDispatcher.GetFrom()?.Name == EngineDispatcher.GetTo()?.Name)
                                         {
-                                            MessageBoxExtend.Show(this._Parent,"Msg", "The source language and target language cannot be the same!",PreviewDialogSeverity.Warning);
+                                            MessageBoxExtend.Show(this._Parent, "Msg", "The source language and target language cannot be the same!", PreviewDialogSeverity.Warning);
                                             CallSuccess = false;
 
                                             ShowLocalEngineSettingView();
@@ -825,7 +826,7 @@ namespace NIM.UI
 
                                         if (!NIM_Engine.CheckAvailableNodes())
                                         {
-                                            MessageBoxExtend.Show(this._Parent, "Msg", "Please enable at least one translation platform node.",PreviewDialogSeverity.Warning);
+                                            MessageBoxExtend.Show(this._Parent, "Msg", "Please enable at least one translation platform node.", PreviewDialogSeverity.Warning);
                                             CallSuccess = false;
 
                                             if (!_Parent.IsNodeExpanded)
@@ -846,7 +847,7 @@ namespace NIM.UI
                                             }
                                         }
 
-                                        TRun.Visibility = Visibility.Collapsed;
+                                        PrimaryBar.TRun.Visibility = Visibility.Collapsed;
 
                                         Mod.StateControlCode = StateControl.Run;
                                         CallSuccess = true;
@@ -856,7 +857,7 @@ namespace NIM.UI
                                 break;
                             case "TStop":
                                 {
-                                    if (TStop.Opacity == 0.5)
+                                    if (PrimaryBar.TStop.Opacity == 0.5)
                                     {
                                         Mod.StateControlCode = StateControl.Pause;
                                         CallSuccess = true;
@@ -896,7 +897,7 @@ namespace NIM.UI
             }
             if (!CallSuccess)
             {
-                MessageBoxExtend.Show(this._Parent,"Msg", "Batch translation is not possible at the current state.\nPlease wait until the file loading is finished.",PreviewDialogSeverity.Information);
+                MessageBoxExtend.Show(this._Parent, "Msg", "Batch translation is not possible at the current state.\nPlease wait until the file loading is finished.", PreviewDialogSeverity.Information);
             }
         }
 
@@ -914,9 +915,9 @@ namespace NIM.UI
 
         private void ReplaceStr(object sender, MouseButtonEventArgs e)
         {
-           var ReplaceWin = new ReplaceWin(this);
-           ReplaceWin.Owner = NIMApp.WorkWin;
-           ReplaceWin.Show();
+            var ReplaceWin = new ReplaceWin(this);
+            ReplaceWin.Owner = NIMApp.WorkWin;
+            ReplaceWin.Show();
         }
 
 
@@ -977,7 +978,7 @@ namespace NIM.UI
                 }
                 else
                 {
-                    MessageBoxExtend.Show(this._Parent,"Msg", "The current file does not support exporting to DSD format.", ApplicationLayer.PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(this._Parent, "Msg", "The current file does not support exporting to DSD format.", ApplicationLayer.PreviewDialogSeverity.Information);
                 }
             }
         }
@@ -1003,7 +1004,7 @@ namespace NIM.UI
 
                     TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
                     var Link = LinkRef;
-                    Link[GetKey] = new P_String(GetTransText,P_StringType.App);
+                    Link[GetKey] = new P_String(GetTransText, P_StringType.App);
                 }
             }
         }
@@ -1111,7 +1112,7 @@ namespace NIM.UI
                                 {
                                     if (RealLines[i].Source != RealLines[i].Translated)
                                     {
-                                        TranslatorHub.SetLink(RealLines[i].Key,new P_String(RealLines[i].Translated,P_StringType.App));
+                                        TranslatorHub.SetLink(RealLines[i].Key, new P_String(RealLines[i].Translated, P_StringType.App));
                                     }
                                 }
 
@@ -1122,21 +1123,6 @@ namespace NIM.UI
                                 }
                             }
                         }
-                    }
-                }
-            }
-        }
-
-        private ScanAnimator ScanAnimator = null;
-        private void ProcessBar_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            if (ScanAnimator != null)
-            {
-                if (!TranslatorHub.IsNull())
-                {
-                    if (Mod.StateControlCode == StateControl.Run)
-                    {
-                        ScanAnimator.UpdateAnimationTarget();
                     }
                 }
             }
@@ -1181,7 +1167,7 @@ namespace NIM.UI
                         TransListView.QuickRefresh(Mod);
                     }
 
-                    MessageBoxExtend.Show(this._Parent,"Msg", "Original source text has been refreshed from the current file.", ApplicationLayer.PreviewDialogSeverity.Information);
+                    MessageBoxExtend.Show(this._Parent, "Msg", "Original source text has been refreshed from the current file.", ApplicationLayer.PreviewDialogSeverity.Information);
                 }
 
                 RefreshDictionary.Dispatcher.Invoke(new Action(() =>
@@ -1322,7 +1308,7 @@ namespace NIM.UI
 
                 TranslatorHub.TryGetLink(out P_Dict<string, P_String> LinkRef);
                 var Link = LinkRef;
-                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated,P_StringType.System);
+                Link[TransListView.RealLines[i].Key] = new P_String(TransListView.RealLines[i].Translated, P_StringType.System);
 
                 TransListView.RealLines[i].SyncUI(TransListView);
             }
@@ -1358,7 +1344,7 @@ namespace NIM.UI
         {
             if (Mod.State != GameFileState.Load)
             {
-                MessageBoxExtend.Show(this._Parent, "Msg","Only currently open files can have their cache cleared.", ApplicationLayer.PreviewDialogSeverity.Information);
+                MessageBoxExtend.Show(this._Parent, "Msg", "Only currently open files can have their cache cleared.", ApplicationLayer.PreviewDialogSeverity.Information);
                 return;
             }
 
@@ -1379,7 +1365,7 @@ namespace NIM.UI
 
         private void SpeakFromStr(object sender, MouseButtonEventArgs e)
         {
-            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(),FromStr.Text);
+            SpeechHelper.TryPlaySound(EngineDispatcher.GetFrom(), FromStr.Text);
         }
 
         private void SpeakToStr(object sender, MouseButtonEventArgs e)
@@ -1516,7 +1502,7 @@ namespace NIM.UI
                 {
                     if (!NIM_Engine.CheckAvailableNodes())
                     {
-                        MessageBoxExtend.Show(this._Parent,"Msg", "Please enable at least one translation platform node.", PreviewDialogSeverity.Warning);
+                        MessageBoxExtend.Show(this._Parent, "Msg", "Please enable at least one translation platform node.", PreviewDialogSeverity.Warning);
                         return;
                     }
 
@@ -1565,7 +1551,7 @@ namespace NIM.UI
             return IDs;
         }
 
-        public void RestoreRecordHistory(List<int> GetIDs,bool IsNext)
+        public void RestoreRecordHistory(List<int> GetIDs, bool IsNext)
         {
             if (GetIDs.Count > 0)
             {
@@ -1658,7 +1644,7 @@ namespace NIM.UI
                             {
                                 LocalDBCache.DeleteCache(NIM_Engine.GetFileUniqueKey(), GetGrid.Key, To);
 
-                                Link[GetGrid.Key] = new P_String(GetGrid.Translated,P_StringType.User);
+                                Link[GetGrid.Key] = new P_String(GetGrid.Translated, P_StringType.User);
 
 
                             }
@@ -1689,7 +1675,7 @@ namespace NIM.UI
         {
             if (!NIM_Engine.CheckAvailableNodes())
             {
-                MessageBoxExtend.Show(this._Parent,"Msg","Please enable at least one translation platform node.", ApplicationLayer.PreviewDialogSeverity.Information);
+                MessageBoxExtend.Show(this._Parent, "Msg", "Please enable at least one translation platform node.", ApplicationLayer.PreviewDialogSeverity.Information);
                 return;
             }
 
@@ -1811,7 +1797,7 @@ namespace NIM.UI
 
                 if ((GetLine.Source + GetLine.RealSource).Trim().Length > 0)
                 {
-                    if (P_Language.Detect(GetLine.Source,LanguageDetectMode.Line).Name != EngineDispatcher.GetTo().Name)
+                    if (P_Language.Detect(GetLine.Source, LanguageDetectMode.Line).Name != EngineDispatcher.GetTo().Name)
                     {
                         if (GetLine.Translated.Length == 0 && (new TranslationPreprocessor().IsOnlySymbolsAndSpaces(GetLine.Source + GetLine.RealSource)) == false)
                         {
@@ -1977,7 +1963,7 @@ namespace NIM.UI
             CheckCanClearCache(out bool Check);
             if (Check)
             {
-                if (MessageBoxExtend.Show(this._Parent, "Waring", "Are you sure you want to clear the database records? Doing so will lose all translated content. (Note: Under no circumstances should you click this button arbitrarily.)",PreviewDialogSeverity.Warning) == false)
+                if (MessageBoxExtend.Show(this._Parent, "Waring", "Are you sure you want to clear the database records? Doing so will lose all translated content. (Note: Under no circumstances should you click this button arbitrarily.)", PreviewDialogSeverity.Warning) == false)
                 {
                     return;
                 }
@@ -2113,7 +2099,6 @@ namespace NIM.UI
                 this.CalcStatistics();
             });
         }
-        public bool BarInit = false;
         public void CalcStatistics()
         {
             //try
@@ -2149,25 +2134,13 @@ namespace NIM.UI
             //            if (Mod.P_Translator.GetAggregationTranslator() != null)
             //            {
             //                var BatchCore = Mod.P_Translator.GetAggregationTranslator();
-            //                if (ScanAnimator != null)
+            //                if (ModifyCount > 0 && BatchCore.State == TranslationRunState.Running)
             //                {
-            //                    if (ModifyCount > 0 && BatchCore.State == TranslationRunState.Running)
-            //                    {
-            //                        if (!BarInit)
-            //                        {
-            //                            BarEffect.Dispatcher.Invoke(new Action(() =>
-            //                            {
-            //                                BarEffect.Width = 30;
-            //                            }));
-
-            //                            BarInit = true;
-            //                        }
-            //                        ScanAnimator.Start();
-            //                    }
-            //                    else
-            //                    {
-            //                        ScanAnimator.Stop();
-            //                    }
+            //                    PrimaryBar.Start();
+            //                }
+            //                else
+            //                {
+            //                    PrimaryBar.Stop();
             //                }
 
             //                if ((BatchCore.State == TranslationRunState.Running) || SingleTrans)
@@ -2205,7 +2178,7 @@ namespace NIM.UI
             //            {
             //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             //                {
-            //                    TransProcess.Content = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
+            //                    PrimaryBar.TransProcess.Content = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
             //                }
 
             //                TypeSelector.Opacity = 0.5;
@@ -2218,7 +2191,7 @@ namespace NIM.UI
             //            {
             //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             //                {
-            //                    TransProcess.Content = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
+            //                    PrimaryBar.TransProcess.Content = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
             //                }
 
             //                TypeSelector.Opacity = 1;
@@ -2228,25 +2201,7 @@ namespace NIM.UI
             //                ViewModel.IsHitTestVisible = true;
             //            }
 
-            //            double GetRate = ((double)ModifyCount / (double)GlobalTransCount);
-
-            //            if (GetRate > 0)
-            //            {
-            //                try
-            //                {
-            //                    if (!Double.IsInfinity(GetRate))
-            //                        ProcessBar.Width = ProcessBarControl.ActualWidth * GetRate;
-            //                }
-            //                catch { }
-            //            }
-            //            else
-            //            {
-            //                try
-            //                {
-            //                    ProcessBar.Width = 0;
-            //                }
-            //                catch { }
-            //            }
+            //            PrimaryBar.SetProgress(ModifyCount, GlobalTransCount);
             //        }
             //    }));
             //}
@@ -2306,7 +2261,8 @@ namespace NIM.UI
 
                     FromStringsFile.Visibility = Visibility.Collapsed;
 
-                    ProcessBar.Width = 0;
+                    PrimaryBar.Stop();
+                    PrimaryBar.SetProgress(0);
                 }
                 catch { }
             }));
@@ -2361,7 +2317,7 @@ namespace NIM.UI
                     }
                     catch (Exception Ex)
                     {
-                        MessageBoxExtend.Show(this._Parent, "Error Saving File", Ex.Message,PreviewDialogSeverity.Error);
+                        MessageBoxExtend.Show(this._Parent, "Error Saving File", Ex.Message, PreviewDialogSeverity.Error);
                     }
                 }
 
@@ -2385,6 +2341,6 @@ namespace NIM.UI
             MultiWindowController.OpenHistoryWin();
         }
 
-      
+
     }
 }

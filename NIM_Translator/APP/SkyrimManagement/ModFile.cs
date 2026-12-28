@@ -444,7 +444,7 @@ namespace NIM.SkyrimManagement
             {
                 Win.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    Win.TransProcess.Content = Log;
+                    Win.PrimaryBar.TransProcess.Content = Log;
                 }));
             }
         }
