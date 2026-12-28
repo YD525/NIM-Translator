@@ -4,22 +4,30 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
+             UseLayoutRounding="True"
              d:DesignHeight="35" d:DesignWidth="400">
     <UserControl.Resources>
-        <Style x:Key="TransStateBlock" TargetType="Border">
+        <Style x:Key="StateButton" TargetType="Border">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="2,0,0,0"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#33FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
-    <Border x:Name="Track" Style="{DynamicResource ProcessBarBackgroundStyle}" Margin="0">
+    <Border x:Name="Track" Height="35" CornerRadius="6" BorderThickness="1" BorderBrush="#1AFFFFFF">
         <Grid x:Name="TrackHost" SizeChanged="TrackHost_SizeChanged">
 
             <Border x:Name="ProcessBar" HorizontalAlignment="Left" Width="0" CornerRadius="5"
-                    BorderThickness="0,0,3,0" Visibility="Collapsed">
+                    BorderThickness="0,0,2,0" Visibility="Collapsed">
                 <Grid ClipToBounds="True">
                     <Rectangle x:Name="BarEffect" CacheMode="BitmapCache" Width="30" HorizontalAlignment="Left"
                                Visibility="Collapsed">
@@ -36,29 +44,30 @@
                     <ColumnDefinition Width="Auto" MinWidth="50"/>
                 </Grid.ColumnDefinitions>
 
-                <Label x:Name="TransProcess" Style="{DynamicResource ProcessBarTittleFont}">STRINGS(0/0)</Label>
+                <Label x:Name="TransProcess" Content="STRINGS(0/0)" Padding="12,0" FontSize="12" FontWeight="SemiBold"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,5,0">
-                    <Border x:Name="TRun" Style="{StaticResource TransStateBlock}" PreviewMouseDown="State_PreviewMouseDown">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Border x:Name="TRun" Style="{StaticResource StateButton}" PreviewMouseDown="State_PreviewMouseDown">
                         <Viewbox>
                             <Canvas Width="12" Height="12">
-                                <Path x:Name="PlayIcon" StrokeThickness="1.2" Data="M 4 3 L 9 6 L 4 9 Z"/>
+                                <Path x:Name="PlayIcon" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M 3.5 2 L 10 6 L 3.5 10 Z"/>
                             </Canvas>
                         </Viewbox>
                     </Border>
 
-                    <Border x:Name="TStop" Style="{StaticResource TransStateBlock}" PreviewMouseDown="State_PreviewMouseDown" Visibility="Collapsed">
+                    <Border x:Name="TStop" Style="{StaticResource StateButton}" PreviewMouseDown="State_PreviewMouseDown" Visibility="Collapsed">
                         <Viewbox>
                             <Canvas Width="12" Height="12">
-                                <Path x:Name="PauseIcon" StrokeThickness="1.5" Data="M 4 2 L 4 10 M 7 2 L 7 10"/>
+                                <Path x:Name="PauseIcon" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 3.5 2 L 3.5 10 M 8.5 2 L 8.5 10"/>
                             </Canvas>
                         </Viewbox>
                     </Border>
 
-                    <Border x:Name="TCancel" Style="{StaticResource TransStateBlock}" PreviewMouseDown="State_PreviewMouseDown" Visibility="Collapsed">
+                    <Border x:Name="TCancel" Style="{StaticResource StateButton}" PreviewMouseDown="State_PreviewMouseDown" Visibility="Collapsed">
                         <Viewbox>
                             <Canvas Width="12" Height="12">
-                                <Path x:Name="CancelIcon" StrokeThickness="1.2" Data="M 6 2 A 4 4 0 1 1 5.999 2 Z M 2.8 2.8 L 9.2 9.2"/>
+                                <Path x:Name="CancelIcon" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 2.5 2.5 L 9.5 9.5 M 9.5 2.5 L 2.5 9.5"/>
                             </Canvas>
                         </Viewbox>
                     </Border>

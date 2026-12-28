@@ -50,6 +50,89 @@ namespace NIM.UI
         public TranslateView()
         {
             InitializeComponent();
+            UpdateTheme();
+        }
+
+        public static readonly DependencyProperty PrimaryColorProperty = RegisterColor(nameof(PrimaryColor), Color.FromRgb(0x4F, 0xC3, 0xF7));   // Default: #4FC3F7
+        public static readonly DependencyProperty BackColorProperty = RegisterColor(nameof(BackColor), Color.FromRgb(0x1F, 0x1F, 0x1F));   // Default: #1F1F1F
+        public static readonly DependencyProperty FontColorProperty = RegisterColor(nameof(FontColor), Color.FromRgb(0xFF, 0xFF, 0xFF));   // Default: #FFFFFF
+        public static readonly DependencyProperty HighlightColorProperty = RegisterColor(nameof(HighlightColor), Color.FromRgb(0xFF, 0xFF, 0xFF));   // Default: #FFFFFF
+
+        private static DependencyProperty RegisterColor(string name, Color value)
+        {
+            return DependencyProperty.Register(name, typeof(Color), typeof(TranslateView),
+                new PropertyMetadata(value, (d, e) => ((TranslateView)d).UpdateTheme()));
+        }
+
+        public Color PrimaryColor
+        {
+            get => (Color)GetValue(PrimaryColorProperty);
+            set => SetValue(PrimaryColorProperty, value);
+        }
+
+        public Color BackColor
+        {
+            get => (Color)GetValue(BackColorProperty);
+            set => SetValue(BackColorProperty, value);
+        }
+
+        public Color FontColor
+        {
+            get => (Color)GetValue(FontColorProperty);
+            set => SetValue(FontColorProperty, value);
+        }
+
+        public Color HighlightColor
+        {
+            get => (Color)GetValue(HighlightColorProperty);
+            set => SetValue(HighlightColorProperty, value);
+        }
+
+        public void SetThemeColor(Color primary, Color background, Color font, Color highlight)
+        {
+            PrimaryColor = primary;
+            BackColor = background;
+            FontColor = font;
+            HighlightColor = highlight;
+        }
+
+        private void UpdateTheme()
+        {
+            Color ControlColor = Mix(BackColor, FontColor, 0.10);
+
+            SetBrush("TvHighlight", HighlightColor);
+            SetBrush("TvBackground", BackColor);
+            SetBrush("TvForeground", FontColor);
+            SetBrush("TvSurface", Mix(BackColor, FontColor, 0.04));
+            SetBrush("TvControl", ControlColor);
+            SetBrush("TvBorder", Mix(BackColor, FontColor, 0.17));
+            SetBrush("TvSubText", Mix(BackColor, FontColor, 0.46));
+            SetBrush("TvHover", Color.FromArgb(0x14, HighlightColor.R, HighlightColor.G, HighlightColor.B));
+            SetBrush("TvSelected", Color.FromArgb(0x26, HighlightColor.R, HighlightColor.G, HighlightColor.B));
+
+            foreach (var Editor in new[] { FromStr, ToStr })
+            {
+                Editor.TextArea.SelectionBrush = (Brush)Resources["TvSelected"];
+                Editor.TextArea.SelectionForeground = (Brush)Resources["TvForeground"];
+                Editor.TextArea.SelectionBorder = null;
+            }
+
+            PrimaryBar.SetColor(PrimaryColor, ControlColor, FontColor);
+        }
+
+        private void SetBrush(string key, Color color)
+        {
+            var Brush = new SolidColorBrush(color);
+            Brush.Freeze();
+            Resources[key] = Brush;
+        }
+
+        private static Color Mix(Color a, Color b, double t)
+        {
+            return Color.FromRgb(
+                (byte)(a.R + (b.R - a.R) * t),
+                (byte)(a.G + (b.G - a.G) * t),
+                (byte)(a.B + (b.B - a.B) * t));
         }
 
         public NIMGui _Parent = null;
@@ -362,12 +445,12 @@ namespace NIM.UI
         {
             if (Enable)
             {
-                HotKeyDot.Fill = (Brush)FindResource("EditorPrimaryBrush");
+                HotKeyDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "TvHighlight");
                 HotKeyArea.ToolTip = ToolTipNextAutoOn;
             }
             else
             {
-                HotKeyDot.Fill = (Brush)FindResource("ForegroundBrush");
+                HotKeyDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "TvSubText");
                 HotKeyArea.ToolTip = ToolTipNextAutoOff;
             }
         }
@@ -459,7 +542,7 @@ namespace NIM.UI
                         }
                         else
                         {
-                            ToStr.Foreground = new SolidColorBrush((Color)Application.Current.Resources["DefFontColor"]);
+                            ToStr.SetResourceReference(ForegroundProperty, "TvForeground");
                         }
 
 
@@ -813,7 +896,7 @@ namespace NIM.UI
                         {
                             case "TRun":
                                 {
-                                    if (P_Convert.ObjToStr(PrimaryBar.TransProcess.Content).StartsWith("STRINGS("))
+                                    if (PrimaryBar.Title.StartsWith("STRINGS("))
                                     {
                                         if (EngineDispatcher.GetFrom()?.Name == EngineDispatcher.GetTo()?.Name)
                                         {
@@ -2178,7 +2261,7 @@ namespace NIM.UI
             //            {
             //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             //                {
-            //                    PrimaryBar.TransProcess.Content = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
+            //                    PrimaryBar.Title = string.Format("Loading({0}/{1})", ModifyCount, GlobalTransCount);
             //                }
 
             //                TypeSelector.Opacity = 0.5;
@@ -2191,7 +2274,7 @@ namespace NIM.UI
             //            {
             //                if (Mod.StateControlCode == StateControl.Cancel || Mod.StateControlCode == StateControl.Null)
             //                {
-            //                    PrimaryBar.TransProcess.Content = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
+            //                    PrimaryBar.Title = string.Format("STRINGS({0}/{1})", ModifyCount, GlobalTransCount);
             //                }
 
             //                TypeSelector.Opacity = 1;
