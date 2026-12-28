@@ -98,7 +98,7 @@ namespace NIM
             }
         }
 
-        public static void CloseAll()
+        public static void SaveAndExit()
         {
             NIM_Engine.SaveConfig();
             NIMApp.SelfSetting.SaveConfig();

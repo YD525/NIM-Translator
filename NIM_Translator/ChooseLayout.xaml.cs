@@ -62,7 +62,7 @@ namespace NIM
 
         private void Close_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            NIMApp.CloseAll();
+            NIMApp.SaveAndExit();
         }
 
         private void Modern_MouseEnter(object sender, MouseEventArgs e)
@@ -156,7 +156,7 @@ namespace NIM
         {
             if (Key == "Close")
             {
-                NIMApp.CloseAll();
+                NIMApp.SaveAndExit();
             }
         }
     }

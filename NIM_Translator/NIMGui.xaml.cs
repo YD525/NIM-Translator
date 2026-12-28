@@ -301,13 +301,13 @@ namespace NIM
         {
             if (CanExit)
             {
-                NIMApp.CloseAll();
+                NIMApp.SaveAndExit();
             }
         }
 
         private void Close_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
-            NIMApp.CloseAll();
+            NIMApp.SaveAndExit();
         }
 
         #endregion
