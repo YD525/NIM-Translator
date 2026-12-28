@@ -58,6 +58,17 @@ namespace NIM.UI
         public static readonly DependencyProperty FontColorProperty = RegisterColor(nameof(FontColor), Color.FromRgb(0xFF, 0xFF, 0xFF));   // Default: #FFFFFF
         public static readonly DependencyProperty HighlightColorProperty = RegisterColor(nameof(HighlightColor), Color.FromRgb(0xFF, 0xFF, 0xFF));   // Default: #FFFFFF
 
+        public static readonly DependencyProperty RowColorProperty = RegisterColor(nameof(RowColor), Color.FromRgb(0x1E, 0x1E, 0x1E));   // Default: #1E1E1E
+        public static readonly DependencyProperty RowFontColorProperty = RegisterColor(nameof(RowFontColor), Color.FromRgb(0xFF, 0xFF, 0xFF));   // Default: #FFFFFF
+
+        public static readonly DependencyProperty RowSelectedColorProperty = DependencyProperty.Register(
+            nameof(RowSelectedColor), typeof(Color?), typeof(TranslateView),
+            new PropertyMetadata(null, (d, e) => ((TranslateView)d).UpdateTheme()));   // Default: null (no fill)
+
+        public static readonly DependencyProperty BackOpacityProperty = DependencyProperty.Register(
+            nameof(BackOpacity), typeof(double), typeof(TranslateView),
+            new PropertyMetadata(1.0, (d, e) => ((TranslateView)d).UpdateTheme()));   // Default: 1 (range 0-1)
+
         private static DependencyProperty RegisterColor(string name, Color value)
         {
             return DependencyProperty.Register(name, typeof(Color), typeof(TranslateView),
@@ -88,12 +99,44 @@ namespace NIM.UI
             set => SetValue(HighlightColorProperty, value);
         }
 
-        public void SetThemeColor(Color primary, Color background, Color font, Color highlight)
+        public Color RowColor
         {
-            PrimaryColor = primary;
-            BackColor = background;
-            FontColor = font;
-            HighlightColor = highlight;
+            get => (Color)GetValue(RowColorProperty);
+            set => SetValue(RowColorProperty, value);
+        }
+
+        public Color RowFontColor
+        {
+            get => (Color)GetValue(RowFontColorProperty);
+            set => SetValue(RowFontColorProperty, value);
+        }
+
+        public Color? RowSelectedColor
+        {
+            get => (Color?)GetValue(RowSelectedColorProperty);
+            set => SetValue(RowSelectedColorProperty, value);
+        }
+
+        public double BackOpacity
+        {
+            get => (double)GetValue(BackOpacityProperty);
+            set => SetValue(BackOpacityProperty, value);
+        }
+
+        public void SetRowColor(Color Background, Color Font, double Opacity = 1.0, Color? Selected = null)   // Default: opaque, no selected fill
+        {
+            RowColor = Background;
+            RowFontColor = Font;
+            BackOpacity = Opacity;
+            RowSelectedColor = Selected;
+        }
+
+        public void SetThemeColor(Color Primary, Color Background, Color Font, Color Highlight)
+        {
+            PrimaryColor = Primary;
+            BackColor = Background;
+            FontColor = Font;
+            HighlightColor = Highlight;
         }
 
         private void UpdateTheme()
@@ -109,6 +152,18 @@ namespace NIM.UI
             SetBrush("TvSubText", Mix(BackColor, FontColor, 0.46));
             SetBrush("TvHover", Color.FromArgb(0x14, HighlightColor.R, HighlightColor.G, HighlightColor.B));
             SetBrush("TvSelected", Color.FromArgb(0x26, HighlightColor.R, HighlightColor.G, HighlightColor.B));
+
+            // Only background layers get the alpha, text and controls stay opaque
+            byte Alpha = (byte)(Math.Max(0, Math.Min(1, BackOpacity)) * 255);
+            Color Surface = Mix(BackColor, FontColor, 0.04);
+            SetBrush("TvPanel", Color.FromArgb(Alpha, BackColor.R, BackColor.G, BackColor.B));
+            SetBrush("TvPanelSurface", Color.FromArgb(Alpha, Surface.R, Surface.G, Surface.B));
+
+            var ListBrush = new SolidColorBrush(Color.FromArgb(Alpha, RowColor.R, RowColor.G, RowColor.B));
+            ListBrush.Freeze();
+            TransView.Background = ListBrush;
+
+            NIM.Controls.CustomRow.SetTheme(RowFontColor, HighlightColor, RowSelectedColor);
 
             foreach (var Editor in new[] { FromStr, ToStr })
             {

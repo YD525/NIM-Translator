@@ -14,7 +14,7 @@ using NIMEngine.Engine.Translate;
 
 namespace NIM.Controls
 {
-    public partial class GameRow : UserControl
+    public partial class CustomRow : UserControl
     {
         public const double TallHeight = 82;
 
@@ -69,11 +69,33 @@ namespace NIM.Controls
         public static List<string> RecordModifyStates = new List<string>();
 
         private static readonly SolidColorBrush ModifiedStateBrush;
+        private static readonly SolidColorBrush NormalStateBrush;
 
-        static GameRow()
+        static CustomRow()
         {
             ModifiedStateBrush = new SolidColorBrush(Color.FromRgb(184, 225, 242));
             ModifiedStateBrush.Freeze();
+
+            NormalStateBrush = new SolidColorBrush(Color.FromRgb(0x45, 0x45, 0x45));
+            NormalStateBrush.Freeze();
+        }
+
+        // Shared by all rows, changing Color repaints every visible row. UI thread only.
+        private static class Theme
+        {
+            public static readonly SolidColorBrush Font = new SolidColorBrush(Colors.White);                               // Default: White
+            public static readonly SolidColorBrush Divider = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0));          // Default: #80000000
+            public static readonly SolidColorBrush SelectedLine = new SolidColorBrush(Color.FromArgb(0x80, 255, 255, 255));
+            public static readonly SolidColorBrush SelectedBack = new SolidColorBrush(Colors.Transparent);                // Default: none
+            public static readonly SolidColorBrush Box = new SolidColorBrush(Color.FromArgb(0x1A, 255, 255, 255));
+        }
+
+        public static void SetTheme(Color font, Color highlight, Color? selected = null)
+        {
+            Theme.Font.Color = font;
+            Theme.SelectedLine.Color = Color.FromArgb(0x80, highlight.R, highlight.G, highlight.B);
+            Theme.SelectedBack.Color = selected ?? Colors.Transparent;
+            Theme.Box.Color = Color.FromArgb(0x1A, highlight.R, highlight.G, highlight.B);
         }
 
         public FakeGrid Data { get; private set; }
@@ -82,10 +104,17 @@ namespace NIM.Controls
         private ModFile _Mod = null;
         private bool _IsNormalView = false;
 
-        public GameRow()
+        public CustomRow()
         {
             InitializeComponent();
             TranslatedEditor.TextArea.LeftMargins.Clear();
+            TranslatedEditor.TextArea.SelectionBrush = Theme.Box;
+            TranslatedEditor.TextArea.SelectionForeground = Theme.Font;
+            TranslatedEditor.TextArea.SelectionBorder = null;
+
+            OriginalText.CaretBrush = Theme.Font;
+            HeadArrow.Fill = Theme.Font;
+            LineBorder.BorderBrush = Theme.Divider;
         }
 
         // ---------------------------------------------------------------
@@ -94,7 +123,7 @@ namespace NIM.Controls
 
         public void Bind(ModFile Mod, FakeGrid Item)
         {
-            Item.SyncData(Mod,out bool IsCloud);
+            Item.SyncData(Mod, out bool IsCloud);
 
             _Mod = Mod;
             Data = Item;
@@ -146,10 +175,6 @@ namespace NIM.Controls
             {
                 FontColor = Color.FromRgb((byte)QueryColor.R, (byte)QueryColor.G, (byte)QueryColor.B);
             }
-            if (FontColor == Colors.White)
-            {
-                FontColor = (Color)Application.Current.Resources["DefFontColor"];
-            }
             SetFontColor(FontColor);
 
             // View mode
@@ -166,7 +191,8 @@ namespace NIM.Controls
             }
             else
             {
-                TranslatedEditor.TextArea.Caret.CaretBrush = Brushes.White;
+                TranslatedBorder.Background = Theme.Box;
+                TranslatedEditor.TextArea.Caret.CaretBrush = Theme.Font;
 
                 TranslatedEditor.Cursor = Cursors.IBeam;
                 TranslatedEditor.IsReadOnly = false;
@@ -213,8 +239,8 @@ namespace NIM.Controls
 
         public void SetFontColor(Color FontColor)
         {
-            SolidColorBrush Brush = new SolidColorBrush(FontColor);
-            Brush.Freeze();
+            // White means "not marked", so it follows the theme font color
+            SolidColorBrush Brush = FontColor == Colors.White ? Theme.Font : new SolidColorBrush(FontColor);
 
             TypeText.Foreground = Brush;
             OriginalText.Foreground = Brush;
@@ -226,7 +252,7 @@ namespace NIM.Controls
             if (Modified)
                 StateMark.Background = ModifiedStateBrush;
             else
-                StateMark.ClearValue(Panel.BackgroundProperty);
+                StateMark.Background = NormalStateBrush;
         }
 
         public void MarkHead(bool Check = true)
@@ -236,16 +262,9 @@ namespace NIM.Controls
 
         public void SetSelected(bool Selected)
         {
-            if (Selected)
-            {
-                LineBorder.BorderBrush = UIHelper.GetBrush(UI_Brush.EditorSelectionColor);
-                ColorColumn.Width = new GridLength(15, GridUnitType.Pixel);
-            }
-            else
-            {
-                LineBorder.BorderBrush = new SolidColorBrush((Color)Application.Current.Resources["LineANormal"]);
-                ColorColumn.Width = new GridLength(0, GridUnitType.Pixel);
-            }
+            LineBorder.BorderBrush = Selected ? Theme.SelectedLine : Theme.Divider;
+            LineBorder.Background = Selected ? Theme.SelectedBack : null;
+            ColorColumn.Width = new GridLength(Selected ? 15 : 0, GridUnitType.Pixel);
         }
 
         public void FocusEditor()
