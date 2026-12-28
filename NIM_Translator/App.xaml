@@ -7,7 +7,8 @@
 
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/GoldStyle.xaml"/>
+                <ResourceDictionary Source="/Themes/GlobalStyle.xaml"/>
+                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
 

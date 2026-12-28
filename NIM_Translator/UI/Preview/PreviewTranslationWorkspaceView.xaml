@@ -6,9 +6,6 @@
              AutomationProperties.Name="{localization:PreviewMessage Workspace_Title}">
     <UserControl.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Themes/PreviewControlStyles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
             <preview:PreviewAssetImageConverter x:Key="PreviewAssetImageConverter" />
             <Style x:Key="WorkspaceEntryItem" TargetType="ListBoxItem">
@@ -26,7 +23,7 @@
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="{StaticResource PreviewBrushSurfaceInteractive}" />
                     <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                    <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                     <Setter Property="BorderThickness" Value="3,0,0,0" />
                 </Trigger>
             </Style.Triggers>
@@ -50,7 +47,7 @@
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter Property="Foreground" Value="{StaticResource PreviewBrushTextPrimary}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource PreviewBrushAccentGold}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource PreviewBrushAccent}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

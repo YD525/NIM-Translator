@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using NIM.ApplicationLayer;
 using NIM.Controls;
 using NIMEngine;
 
@@ -78,6 +79,10 @@ namespace NIM.CompositeMainWindow
             var GetPanelColor = new SolidColorBrush(Color.FromRgb(237, 237, 237)); //#FFEDEDED
 
             InitUI();
+            SetGlobalThemeColor(Colors.Blue, Colors.Green);//Test
+
+            MessageBoxExtend.Show(this,"1","2", PreviewDialogSeverity.Information);
+
             SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)), new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)), null, new SolidColorBrush(Color.FromRgb(40, 40, 40)));
             SetWinBorderColor(GetColor);
             SetNavColor(GetColor, GetIcoColor);
@@ -218,11 +223,18 @@ namespace NIM.CompositeMainWindow
             _Wingman_Mascot.SetExpression("Normal");
         }
 
-        public static void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
+        public void SetGlobalThemeColor(Color ThemeColor, Color HighlightColor)
         {
+            var Dict = Application.Current.Resources;
 
+            Color AccentSoft = Color.FromArgb(255,
+                (byte)(ThemeColor.R * 0.35 + 255 * 0.65),
+                (byte)(ThemeColor.G * 0.35 + 255 * 0.65),
+                (byte)(ThemeColor.B * 0.35 + 255 * 0.65));
+
+            Dict["PreviewColorAccent"] = ThemeColor;
+            Dict["PreviewColorAccentSoft"] = AccentSoft;
         }
-
         public void SetWinControlColor(SolidColorBrush SetIconColor, SolidColorBrush SetHoverColor = null, SolidColorBrush SetBackgroundColor = null, SolidColorBrush SetHoverIconColor = null)
         {
             if (SetIconColor == null) return;
