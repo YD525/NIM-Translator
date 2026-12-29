@@ -19,8 +19,8 @@ namespace NIM.CompositeMainWindow
         // No built-in colors: nothing is visible until ThemeColor / GlowColor are set by the caller
         public static readonly DependencyProperty ThemeColorProperty = Register<SolidColorBrush>("ThemeColor", null);
         public static readonly DependencyProperty GlowColorProperty = Register<SolidColorBrush>("GlowColor", null);
-        public static readonly DependencyProperty GlowRadiusProperty = Register("GlowRadius", 16.0);
-        public static readonly DependencyProperty GlowOpacityProperty = Register("GlowOpacity", 0.75);
+        public static readonly DependencyProperty GlowRadiusProperty = Register("GlowRadius", 7.0);
+        public static readonly DependencyProperty GlowOpacityProperty = Register("GlowOpacity", 0.5);
         public static readonly DependencyProperty LineThicknessProperty = Register("LineThickness", 2.0);
         public static readonly DependencyProperty CornerRadiusProperty = Register("CornerRadius", 9.0);
         public static readonly DependencyProperty BaseOpacityProperty = Register("BaseOpacity", 0.35);
