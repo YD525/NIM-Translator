@@ -55,10 +55,10 @@
     <SolidColorBrush x:Key="SelectedBackgroundBrush" Color="{DynamicResource SelectedBackgroundColor}"/>
     <SolidColorBrush x:Key="HeaderBrush" Color="{DynamicResource HeaderColor}"/>
     <SolidColorBrush x:Key="ForegroundBrush" Color="{DynamicResource ForegroundColor}"/>
+    <SolidColorBrush x:Key="DescriptionBrush" Color="{DynamicResource DescriptionColor}"/>
     <SolidColorBrush x:Key="ActiveForegroundBrush" Color="{DynamicResource ActiveForegroundColor}"/>
     <SolidColorBrush x:Key="CaretBrush" Color="{DynamicResource CaretColor}"/>
     <SolidColorBrush x:Key="PlaceholderBrush" Color="{DynamicResource PlaceholderColor}"/>
-    <SolidColorBrush x:Key="DescriptionBrush" Color="{DynamicResource DescriptionColor}"/>
     <SolidColorBrush x:Key="BorderBrush" Color="{DynamicResource BorderColor}"/>
     <SolidColorBrush x:Key="HighlightBrush" Color="{DynamicResource HighlightColor}"/>
     <SolidColorBrush x:Key="SelectionBrush" Color="{DynamicResource SelectionColor}"/>

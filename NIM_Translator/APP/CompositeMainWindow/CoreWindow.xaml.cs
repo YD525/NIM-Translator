@@ -83,15 +83,15 @@ namespace NIM.CompositeMainWindow
             InitNav();
 
             var GetColor = new SolidColorBrush(Colors.White);
-            var GetIcoColor = new SolidColorBrush(Colors.Black);
-            var GetPanelColor = new SolidColorBrush(Color.FromRgb(228, 228, 228));
+            var GetIcoColor = new SolidColorBrush(Colors.White);
+            var GetPanelColor = new SolidColorBrush(Colors.White);
 
             InitUI();
             SetGlobalThemeColor(Colors.Blue, Colors.Green);//Test
 
             SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)), new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)), null, new SolidColorBrush(Color.FromRgb(40, 40, 40)));
-            SetWinBorderColor(new SolidColorBrush(Colors.White));
-            SetNavColor(GetColor, GetIcoColor);
+            SetWinBorderColor(new SolidColorBrush(Color.FromRgb(20, 117, 191)));
+            SetNavColor(new SolidColorBrush(Color.FromRgb(20, 117, 191)), GetIcoColor);
             SetBackground(GetPanelColor);
             SetNodeColor(Color.FromRgb(237, 237, 237), Color.FromRgb(79, 195, 247));
           
@@ -223,6 +223,8 @@ namespace NIM.CompositeMainWindow
             {
                 PreviewDialogWindow.SetButtonColor(new SolidColorBrush(ThemeColor), new SolidColorBrush(AccentSoft), null);
             }
+
+            Application.Current.Resources["ForegroundBrush"] = new SolidColorBrush(Colors.Black);
 
         }
         public void SetWinControlColor(SolidColorBrush SetIconColor, SolidColorBrush SetHoverColor = null, SolidColorBrush SetBackgroundColor = null, SolidColorBrush SetHoverIconColor = null)

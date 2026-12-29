@@ -35,7 +35,7 @@
         <Grid Height="32" Background="Transparent" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" VerticalAlignment="Top" Panel.ZIndex="100">
         </Grid>
 
-        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="White">
+        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="Black">
         </Border>
 
         <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
@@ -139,7 +139,7 @@
                                     NIM
                                 </Label>
 
-                                <Label FontWeight="ExtraBold" FontSize="50" Foreground="White">
+                                <Label FontWeight="ExtraBold" FontSize="50" Foreground="{DynamicResource ForegroundBrush}">
                                     Translator
                                 </Label>
                                 <Border CornerRadius="5" Background="#FF4D4D4D" VerticalAlignment="Center" Margin="5">
@@ -148,7 +148,7 @@
                                 </Border>
                             </StackPanel>
 
-                            <TextBlock Foreground="#FFBFBFBF" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource DescriptionBrush}" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center">
 ( <Run Tag="https://www.nexusmods.com/skyrimspecialedition/mods/143056" Text="Nexus Mods" FontWeight="Bold" Cursor="Hand" Foreground="#FFBFBFBF" MouseDown="OpenUrl_MouseDown"/> | <Run  Tag="https://github.com/YD525" Text="GitHub" FontWeight="Bold" Cursor="Hand" Foreground="#FFBFBFBF" MouseDown="OpenUrl_MouseDown"/> )
                             </TextBlock>
                         </StackPanel>
@@ -160,12 +160,12 @@
                                     </Image>
                                     <StackPanel Orientation="Vertical" Margin="20" VerticalAlignment="Bottom">
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="#FF4FC3F7" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 Main Program
                                             </Label>
-                                            <Label Foreground="White" Name="NIMVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="NIMVer">
 
                                             </Label>
                                         </StackPanel>
@@ -173,65 +173,65 @@
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
                                             <Ellipse Width="15" Height="15" Fill="#FF187FAD" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 Translation Engine
                                             </Label>
-                                            <Label Foreground="White" Name="EngineVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="EngineVer">
 
                                             </Label>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 Plugin Framework
                                             </Label>
-                                            <Label Foreground="White" Name="PluginFrameworkVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="PluginFrameworkVer">
 
                                             </Label>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 PEX Analysis
                                             </Label>
-                                            <Label Foreground="White" Name="PEXAnalysisVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="PEXAnalysisVer">
 
                                             </Label>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 PEX Reader
                                             </Label>
-                                            <Label Foreground="White" Name="PEXReaderVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="PEXReaderVer">
 
                                             </Label>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 ESP Reader
                                             </Label>
-                                            <Label Foreground="White" Name="ESPReaderVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="ESPReaderVer">
 
                                             </Label>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
-                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            <Ellipse Width="15" Height="15" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center">
                                             </Ellipse>
-                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" FontWeight="DemiBold">
                                                 DSD Convert
                                             </Label>
-                                            <Label Foreground="White" Name="DSDConvertVer">
+                                            <Label Foreground="{DynamicResource ForegroundBrush}" Name="DSDConvertVer">
 
                                             </Label>
                                         </StackPanel>
