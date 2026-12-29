@@ -8,11 +8,34 @@
         xmlns:preview="clr-namespace:NIM.UI.Preview"
         mc:Ignorable="d"
         Title="NIM" Height="850" Width="1000" Style="{DynamicResource DefWin}" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen" AllowsTransparency="True" Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="PageBtnSelected" TargetType="Ellipse">
+            <Setter Property="Fill" Value="#FF4FC3F7"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+
+        <Style x:Key="PageBtn" TargetType="Ellipse">
+            <Setter Property="Fill" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Storyboard x:Key="XTGlowLoop">
+            <DoubleAnimation
+            Storyboard.TargetName="LinearGradientBrushAnim"
+            Storyboard.TargetProperty="X"
+            From="0"
+            To="2000"
+            Duration="0:0:30"
+            RepeatBehavior="Forever" />
+        </Storyboard>
+    </Window.Resources>
+
     <Grid>
         <Grid Height="32" Background="Transparent" PreviewMouseLeftButtonDown="WinHead_MouseLeftButtonDown" VerticalAlignment="Top" Panel.ZIndex="100">
         </Grid>
 
-        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="#FF484848">
+        <Border Name="MainBackground" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Panel.ZIndex="0" CornerRadius="9" Background="White">
         </Border>
 
         <controls:WindowControlButtons x:Name="WindowButtons" CornerRadius="0 9 9 0"  HorizontalAlignment="Right" VerticalAlignment="Top"  Panel.ZIndex="101">
@@ -41,7 +64,7 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <controls:LeftNav x:Name="NavBar" NavClicked="NavBar_NavClicked" Grid.Column="0" NavBackground="Black" CornerRadius="9 0 0 9" UnselectedOpacity="0.7" Panel.ZIndex="101">
+            <controls:LeftNav x:Name="NavBar" Grid.Column="0" NavBackground="#FFE4E4E4" IconBrush="black" CornerRadius="9 0 0 9" UnselectedOpacity="0.7" Panel.ZIndex="101">
                 <controls:LeftNav.Headers>
                     <controls:LeftNavHeader Key="Nodes" Title="Nodes" PanelWidth="300">
                         <controls:LeftNavHeader.Icon>
@@ -84,28 +107,257 @@
 
             <Grid Grid.Column="1" ClipToBounds="True">
                 <Grid x:Name="MainPage" Tag="Main">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="1*"/>
-                            <RowDefinition Height="1*"/>
-                            <RowDefinition Height="1*"/>
-                        </Grid.RowDefinitions>
 
-                        <Grid Grid.Row="0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="1*"/>
-                            </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Vertical"  VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Label Grid.Row="0" FontWeight="ExtraBold" FontSize="50">
+                                    <Label.Foreground>
+                                        <LinearGradientBrush SpreadMethod="Repeat">
+                                            <LinearGradientBrush.Transform>
+                                                <TranslateTransform x:Name="LinearGradientBrushAnim" />
+                                            </LinearGradientBrush.Transform>
+                                            <LinearGradientBrush.GradientStops>
+                                                <GradientStop Offset="0.00" Color="#FF0288D1" />
+                                                <GradientStop Offset="0.20" Color="#FF4FC3F7" />
+                                                <GradientStop Offset="0.40" Color="#FF81D4FA" />
+                                                <GradientStop Offset="0.60" Color="#FFE1F5FE" />
+                                                <GradientStop Offset="0.80" Color="#FF29B6F6" />
+                                                <GradientStop Offset="1.00" Color="#FFB3E5FC" />
+
+                                                <GradientStop Offset="2.00" Color="#FF0288D1" />
+                                                <GradientStop Offset="2.20" Color="#FF4FC3F7" />
+                                                <GradientStop Offset="2.40" Color="#FF81D4FA" />
+                                                <GradientStop Offset="2.60" Color="#FFE1F5FE" />
+                                                <GradientStop Offset="2.80" Color="#FF29B6F6" />
+                                                <GradientStop Offset="3.00" Color="#FFB3E5FC" />
+                                            </LinearGradientBrush.GradientStops>
+                                        </LinearGradientBrush>
+                                    </Label.Foreground>
+                                    NIM
+                                </Label>
+
+                                <Label FontWeight="ExtraBold" FontSize="50" Foreground="White">
+                                    Translator
+                                </Label>
+                                <Border CornerRadius="5" Background="#FF4D4D4D" VerticalAlignment="Center" Margin="5">
+                                    <Label Foreground="White" Padding="10 2 10 2" FontWeight="DemiBold" FontSize="15">Nebula
+                                    </Label>
+                                </Border>
+                            </StackPanel>
+
+                            <TextBlock Foreground="#FFBFBFBF" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center">
+( <Run Tag="https://www.nexusmods.com/skyrimspecialedition/mods/143056" Text="Nexus Mods" FontWeight="Bold" Cursor="Hand" Foreground="#FFBFBFBF" MouseDown="OpenUrl_MouseDown"/> | <Run  Tag="https://github.com/YD525" Text="GitHub" FontWeight="Bold" Cursor="Hand" Foreground="#FFBFBFBF" MouseDown="OpenUrl_MouseDown"/> )
+                            </TextBlock>
+                        </StackPanel>
+
+                        <Grid Name="InFoPages">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal"  VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0 10 0 0">
+                                    <Image Source="/Pic/CG.png" Width="330" Stretch="UniformToFill">
+                                    </Image>
+                                    <StackPanel Orientation="Vertical" Margin="20" VerticalAlignment="Bottom">
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="#FF4FC3F7" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                Main Program
+                                            </Label>
+                                            <Label Foreground="White" Name="NIMVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="#FF187FAD" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                Translation Engine
+                                            </Label>
+                                            <Label Foreground="White" Name="EngineVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                Plugin Framework
+                                            </Label>
+                                            <Label Foreground="White" Name="PluginFrameworkVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                PEX Analysis
+                                            </Label>
+                                            <Label Foreground="White" Name="PEXAnalysisVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                PEX Reader
+                                            </Label>
+                                            <Label Foreground="White" Name="PEXReaderVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                ESP Reader
+                                            </Label>
+                                            <Label Foreground="White" Name="ESPReaderVer">
+
+                                            </Label>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="5 0 0 0">
+                                            <Ellipse Width="15" Height="15" Fill="White" VerticalAlignment="Center">
+                                            </Ellipse>
+                                            <Label Foreground="White" VerticalAlignment="Center" FontWeight="DemiBold">
+                                                DSD Convert
+                                            </Label>
+                                            <Label Foreground="White" Name="DSDConvertVer">
+
+                                            </Label>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Visibility="Collapsed"  Margin="0 10 0 10">
+
+                                <ScrollViewer Style="{DynamicResource for_scrollviewer}" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Height="330" Width="500">
+                                    <StackPanel Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="10 0 10 20">
+
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 10 0 0">
+                                            <Label Foreground="White" FontSize="15" FontWeight="Bold">Core builders:YD525,Wuerfelhusten</Label>
+                                        </StackPanel>
+
+                                        <StackPanel Margin="0 10 0 10" Orientation="Vertical" HorizontalAlignment="Center" Name="Modules">
+                                        </StackPanel>
+
+                                        <TextBlock HorizontalAlignment="Center" TextAlignment="Center" Foreground="White" FontSize="14" Margin="0 5 0 0">
+            Interface improvements — 
+            <Run Cursor="Hand" Tag="https://github.com/YD525" FontWeight="Bold" Foreground="#FF4FC3F7" Text="YD525" MouseDown="OpenUrl_MouseDown"/>, 
+            <Run Cursor="Hand" Tag="https://github.com/Wuerfelhusten" FontWeight="Bold" Foreground="#FF4FC3F7" Text="Wuerfelhusten" MouseDown="OpenUrl_MouseDown"/>,
+            <Run Cursor="Hand" Tag="https://github.com/cutleast" FontWeight="Bold" Foreground="#FF4FC3F7" Text="Cutleast" MouseDown="OpenUrl_MouseDown"/>
+
+                                        </TextBlock>
+
+                                        <TextBlock HorizontalAlignment="Center" TextAlignment="Center" Foreground="White" FontSize="14" Margin="0 5 0 0">
+            ESP,PEX file parsing — Wuerfelhusten,YD525,Cutleast, 
+            <Run Cursor="Hand" Tag="https://www.nexusmods.com/skyrimspecialedition/mods/111491" FontWeight="Bold" Foreground="#FF4FC3F7" Text="SSEAT" MouseDown="OpenUrl_MouseDown"/>
+                                        </TextBlock>
+
+                                        <TextBlock HorizontalAlignment="Center" TextAlignment="Center" Foreground="White" FontSize="14" Margin="0 5 0 0">
+Chinese character processed by — 
+<Run Cursor="Hand" Tag="https://zhconvert.org" FontWeight="Bold" Foreground="#FF4FC3F7" Text="https://zhconvert.org (繁化姬)" MouseDown="OpenUrl_MouseDown"/>
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="20" FontWeight="DemiBold" Margin="0 25 0 10" HorizontalAlignment="Center" TextAlignment="Center">
+            Special Thanks
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://github.com/Noggog" Text="Noggog" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/>, 
+            <Run Tag="https://github.com/Mutagen-Modding/Mutagen" Text="Mutagen" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Helped identify and fix issues when reading ESP files, suggested exporting Strings files, and assisted with resolving framework conflicts.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://github.com/cutleast" Text="Cutleast" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/>, 
+            <Run Tag="https://github.com/SkyHorizon3" Text="SkyHorizon3" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Helped resolve issues regarding the generation of specific JSON fields within DSD files.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/csavasvdb" Text="csavasvdb" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Recommended "Sequential Text Mode" to improve translation accuracy in conversational mods, and proposed ideas for manual bucketing.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://next.nexusmods.com/profile/walkswithwolf" Text="walkswithwolf" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Provided valuable insights to help me understand the core structure of Skyrim files.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://next.nexusmods.com/profile/Kanie17" Text="Kanie17" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Suggested multi-color highlighting, improved the keyword search, and actively assisted in testing the program.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/Neko41" Text="Neko41" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Helped create the German dictionaries for NIM Translator.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+<Run Tag="https://www.nexusmods.com/profile/pghderek" Text="pghderek" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+For reporting the translation misalignment issue, which helped me discover a weakness in the ID validation logic And Fix Bug.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+<Run Tag="https://www.nexusmods.com/profile/123123ge" Text="123123ge" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+Suggested an automatic entry feature for the Advanced Dictionary.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://home.gamer.com.tw/profile/index.php?owner=jacky66666" Text="Jacky66evil" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Suggested separating the translation cache by model name and helped build the Traditional Chinese dictionaries.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/50809501" Text="50809501" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Helped create the Simplified Chinese dictionaries for NIM Translator.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/is365s" Text="is365s" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Reported primary key duplication bugs within XML files and continuously helped test the application.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://home.gamer.com.tw/profile/index.php?owner=salunt" Text="撒倫" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+            Offered numerous meaningful suggestions regarding Traditional Chinese recognition and translation.
+                                        </TextBlock>
+
+                                        <TextBlock Foreground="White" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" Margin="20 6 20 0">
+            <Run Tag="https://www.nexusmods.com/profile/zhuabaobao123" Text="zhuabaobao123" FontWeight="Bold" Cursor="Hand" Foreground="#FF4FC3F7" MouseDown="OpenUrl_MouseDown"/> — 
+             created the localized Chinese interface for NIM.
+                                        </TextBlock>
+
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                            </Grid>
                         </Grid>
-                    </Grid>
 
-                    <TextBlock Text="Main" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
-                    <StackPanel Orientation="Vertical" Margin="0 10 0 10" Panel.ZIndex="9">
-                        <Grid Width="25" Height="25" Background="#FF575757" Panel.ZIndex="2">
-                        </Grid>
+                        <Border  CornerRadius="5" Margin="0 30 0 0" HorizontalAlignment="Center" Background="#FF6A6A6A">
+                            <StackPanel Orientation="Horizontal" Margin="15 5 15 5">
+                                <Ellipse Style="{DynamicResource PageBtnSelected}" Height="12" Width="12" Tag="0" PreviewMouseDown="ChangeInFoPage">
+                                </Ellipse>
+                                <Ellipse Style="{DynamicResource PageBtn}" Height="12" Width="12" Margin="10 0 0 0" Tag="1" PreviewMouseDown="ChangeInFoPage">
+                                </Ellipse>
+                            </StackPanel>
+                        </Border>
 
                     </StackPanel>
+
                 </Grid>
 
                 <Grid x:Name="SettingPage" Tag="Setting" Visibility="Collapsed">
@@ -113,7 +365,10 @@
                 </Grid>
 
                 <Grid x:Name="InFoPage" Tag="InFo" Visibility="Collapsed">
-                    <TextBlock Text="About" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                
+                    
+                    
                 </Grid>
 
                 <Grid x:Name="ChartPage" Tag="Chart" Visibility="Collapsed">

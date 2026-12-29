@@ -2,13 +2,19 @@
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using NIM.ApplicationLayer;
+using NIM.Common;
 using NIM.Controls;
 using NIM.UI.Preview;
 using NIMEngine;
+using NIMEngine.Common;
 
 namespace NIM.CompositeMainWindow
 {
@@ -19,6 +25,7 @@ namespace NIM.CompositeMainWindow
     {
         public CoreWindow()
         {
+            this.Opacity = 0.01;
             InitializeComponent();
         }
 
@@ -77,18 +84,23 @@ namespace NIM.CompositeMainWindow
 
             var GetColor = new SolidColorBrush(Colors.White);
             var GetIcoColor = new SolidColorBrush(Colors.Black);
-            var GetPanelColor = new SolidColorBrush(Color.FromRgb(237, 237, 237)); //#FFEDEDED
+            var GetPanelColor = new SolidColorBrush(Color.FromRgb(228, 228, 228));
 
             InitUI();
             SetGlobalThemeColor(Colors.Blue, Colors.Green);//Test
 
             SetWinControlColor(new SolidColorBrush(Color.FromRgb(128, 128, 128)), new SolidColorBrush(Color.FromArgb(34, 128, 128, 128)), null, new SolidColorBrush(Color.FromRgb(40, 40, 40)));
-            SetWinBorderColor(GetColor);
+            SetWinBorderColor(new SolidColorBrush(Colors.White));
             SetNavColor(GetColor, GetIcoColor);
             SetBackground(GetPanelColor);
             SetNodeColor(Color.FromRgb(237, 237, 237), Color.FromRgb(79, 195, 247));
           
-            NodeViewCtrl.TestBlinkAll();
+            InfoPage = new PageSwitcher(this, InFoPages);
+            InfoPage.SwitchPageByHorizontal(0);
+
+            this.Opacity = 1;
+
+            NodeViewCtrl.TestBlinkAll();//Temp
 
             //Init
             {
@@ -145,42 +157,13 @@ namespace NIM.CompositeMainWindow
         #region LeftNav
         private void InitNav()
         {
-            NavBar.PageLoaded += NavBar_PageLoaded;
+            NavBar.NavClicked += NavBar_NavClicked;
             NavBar.ExpandChanged += NavBar_ExpandChanged;
             NavBar.NavWidthChanged += NavBar_NavWidthChanged;
 
             WindowButtons.Click += WindowButtons_Click;
         }
 
-        private void NavBar_PageLoaded(object sender, NavPageEventArgs e)
-        {
-            switch (e.Key)
-            {
-                case "TransHub":
-                    {
-
-                    }
-                    break;
-
-                case "Settings":
-                    {
-
-                    }
-                    break;
-
-                case "InFo":
-                    {
-
-                    }
-                    break;
-
-                case "DashBoard":
-                    {
-
-                    }
-                    break;
-            }
-        }
         private void NavBar_ExpandChanged(object sender, NavWidthEventArgs e)
         {
         }
@@ -203,7 +186,7 @@ namespace NIM.CompositeMainWindow
             _Wingman_Border.GlowOpacity = 0.75;
             _Wingman_Border.BaseOpacity = 0.35;
 
-            _Wingman_Border.IsAnimated = true;
+            _Wingman_Border.IsAnimated = false;
             _Wingman_Border.AnimationFps = 60;
             _Wingman_Border.LapSeconds = 4;
             _Wingman_Border.TailLength = 0.25;
@@ -283,6 +266,8 @@ namespace NIM.CompositeMainWindow
             {
                 _Wingman_Border.ThemeColor = Color;
                 _Wingman_Border.GlowColor = _Wingman_Border.ThemeColor;
+                _Wingman_Border.GlowRadius = 8;
+                _Wingman_Border.GlowOpacity = 0.35;
             }));
         }
         public void SetWinDarkness(double Darkness)
@@ -498,20 +483,43 @@ namespace NIM.CompositeMainWindow
             }));
         }
         #endregion
-       
+
         #region Nav
+
         private void NavBar_NavClicked(object sender, NavClickEventArgs e)
         {
             switch (e.Key)
             {
                 case "Nodes":
-                  
+                    {
+
+                    }
                     break;
+                case "Workspace":
+                    {
+                        StopLexGlowLoop();
+                    }
+                    break;
+
                 case "Settings":
+                    {
+                        StopLexGlowLoop();
+                    }
+                    break;
+
+                case "InFo":
+                    {
+                        StartLexGlowLoop();
+                    }
+                    break;
+
+                case "DashBoard":
+                    {
+                        StopLexGlowLoop();
+                    }
                     break;
             }
         }
-
         #endregion
 
         #region Node
@@ -530,5 +538,91 @@ namespace NIM.CompositeMainWindow
         }
 
         #endregion
+
+        #region InFo Page
+
+
+        #region AppName Effect
+
+        public Storyboard XTGlowLoopStoryboard = null;
+        private void StartLexGlowLoop()
+        {
+            XTGlowLoopStoryboard = (Storyboard)FindResource("XTGlowLoop");
+            XTGlowLoopStoryboard.Begin();
+        }
+        private void StopLexGlowLoop()
+        {
+            XTGlowLoopStoryboard?.Stop();
+            XTGlowLoopStoryboard = null;
+        }
+
+        #endregion
+
+        private PageSwitcher InfoPage = null;
+        private void ChangeInFoPage(object sender, MouseButtonEventArgs e)
+        {
+            int Index = P_Convert.ObjToInt((sender as Ellipse).Tag);
+
+            if (sender is Ellipse)
+            {
+                InfoPage.SwitchPageByHorizontal(Index);
+
+                foreach (var Child in ((sender as Ellipse).Parent as StackPanel).Children)
+                {
+                    if (Child is Ellipse OtherEllipse)
+                    {
+                        OtherEllipse.Style = (Style)FindResource("PageBtn");
+                    }
+                }
+
+                (sender as Ellipse).Style = (Style)FindResource("PageBtnSelected");
+            }
+        }
+
+        private void OpenUrl_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            string GetUrl = "";
+            string GetTag = "";
+
+            if (sender is Label)
+            {
+                GetUrl = "";
+                GetTag = P_Convert.ObjToStr(((Label)sender).Tag);
+
+                if (GetTag.Length > 0)
+                {
+                    GetUrl = GetTag;
+                }
+                else
+                {
+                    GetUrl = P_Convert.ObjToStr(((Label)sender).Content);
+                }
+            }
+            if (sender is Run)
+            {
+                GetUrl = "";
+                GetTag = P_Convert.ObjToStr(((Run)sender).Tag);
+
+                if (GetTag.Length > 0)
+                {
+                    GetUrl = GetTag;
+                }
+                else
+                {
+                    GetUrl = P_Convert.ObjToStr(((Run)sender).Text);
+                }
+            }
+
+            if (GetUrl.Length > 0)
+            {
+                if (MessageBoxExtend.Show(this, "Prompt", "Do you want to open your default browser and visit\n " + GetUrl + "\n?", PreviewDialogSeverity.Information, true))
+                {
+                    ExplorerHelper.OpenUrl(GetUrl);
+                }
+            }
+        }
+        #endregion
+
+
     }
 }
