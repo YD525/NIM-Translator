@@ -329,8 +329,6 @@ namespace NIM
             var GetSettingContent = JsonConvert.SerializeObject(CopySetting, Formatting.Indented);
 
             DataHelper.WriteFile(NIMApp.GetFullPath(@"\setting.config"), Encoding.UTF8.GetBytes(GetSettingContent));
-
-            NIM_Engine.SaveConfig();
         }
     }
 }
